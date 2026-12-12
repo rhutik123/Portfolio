@@ -1,0 +1,40 @@
+.hangar { background:var(--forest) }
+.archive { background:var(--bg) }
+.collection,.detail { max-width:var(--content); margin:auto; padding:var(--section-gap) 10% var(--section-gap) var(--gutter); overflow-wrap:anywhere }
+.collection .rubric,.stack { color:var(--copper) }
+.collection h2 { margin-bottom:var(--space-7) }
+.skill-group,.project-entry,.detail-cover { display:grid; gap:var(--space-6); align-items:center }
+.skill-group,.project-entry { border-top:var(--rule) #819581; padding-block:var(--space-6) }
+.skill-group { grid-template-columns:27% minmax(0,1fr); align-items:start }
+.skill-group h3 { font:500 1rem/1.5 var(--mono); color:var(--sage); padding-top:10px }
+.technologies { display:flex; flex-wrap:wrap; gap:8px 28px }
+.technology { max-width:100%; min-width:0; display:flex; align-items:start; gap:12px }
+.technology summary,.technology>span { font:800 clamp(1.75rem,3vw,3rem)/1.12 var(--display); min-height:44px; display:flex; align-items:center }
+.technology summary { list-style:none; gap:8px }
+.technology summary:after { content:'+'; color:var(--copper); font:500 20px var(--mono) }
+.technology details { min-width:0 }
+.technology details[open] summary:after { content:'−' }
+.technology summary:hover,.technology summary:focus-visible { color:var(--sage) }
+.technology p { margin-block:12px; max-width:var(--measure) }
+.technology pre { white-space:pre-wrap; overflow-wrap:anywhere; padding:16px; background:var(--bg); font:var(--label)/1.6 var(--mono) }
+.icon img { width:48px; height:48px; object-fit:contain }
+.project-entry { grid-template-columns:42% minmax(0,1fr); gap:6% }
+.print { aspect-ratio:3/2; display:grid; grid-template: minmax(0,1fr) / minmax(0,1fr); place-items:center; color:var(--soft) }
+.print img { width:100%; height:100%; object-fit:contain; transition:transform var(--enter) var(--ease) }
+.project-heading h3:after { content:' ↗'; font:400 .68em var(--sans); color:var(--sage) }
+.project-entry:is(:hover,:focus-visible) img { transform:translateY(-4px) }
+.project-entry:is(:hover,:focus-visible) h3 { text-decoration:underline; text-underline-offset:.12em; color:var(--sage) }
+.stack { font:500 var(--label)/1.6 var(--mono); margin-block:var(--space-4) }
+.detail { padding-inline:var(--gutter) }
+.detail-cover { grid-template-columns:1fr 43%; border-bottom:var(--rule) var(--line); padding-bottom:32px }
+.detail h2 { font-size:var(--entry); color:var(--sage); margin-block:40px 16px }
+.detail p { max-width:var(--measure); white-space:pre-line }
+.detail>a { display:block; width:fit-content; text-decoration:underline; color:var(--sage); margin-top:32px }
+.capture img { max-width:100%; height:auto }
+#project>p { margin:var(--gutter) }
+@media(max-width:760px) {
+  .skill-group,.project-entry,.detail-cover { grid-template-columns:minmax(0,1fr); gap:16px; padding-block:24px }
+  .skill-group h3 { padding:0 }
+  .technologies { gap:4px 20px }
+  .collection h2 { margin-bottom:24px }
+}

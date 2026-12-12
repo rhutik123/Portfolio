@@ -10,10 +10,18 @@
 - Outstanding: desktop name overlap, old identity, notebook layout, scene order, positional content dependencies, missing dynamic routes, manual feed, incomplete contact details and lockfile naming. No backend, owner, database or storage exists yet. Second machine setup documented but untested there.
 - The request to implement Stage 2 authorized planning. No push, production merge or deployment.
 
-## Stage 2 · 12 December 2026 · awaiting review
+## Stage 2 · 12 December 2026 · approved to proceed
 
 - Added docs/DESIGN_SYSTEM.md, docs/CONTENT_MODEL.md and docs/IMPLEMENTATION_ROADMAP.md. Updated docs/ARCHITECTURE_PLAN.md and docs/PROGRESS.md. Documentation only.
 - Defined the seven-scene order, tokens, shared cable joins, frontend responsibilities, one-owner boundary, publication rules and media lifecycle. Recommended keeping Vite with vanilla JS and adding Django, PostgreSQL and private persistent storage in later stages.
 - Checks passed for ten relative Markdown links and the existing production build. JS 28.18 kB and CSS 43.73 kB. Calculated seven color pairs on solid backgrounds. No new UI, database or CMS exists to exercise in this stage.
 - Open issues include public static copies of project media, existing layout defects and unconfirmed project copy, contact details and CV. Validate proposed type scales and cable coordinates in Stage 3. Select provider, decoder limits and backend versions during subsequent reviews.
 - Next after approval is Stage 3 frontend implementation. No source, dependency, artwork or deployment changes.
+
+## Stage 3 · 12 December 2026 · awaiting review
+
+- Implemented the seven-section frontend, separated the name and original masked workstation, added active navigation and a compact menu, and updated the notebook topics and turn. Replaced the turntable and modal cases with five vertical groups, ordered project rows and reusable local detail routes. Moved the archive ahead of the request map. Cable paths now use shared join coordinates and adapt to list height.
+- Changed index.html, src/main.js, chapters.js, content.js, examples.js, drawings.js, cable.js, style.css and chapters.css. Added src/tokens.css, catalog.js, collections.js and collections.css. Retired superseded refinement.css and skills.css. Organized all 21 originals without changing their bytes. Updated package.json and the single npm lockfile with a test script and pinned development-only playwright-core. npm corrected the old lockfile package name.
+- Added tests/frontend.js, docs/TESTING.md and docs/ASSET_GUIDE.md. Updated docs/DEVELOPMENT_SETUP.md and this log. Clean install, production build, syntax checks and Edge tests passed. JS 27.02 kB (11.77 gzip), CSS 20.23 kB (6.46 gzip). See TESTING.md for environment and coverage.
+- Local adapter only. No database, owner dashboard, upload service, protected media or server-side HTTP status/metadata yet. The GitHub destination is inherited. Confirm contact links and copy before publication. No CV, email or LinkedIn added. Printer controls remain manual until Stage 6, which also covers final scene motion and visual tuning.
+- Next after approval is Stage 4 owner CMS, persistence and private media. No push, deployment or production merge.

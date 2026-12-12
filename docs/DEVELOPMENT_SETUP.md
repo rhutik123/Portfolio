@@ -19,6 +19,12 @@ npm.cmd run dev -- --host 127.0.0.1 --strictPort
 
 Open http://127.0.0.1:5173/ and stop with Ctrl+C. For the exact original snapshot use `git switch --detach ba1e7bf` before installation in a clean clone. Switch back to your development branch before editing. With the dev server stopped, run `npm.cmd run build` then `npm.cmd run preview -- --host 127.0.0.1` and use the displayed URL. dist/ and node_modules/ are ignored. Use the committed package-lock.json only.
 
+## Stage 3 local review
+
+After pulling Stage 3, stop Vite with Ctrl+C before npm ci. Windows can lock the native Rolldown module while Vite is running. The new playwright-core dev dependency uses an installed Edge browser for `npm.cmd test`. See [testing](TESTING.md). No installation is needed for each normal restart.
+
+Until the CMS is connected, project records and technology groups live in src/catalog.js, examples in src/examples.js and notebook and process copy in src/content.js. The project slug determines the detail URL. See [artwork paths](ASSET_GUIDE.md). All local records are publicly bundled. Do not put private information in the adapter.
+
 ## Handoff
 
 The development branch is local until explicitly pushed. On the first machine check `git status`, `git diff`, stage only intended files, inspect `git diff --cached` for secrets and generated files, commit and, when authorized, run `git push -u origin codex/production-portfolio`. On the second machine run `git fetch origin`, then `git switch --track origin/codex/production-portfolio` once. For an existing tracking branch switch to it and use `git pull --ff-only` with a clean tree. Repeat npm ci when the lock changes. Never copy node_modules.
