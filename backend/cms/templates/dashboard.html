@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}{{ kind|capfirst }}{% endblock %}
+{% block body %}
+<div class="heading"><h1>{{ kind|capfirst }}</h1><a class="primary" href="{% url 'new' kind %}">Add {{ singular }}</a></div>
+<p class="notice">Published records appear on the <a href="/" target="_blank" rel="noopener">public portfolio ↗</a>. Drafts and archives stay private.</p>
+<form class="bar" method="get">
+<input type="search" name="q" value="{{ query }}" placeholder="Search {{ kind }}" aria-label="Search {{ kind }}">
+<select name="state" aria-label="Publication state"><option value="">All states</option>
+{% for value,label in states %}<option value="{{ value }}" {% if value == state %}selected{% endif %}>{{ label }}</option>{% endfor %}
+</select><button>Filter</button><a href="{% url 'dashboard' kind %}">Clear</a></form>
+{% if query or state %}<p>Clear filters to reorder the full list.</p>{% endif %}
+<div class="table"><table>
+<thead><tr><th>Name</th><th>State</th><th>{% if kind == 'projects' %}Technologies{% else %}Category{% endif %}</th><th>Order</th><th>Updated</th><th>Actions</th></tr></thead>
+<tbody>
+{% for item in items %}
+<tr data-id="{{ item.pk }}" {% if not query and not state %}draggable="true"{% endif %} data-group="{{ item.technology.category_id }}">
+<td><a class="record" href="{% url 'edit' kind item.pk %}">
+{% if item.artwork %}<img width="70" height="52" loading="lazy" alt="" src="{% url 'image' item.artwork_id %}">{% endif %}{{ item }}</a></td>
+<td><span class="badge {{ item.state }}">{{ item.get_state_display }}</span></td>
+<td>{% if kind == 'projects' %}{{ item.technologies.all|join:", "|default:"—" }}{% elif kind == 'skills' %}{{ item.technology.category }}{% else %}{{ item.category|default:"—" }}{% endif %}</td>
+<td>{{ item.position }}
+{% if not query and not state %}
+<form class="order" method="post" action="{% url 'move' kind item.pk %}">{% csrf_token %}
+<button name="direction" value="up" aria-label="Move {{ item }} up">↑</button>
+<button name="direction" value="down" aria-label="Move {{ item }} down">↓</button></form>
+{% endif %}</td>
+<td>{{ item.updated|date:"j M Y, H:i" }}</td>
+<td><div class="actions"><a href="{% url 'edit' kind item.pk %}">Edit</a>
+{% if kind != 'categories' %}<a href="{% url 'preview' kind item.pk %}" target="_blank" rel="noopener">Preview ↗</a>{% endif %}
+{% if item.state != 'archived' %}<a class="danger" href="{% url 'archive' kind item.pk %}">Archive</a>{% endif %}</div></td>
+</tr>
+{% empty %}<tr><td colspan="6">No {{ kind }} found.</td></tr>{% endfor %}
+</tbody></table></div>
+{% endblock %}

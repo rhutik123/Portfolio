@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Private preview · {{ item }}</title>
+<link rel="stylesheet" href="/editor-assets/fonts.css">
+<link rel="stylesheet" href="/editor-assets/tokens.css">
+<link rel="stylesheet" href="/editor-assets/style.css">
+<link rel="stylesheet" href="/editor-assets/collections.css">
+</head><body>
+<header class="mast">Private preview · {{ item.get_state_display }} <a href="{% url 'edit' kind item.pk %}">Back to editor</a></header>
+<main><div class="{% if kind == 'projects' %}archive{% else %}hangar{% endif %}">
+<div id="surface" class="collection" data-kind="{{ kind }}"></div></div>
+<div id="detail"></div></main>
+{{ content|json_script:"record" }}
+<script type="module" src="/editor-assets/preview.js"></script>
+</body></html>

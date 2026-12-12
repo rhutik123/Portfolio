@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block body %}
+<section class="panel narrow">
+<h1>Owner sign in</h1>
+{% if limited %}<p role="alert">Too many attempts. Try again in ten minutes.</p>
+{% else %}
+<form method="post">{% csrf_token %}{{ form.as_div }}<button class="primary">Sign in</button></form>
+{% endif %}
+</section>
+{% endblock %}

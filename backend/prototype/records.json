@@ -1,0 +1,140 @@
+{
+  "projects": [
+    {
+      "slug": "dataforge",
+      "art": "forge",
+      "alt": "Punch-card machine producing linked records",
+      "capture": "dataforge-relational",
+      "dimensions": [
+        1240,
+        850
+      ],
+      "decision": "The generator yields batches of rows to the export writer to limit memory use.",
+      "name": "DataForge",
+      "kind": "Data generation",
+      "repo": "DataForge",
+      "intro": "Practice data, built to order.",
+      "summary": "A Python and Django tool for generating synthetic datasets with relationships that hold across tables.",
+      "problem": "A single random spreadsheet is easy to find. Related tables with the right columns, keys and deliberately messy values are harder to come by.",
+      "implementation": "I built schema builders for choosing column types and defining relationships. A worker generates records in batches and streams them to export files.",
+      "stack": "Python · Django · SQLite",
+      "status": "Local application with documented setup and worker startup.",
+      "architecture": "Schema → Django job → generation worker → exported dataset."
+    },
+    {
+      "slug": "signavision-ai",
+      "art": "sign",
+      "alt": "Optical reader inspecting a road sign",
+      "capture": "signavision-overview",
+      "dimensions": [
+        1440,
+        900
+      ],
+      "samples": "sign-samples.png",
+      "decision": "The predictor reuses the loaded model. Grad-CAM highlights influential regions.",
+      "name": "SignaVision AI",
+      "kind": "Traffic sign recognition",
+      "repo": "SignaVision-AI",
+      "intro": "From pixels to a prediction.",
+      "summary": "A local traffic-sign classification application with a trained 43-class convolutional neural network and visual explanations.",
+      "problem": "Recognising a road sign means finding the features that survive changes in scale, lighting and blur.",
+      "implementation": "I worked through image preparation, a custom TensorFlow/Keras classifier and a Streamlit interface. Grad-CAM visualisations show which regions influenced a prediction.",
+      "stack": "Python · TensorFlow/Keras · Streamlit · SQLite",
+      "status": "Trained model and local application available in the repository.",
+      "architecture": "RGB image → preprocessing → classifier → ranked predictions and heatmap."
+    }
+  ],
+  "groups": [
+    [
+      "Programming Languages",
+      [
+        "Python",
+        "JavaScript"
+      ]
+    ],
+    [
+      "Web Development",
+      [
+        "Django",
+        "React",
+        "HTML",
+        "CSS"
+      ]
+    ],
+    [
+      "Databases",
+      [
+        "PostgreSQL",
+        "SQL",
+        "SQLite"
+      ]
+    ],
+    [
+      "Systems and Development Tools",
+      [
+        "Linux",
+        "Docker",
+        "Git",
+        "GitHub",
+        "Networking"
+      ]
+    ],
+    [
+      "Data and Machine Learning",
+      [
+        "NumPy",
+        "Pandas",
+        "TensorFlow",
+        "Keras",
+        "Local inference"
+      ]
+    ]
+  ],
+  "examples": {
+    "python": {
+      "label": "Python 3.12 · Batch processing",
+      "code": "from itertools import batched\n\ndef export(rows, writer):\n    for batch in batched(rows, 500):\n        writer.writerows(batch)",
+      "detail": "A generator supplies one batch at a time. The writer can start exporting before the last row exists."
+    },
+    "javascript": {
+      "label": "JavaScript · Browser events",
+      "code": "const menu = document.querySelector(\"#menu\")\nmenu.addEventListener(\"click\", () => {\n  const open = menu.getAttribute(\"aria-expanded\")\n  menu.setAttribute(\"aria-expanded\", String(open !== \"true\"))\n})",
+      "detail": "A button can announce whether its navigation links are expanded."
+    },
+    "django": {
+      "label": "Django · Looking up a record",
+      "code": "from django.http import JsonResponse\nfrom django.shortcuts import (\n    get_object_or_404,\n)\n\ndef order_detail(request, pk):\n    order = get_object_or_404(\n        Order, pk=pk\n    )\n    data = {\"id\": order.pk}\n    return JsonResponse(data)",
+      "detail": "In this example, a Django view asks the ORM for one order. A missing record produces an HTTP 404."
+    },
+    "sql": {
+      "label": "SQL · Related tables",
+      "code": "SELECT c.name, COUNT(o.id) AS orders\nFROM customers AS c\nLEFT JOIN orders AS o\n  ON o.customer_id = c.id\nGROUP BY c.id, c.name;",
+      "detail": "A left join keeps customers who haven’t ordered. Counting only non-null order IDs gives them a total of zero."
+    },
+    "git": {
+      "label": "Git · Reviewing a change",
+      "code": "git diff --stat\ngit diff -- generator/services/\ngit log -1 --oneline",
+      "detail": "Start with the files that changed, inspect the service code, then look at the most recent commit."
+    },
+    "docker": {
+      "label": "Docker · Container lifecycle",
+      "code": "Dockerfile → image → container",
+      "detail": "An image packages the runtime and dependencies. Each running container gets its own writable layer."
+    },
+    "networking": {
+      "label": "Linux · Local networking",
+      "code": "127.0.0.1:8000 → Django",
+      "detail": "The loopback address keeps a development server local. The port tells the operating system which listener should receive the connection."
+    },
+    "inference": {
+      "label": "Local inference · Memory",
+      "code": "weights + context + runtime",
+      "detail": "Quantisation reduces the space used by model weights. A longer context can still increase the memory needed while generating text."
+    },
+    "keras": {
+      "label": "TensorFlow / Keras · Classification",
+      "code": "scores = model.predict(batch)\nlabels = scores.argmax(axis=1)",
+      "detail": "The classifier returns a score for each of 43 sign classes. Taking the highest score in each row gives one label per image."
+    }
+  }
+}

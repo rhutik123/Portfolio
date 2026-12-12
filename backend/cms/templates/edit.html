@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="editor">
+<a href="{% url 'dashboard' kind %}">← All {{ kind }}</a>
+<div class="heading"><h1>{% if item %}Edit{% else %}Add{% endif %} {{ singular }}</h1>
+{% if item and kind != 'categories' %}<a href="{% url 'preview' kind item.pk %}" target="_blank" rel="noopener">Preview saved version ↗</a>{% endif %}</div>
+{% if item.state == 'published' %}<p class="notice">This record is published. Saving changes its live database version.</p>{% endif %}
+{% if item.state == 'published' and kind == 'projects' %}
+<p><a href="{% url 'project' item.slug %}" target="_blank" rel="noopener">Open public project ↗</a></p>
+{% endif %}
+<form method="post" id="record" class="panel" data-kind="{{ kind }}">
+{% if form.errors %}<p role="alert" class="error">Changes were not saved. Review the errors below.</p>{% endif %}
+{% csrf_token %}{{ form.version }}{{ form.non_field_errors }}
+<input type="hidden" name="full_selection" value="yes">
+{% for field in form.visible_fields %}
+<div class="field">
+{% if field.name == 'technologies' or field.name == 'technology' %}
+<label for="search-tech">Find a technology</label>
+<input id="search-tech" type="search" placeholder="Filter by name">
+<a href="/owner/technologies/new/?inline=1" id="add-tech" target="_blank">+ Add technology</a>
+{% endif %}
+{% if field.name == 'artwork' %}
+<fieldset><legend>Upload illustration</legend>
+<label class="drop" for="file">Drop a file here or select a file
+<input id="file" type="file" accept="image/png,image/jpeg,image/webp,image/avif"></label>
+<small>PNG, JPEG, WebP or supported AVIF · 10 MiB maximum · 24 megapixels</small>
+<progress hidden max="100" aria-label="Upload progress"></progress>
+<p id="feedback" role="status"></p>
+</fieldset>
+{% endif %}
+{{ field.label_tag }}{{ field.errors }}{{ field }}
+{% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}
+{% if field.name == 'artwork' %}
+<img id="selected" hidden alt="Selected illustration">
+<small>Choose a saved image or upload a replacement. Uploads are private and are saved immediately to the media library.</small>
+{% elif field.name == 'gallery' %}
+<label class="drop" for="extra">Add gallery image<input id="extra" type="file" accept="image/png,image/jpeg,image/webp,image/avif"></label>
+<p id="extra-feedback" role="status"></p>
+{% endif %}
+</div>
+{% endfor %}
+<div class="bar save">
+{% if item.state == 'archived' %}<button name="action" value="restore">Restore as draft</button>
+{% elif item.state == 'published' %}<button class="primary" name="action" value="save">Save changes</button>
+<button name="action" value="unpublish">Unpublish</button>
+{% else %}<button name="action" value="save">Save draft</button>
+<button class="primary" name="action" value="publish">Publish</button>{% endif %}
+</div></form></div>
+{% endblock %}
