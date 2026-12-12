@@ -1,0 +1,149 @@
+/* The print occupies x=106..1167 of a 1200px canvas. Its centre of mass
+   is at 51.3% across and 42.2% down. Align the silhouette to the title. */
+@media(min-width:761px){
+ .hero-inner{display:grid;grid-template-columns:40% 60%;grid-template-rows:auto auto 1fr;min-height:0;padding-block:clamp(24px,3.8vh,56px) 24px}
+ .hero .role,.hero h1{grid-column:1/-1}
+ .hero h1{display:flex;gap:.12em;line-height:.86;font-size:min(18.35vw,296px);margin:12px 0 0;transform:none}
+ .hero .scene{grid-area:3/2;position:relative;inset:auto;height:auto;width:100%;align-self:center;margin-top:max(-3.7vw,-61px);transform:none}
+ .hero .bench{display:block;width:min(94%,74vh);height:auto;aspect-ratio:1.5;translate:-2.4% 0}
+ .hero .intro{grid-area:3/1;align-self:center;width:100%;margin:0;max-width:430px}
+ .hero .fig{bottom:1%;right:0;background:#162b20db;padding:3px 6px}
+ .hero .keycap{left:0;bottom:9%}
+ .hero .sky-cloud{top:46%;left:37%}
+ .hero .hero-lead{left:38%;top:55%;width:8%}
+ .hero .intro p{max-width:34ch}
+}
+@media(min-width:761px) and (max-width:1030px){
+ .hero .intro{width:112%}.actions{gap:13px}.actions a{gap:9px}
+ .hero .scene{width:96%;justify-self:end}.hero .hero-lead,.hero .keycap{display:none}
+ .hero .fig{bottom:-10%}
+}
+@media(max-width:760px){
+ .hero .scene{margin:8px 0 16px;transform:none}.hero .bench{width:90%;translate:-2% 0}
+ .hero h1{font-size:17.3vw;margin-top:14px}.hero .intro{width:96%}
+ .hero .hero-lead{display:none}.hero .fig{right:8%}.hero .herofoot{padding-right:10%}
+ .hero .herofoot button{font-size:9px;gap:2px}.hero .actions{gap:15px}.hero .primary,.hero .secondary{gap:8px}
+}
+.loom{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:hidden;z-index:0;--gauge:clamp(7px,.82vw,14px)}
+.loom>path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.loom .shadow{stroke:#15261948;stroke-width:calc(var(--gauge) + 3px);transform:translate(1px,3px)}
+.loom .edge{stroke:#193a2d;stroke-width:var(--gauge)}
+.loom .sleeve{stroke:#609b74;stroke-width:calc(var(--gauge) - 2.5px)}
+.loom .rib{stroke:#27573b73;stroke-width:calc(var(--gauge) - 3px);stroke-dasharray:.35 5;stroke-linecap:butt}
+.loom .shine{stroke:#b0d496;stroke-width:1.45px;transform:translate(-1px,-1px)}
+.cable-light{position:absolute;left:0;top:0;width:10px;height:10px;border-radius:50%;background:#efffc3;box-shadow:0 0 5px 2px #daff8d,0 0 13px 3px #96d9889e;pointer-events:none;visibility:hidden;z-index:-1}
+.hero .cable-light,.atlas-frame .cable-light{z-index:2}
+.hero-inner:before{width:68%;left:-12%;background:radial-gradient(ellipse at 48% 66%,#102217 0%,#102217de 30%,transparent 68%)}
+.hero.in-view :is(.hero-land,.boy-layer,.crt-layer,.hero-lead,.sky-cloud,.keycap){will-change:transform}
+@media(max-width:760px){.hero-inner:before{width:100%;left:0;background:linear-gradient(transparent,#14291ce8 33%,#14291c)}}
+.hero .loom{z-index:1}.hero .herofoot{border:0}.hero .herofoot>*{position:relative;z-index:3}
+.journal .loom,.hangar .loom,.archive .loom,.process .loom,.observatory .loom{z-index:-1}
+.journal .journal-book{margin-top:-1%;background-color:#efe7c9}
+.journal .book-right{background-image:repeating-linear-gradient(168deg,transparent 0 3px,#806e4210 4px);padding:clamp(24px,2.5vw,42px)}
+.journal .book-right article{min-height:0;padding:14px 0}
+.page-ink{animation:leaf .42s ease-out;transform-origin:left}
+.page-ink aside{font:italic clamp(16px,1.35vw,22px)/1.3 Georgia,serif;margin-top:16px;padding:12px 0 0 18px;border-top:1px dashed #798868;color:#40583f}
+.page-ink aside:before{content:'↳';margin-left:-18px;margin-right:4px}
+@keyframes leaf{from{transform:perspective(550px) rotateY(-14deg);clip-path:inset(0 85% 0 0)}to{transform:none;clip-path:inset(0)}}
+.journal-rider{left:3%;bottom:9%}.journal .loose-leaf{display:none}
+.hangar .parts-caption{background:#172e23eb;padding:22px 28px;align-items:center;border-top:1px solid #94ab84;margin:10px 7% 0 13%;min-height:215px}
+.caption-sheet{flex:1}.caption-sheet h3{font-size:clamp(26px,2.6vw,40px)}
+.related{min-height:32px}.related button{padding:9px 12px 4px 0;background:none;color:inherit;border:0;text-decoration:underline;text-underline-offset:4px;font-size:14px}
+.part img{transition:scale .45s,filter .3s}
+.part[aria-pressed=true] img{scale:1.08;filter:drop-shadow(0 0 13px #c4ed9775) drop-shadow(2px 9px 2px #0a231470)}
+.part[aria-pressed=false]:hover img{scale:1.08}
+.part[aria-pressed=true] span{border:2px solid #7ba27a}
+.parts-selector select{width:100%;min-height:42px}
+.atlas-frame{isolation:isolate}.atlas-frame .loom{z-index:1;--gauge:clamp(5px,.62vw,10px)}
+.atlas-title,.map-pin,.map-rider,.atlas-legend>*{position:relative;z-index:3}
+.map-pin,.map-rider{position:absolute}
+.atlas-legend{padding-left:6%}.map-lines{visibility:hidden}
+.map-pin{min-height:44px;min-width:44px}.map-pin[aria-pressed=true] b{outline:3px solid #f4ebc3;box-shadow:0 0 0 6px #274737}
+.map-pin[aria-pressed=true] span{background:#243c2d;color:#fff3d2}
+.map-rider{width:10%}
+.archive .exhibit strong{z-index:1;text-shadow:0 1px 2px #ccd9c5}
+.archive .ticket{z-index:2}.exhibit-object{top:23%;height:77%}
+.process .paper-strip{transition:transform .55s ease-out;transform:rotate(-2deg) translateX(calc((var(--feed,0) - 1.5)*8px))}
+.process-print{flex:1}.stamp{font:500 12px var(--mono);color:#76402d;letter-spacing:.12em}
+.feed-track{display:flex;gap:4px;margin:14px 0}.feed-track i{width:23%;height:6px;background:#b5ba9c}.feed-track .printed{background:#416448}
+.process .process-reader{width:18%}
+.observatory .dish{transform:none}.observatory .ink-button{padding:14px 22px;font-size:16px}
+.observatory .moon{right:24%;width:12%}.observatory footer{background:#252733c9;padding-inline:8px}
+html:has(.modal-open){overflow:hidden;scrollbar-gutter:stable}
+#case-dialog{width:min(820px,94vw);max-height:90dvh;overflow:auto;scrollbar-gutter:stable}
+#case-dialog .case-close{top:0;margin:0 0 0 auto;background:#243a2c;color:#f5eed8;padding:10px 20px;border:0}
+#case-dialog .case-cover{display:grid;grid-template-columns:1fr 33%;align-items:center;padding:22px 5%;gap:8px 12px;overflow:visible}
+.case-cover .rubric,.case-cover h2,.case-cover p{grid-column:1;max-width:none;margin:0}
+.case-cover h2{font-size:clamp(46px,6.4vw,84px)}
+.case-cover img{grid-column:2;grid-row:1/4;float:none;margin:0;width:100%;aspect-ratio:1.4;object-fit:contain}
+.case-text .lead{max-width:56ch}.case-text h3{margin-top:20px}
+:root[data-paused=true]{scroll-behavior:auto}
+:root[data-paused=true] :is(.boy-layer,.crt-layer,.hero-lead,.keycap,.sky-cloud,.rider,.part img){animation-play-state:paused!important}
+:root[data-paused=true] :is(.page-ink,dialog,.leaf-diagram img,h1>span,.hero .bench){animation:none!important}
+@media(max-width:760px){
+ .journal .book-right{padding:17px 14px}.journal .journal-book{margin-top:30px}
+ .journal-rider{left:auto;right:-2%;bottom:auto}.journal .book-right h3{font-size:30px}
+ .hangar .parts-caption{margin:15px 7% 0;padding:14px;min-height:0}
+ .parts-selector{flex-wrap:wrap}.parts-selector select{max-width:100%}
+ .map-pin{padding:0}.map-pin:last-of-type{translate:19px 9px}
+ .map-rider{width:16%}.atlas-legend{padding-left:8%}
+ .observatory .moon{right:13%;width:21%}
+ #case-dialog .case-cover{grid-template-columns:1fr;padding:18px 6%}
+ .case-cover img{grid-column:1;grid-row:auto;width:70%;max-height:165px;justify-self:center}
+ .case-cover p{font-size:17px}.case-text .lead{font-size:17px}
+ .process .process-reader{width:22%}.process .paper-strip{transform:rotate(-2deg) translateX(calc((var(--feed,0) - 1.5)*3px))}
+}
+.hero .herofoot #motion{background:#142419;padding-inline:10px;color:#e9e9d7}
+.hero .fig{right:1%;bottom:0}
+.hero .scene .bench{animation-name:print-in}
+@keyframes print-in{from{opacity:.2;clip-path:inset(0 0 85% 0)}to{opacity:1;clip-path:inset(-3%)}}
+.journal .journal-title h2{font-size:clamp(68px,8.2vw,146px)}
+.process .strip-heading{padding-left:5%}
+.process .paper-strip{padding-left:9%}
+.process .process-reader{width:16%;left:.5%}
+.atlas-frame .loom{--gauge:clamp(7px,.82vw,14px)}
+.map-pin:not([aria-pressed=true]) b{background:#f5edd7}
+.map-pin[aria-pressed=true] b{background:#ffba81}
+.map-pin b{transition:background .25s}
+.hangar .part[aria-pressed=true] span{padding:5px 14px}
+.hangar .part[aria-pressed=false] span{font-size:16px}
+.archive-credit{display:inline-block;background:#b9c8b6;padding:4px}
+.observatory .dish{bottom:9%}
+.observatory .moon{right:23%;top:7%}
+@media(min-width:761px) and (max-width:1030px){
+ .hero .herofoot>span{font-size:0}.hero .herofoot>span:after{content:'PORTFOLIO';font-size:10px}
+ .hero .intro p{max-width:28ch}.hero .fig{bottom:-7%}
+ .journal .journal-book{margin-top:22px}
+}
+@media(max-width:760px){
+ .hero .herofoot #motion{padding-inline:2px}
+ .hero .scene .fig{right:14%;bottom:-3%}
+ .hero .intro{width:95%}
+ .journal .journal-title h2{font-size:clamp(43px,11.8vw,78px)}
+ .journal .journal-book{margin-top:32px}
+ .atlas .atlas-title h2{font-size:12vw}
+ .process .paper-strip{padding:25px 8% 36px 12%}
+ .process .process-reader{width:23%;left:-2%}
+ .process .strip-heading{padding:0}
+ .observatory .moon{top:43%;right:6%;width:16%}
+ .observatory h2{font-size:clamp(65px,19vw,99px)}
+ .observatory .dish{bottom:12%}
+ .observatory footer{font-size:9px}
+ .parts-selector{align-items:center}
+ .parts-selector label{max-width:100%}
+ .hangar .part[aria-pressed=false] span{font-size:15px}
+}
+@media(max-width:360px){
+ .hero .actions{gap:11px;font-size:12px}.hero .primary{padding:0 10px}
+ .hero .secondary{font-size:12px}
+ .hero .herofoot{font-size:9px}
+ .atlas-legend{display:flex;flex-wrap:wrap}.atlas-legend p{order:3}
+ .book-right .pager{gap:5px}.book-right .pager button{width:39px}
+}
+#case-dialog{overflow:hidden;scrollbar-gutter:auto}
+#case-dialog[open]{display:flex;flex-direction:column}
+#case-dialog .case-close{position:static;flex:none;outline-offset:-4px}
+#case-body{overflow-y:auto;overscroll-behavior:contain;min-height:0;outline-offset:-4px}
+.process-print{min-height:210px}
+@media(max-width:760px){.process-print{min-height:250px}}
+@media(min-width:761px) and (max-width:950px){.journal-rider{max-width:25%}.hero .fig{font-size:8px}}

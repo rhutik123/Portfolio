@@ -1,8 +1,3 @@
-// All scenes share the same cable endpoint at the centre of their adjoining edges.
-export function cable(path) {
-  return `<svg class="world-wire" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true"><path d="${path}" class="jacket"/><path d="${path}" class="filament"/></svg>`
-}
-
 export function cloud() {
   return `<svg viewBox="0 0 220 70" aria-hidden="true"><defs><pattern id="hatch-cloud" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0 5 5 0" stroke="#50594d" stroke-width=".8"/></pattern></defs><path id="billow" d="M3 58q4-12 20-12 2-16 21-14 9-21 30-13 20-33 48-7 23-4 31 17 19-2 26 12 22-2 34 17-90 12-210 0Z" fill="#d0d1af" stroke="#384739" stroke-width="2"/><path d="M9 56q22-6 27-14 7 7 20 4 9-15 22-14 15 8 21-7 14 8 22-2 6 21 21 18 15-7 21 8 22-4 45 9-104 14-199-2Z" fill="url(#hatch-cloud)"/></svg>`
 }
