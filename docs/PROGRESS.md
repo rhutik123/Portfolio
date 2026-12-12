@@ -49,3 +49,11 @@
 - Production build, JS syntax checks and all 19 tests passed. Reviewed desktop and compact story layouts and focused motion captures with isolated test content. Fixed mobile cable interference and below-fold map explanations. See TESTING.md for scope.
 - Open work includes production configuration, live storage, backup and restore, device performance and full accessibility review. Contact details and content approval remain with the owner. No push, deployment or production merge.
 - Next after approval is Stage 7 security, reliability, accessibility and production verification.
+
+## Stage 7 · 12 December 2026 · awaiting review
+
+- Stage 6 approved. Updated backend/config/settings.py, backend/cms/access.py and backend/cms/tests.py for production configuration checks, public content policy, expired form feedback and cookie coverage. Updated index.html and src/style.css to stabilize the workstation and preload the heading font.
+- Added tests/readiness.js and tests/recovery.py. Updated package.json and tests/frontend.js for built-site checks. Added docs/DEPLOYMENT_GUIDE.md and updated docs/TESTING.md and this log.
+- Clean installs, production build, JS syntax, Django configuration, migration drift, all 21 tests and temporary PostgreSQL recovery passed. A subsequent npm test also verified the 30-second unattended refresh of both lists. The initial desktop shift failure was corrected. See TESTING.md for measurements and all 18 criteria.
+- Local data verified with one owner, two draft projects, 19 draft skills, 20 draft technologies and five files present. No push, merge, publication or deployment.
+- Remaining gates include domain-specific HSTS decisions, hosted HTTPS and storage, managed restore testing, real-device and assistive technology checks, contact details and owner content review. Stage 8 cleanup, final workflow and handover await approval.

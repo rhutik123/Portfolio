@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "description": "",
   "scripts": {
+    "pretest": "npm run build",
     "test": "node tests/frontend.js",
     "dev": "vite",
     "build": "vite build",

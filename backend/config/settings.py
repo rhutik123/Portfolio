@@ -15,8 +15,16 @@ DEBUG = False
 SECRET_KEY = os.environ['DJANGO_SECRET_KEY']
 if len(SECRET_KEY) < 50:
     raise ImproperlyConfigured('Generate a unique, long DJANGO_SECRET_KEY.')
-ALLOWED_HOSTS = os.getenv('ALLOWED_HOSTS', '127.0.0.1,localhost').split(',')
-CSRF_TRUSTED_ORIGINS = list(filter(None, os.getenv('CSRF_TRUSTED_ORIGINS', '').split(',')))
+ALLOWED_HOSTS = [h.strip() for h in os.getenv('ALLOWED_HOSTS', '127.0.0.1,localhost').split(',') if h.strip()]
+CSRF_TRUSTED_ORIGINS = [o.strip() for o in os.getenv('CSRF_TRUSTED_ORIGINS', '').split(',') if o.strip()]
+if PRODUCTION:
+    if not ALLOWED_HOSTS or any('*' in h or h.startswith('.') or h in ('localhost', '127.0.0.1')
+                                for h in ALLOWED_HOSTS):
+        raise ImproperlyConfigured('Specify exact public hostnames in ALLOWED_HOSTS.')
+    if any('*' in o or not o.startswith('https://') for o in CSRF_TRUSTED_ORIGINS):
+        raise ImproperlyConfigured('Specify exact HTTPS origins or leave trusted origins empty.')
+    if not os.getenv('DB_PASSWORD') or os.getenv('DB_SSLMODE', 'require') not in ('require', 'verify-ca', 'verify-full'):
+        raise ImproperlyConfigured('Production requires a database password and TLS.')
 ROOT_URLCONF = 'config.urls'
 WSGI_APPLICATION = 'config.wsgi.application'
 AUTH_USER_MODEL = 'cms.Owner'
@@ -67,8 +75,8 @@ STATIC_ROOT = BASE_DIR / 'staticfiles'
 MEDIA_ROOT = Path(os.getenv('PRIVATE_MEDIA_ROOT', LOCAL / 'private-media')).resolve()
 if MEDIA_ROOT.is_relative_to(BASE_DIR.parent):
     raise ImproperlyConfigured('Keep private uploads outside the checkout.')
-if PRODUCTION and not os.getenv('MEDIA_BUCKET'):
-    raise ImproperlyConfigured('Production requires a private MEDIA_BUCKET.')
+if PRODUCTION and not (os.getenv('MEDIA_BUCKET') and os.getenv('AWS_REGION')):
+    raise ImproperlyConfigured('Production requires a private MEDIA_BUCKET and AWS_REGION.')
 if os.getenv('MEDIA_BUCKET'):
     STORAGES = {
         'default': {'BACKEND': 'storages.backends.s3.S3Storage', 'OPTIONS': {

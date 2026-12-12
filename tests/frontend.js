@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { checkRelease } from './readiness.js'
 import { chromium } from 'playwright-core'
 import { createServer } from 'vite'
 import { join } from 'node:path'
@@ -23,6 +24,8 @@ try {
   const page = await browser.newPage({reducedMotion:'reduce'})
   page.setDefaultTimeout(12000)
   await check(page)
+  await page.close()
+  await checkRelease(browser, origin)
 } finally {
   await browser?.close()
   await server.close()

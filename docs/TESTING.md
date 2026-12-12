@@ -1,4 +1,4 @@
-# Integrated testing · Stage 5
+# Integrated testing
 
 Use the local setup in [DEVELOPMENT_SETUP.md](DEVELOPMENT_SETUP.md) with PostgreSQL, Python dependencies, npm ci and Edge. The application and test databases must be distinct. Run in PowerShell from Portfolio:
 
@@ -10,7 +10,47 @@ npm.cmd run build
 .\.venv\Scripts\python.exe backend\manage.py test cms --keepdb --noinput
 ```
 
-The complete suite includes both browser workflows. For just the Vite regression suite, npm.cmd test now launches an isolated Django test server and proxies to that server. It requires the PostgreSQL test database and Python .venv. The Django public integration test needs dist/.vite/manifest.json. The static Vite preview alone cannot verify publication.
+The complete suite includes both browser workflows. For just the public regression suite, npm.cmd test rebuilds, launches an isolated Django test server and exercises both Vite and Django. It requires the PostgreSQL test database and Python .venv. The Django public integration test needs dist/.vite/manifest.json. The static Vite preview alone cannot verify publication.
+
+## Stage 7 · 12 December 2026
+
+Clean Python installation and pip check passed in a temporary environment. Offline npm ci installed 20 packages in a separate copy. The release build passed with JS 28.22 kB (11.62 gzip) and CSS 27.05 kB (7.99 gzip). Node syntax checks, Django checks and migration drift checks passed. No lint script is configured. All 21 tests passed in 44.156s on the local PostgreSQL test database with Edge.
+
+Run `.\.venv\Scripts\python.exe tests/recovery.py` with PostgreSQL 18 tools installed. This creates a temporary loopback cluster and checks a fresh migration, import, restart, logical dump and restore to a separate database. The rehearsal passed with one reserved owner, two projects, 19 skills, 20 technologies, project associations and five matching media checksums. All imported content stayed in draft.
+
+### Local measurements
+
+Single cold browser contexts on loopback, 850px tall, published test data, no network throttling. The browser measures loadEventEnd and sums layout-shift entries without recent input up to initial network idle. These are lab samples. Resource sizes are encoded bodies, excluding headers.
+
+| Width | Load | Initial shift | Requests including document | API reads | Encoded bytes | WOFF2 | img elements |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 1440 | 278 ms | 0.0003 | 15 | 2 | 613727 | 65712 | 335428 |
+| 390 | 201 ms | 0.0074 | 15 | 2 | 613727 | 65712 | 335428 |
+
+Initial desktop shift measured 0.111 before reserving the same 3:2 workstation geometry for the image and SVG and preloading Barlow Condensed. Desktop printer scroll sampled 60 frame intervals at 16.7 ms median and 16.9 ms p95. The largest fixed asset is the 576980-byte landscape map. No new runtime packages. Six text/surface token pairs ranged from 5.56 to 15.32 contrast. The touch sample checks visible controls against a 24px floor. This does not assess all textured backgrounds, real phones, screen readers or native browser zoom. A 320 CSS pixel viewport exercises narrow reflow equivalent to a 640px window at 200%.
+
+### Acceptance evidence
+
+| Criterion | Local evidence and remaining gates |
+|---|---|
+| 1 Public access | Separate visitor context loaded the site without login. |
+| 2 Owner only | Singleton constraint, hashed password, owner workflow, login throttle, CSRF, expiry, HTTPS cookies and private route checks passed. |
+| 3 No registration | No signup view in URL configuration. Registration route tests passed. |
+| 4 Projects | Owner workflow changed records while the build URL stayed constant. |
+| 5 Skills | Technology reuse, skill publication, edit and removal passed. |
+| 6 Upload persistence | Local restart and restore passed. Cloud bucket and release persistence remain open. |
+| 7 Ordering | Saved project and skill moves verified through visitor reads. |
+| 8 Detail pages | New tabs, metadata, aliases, missing and withdrawn routes passed. |
+| 9 Publication | Draft filtering and media revocation including warm thumbnails passed. |
+| 10 Fixed design | Form field validation and shared preview renderers checked. |
+| 11 Growth | 100 projects in two archive queries, skills in one, long titles and 30 labels in a narrow browser fixture. |
+| 12 Layout | Seven sections at 1920, 1440, 1280, 1024, 768, 390 and 360px. Checked hero clearance, content bounds and cable joins. |
+| 13 Motion | Reduced motion, preference changes, keyboard navigation, Escape and focus restoration passed. |
+| 14 Security | Local regression checks passed. Simulated check --deploy reported W005 and W021. Domain, HTTPS, infrastructure and final operational review remain open. |
+| 15 Build | Clean and working-copy builds passed. |
+| 16 Automation | Both browser workflows executed inside the Django suite. |
+| 17 Documentation | Setup, owner instructions, test evidence and progress maintained. Final handover pending Stage 8. |
+| 18 Deployment | See [deployment and recovery](DEPLOYMENT_GUIDE.md). No live deployment performed. |
 
 ## 12 December 2026 · Stage 5 results
 

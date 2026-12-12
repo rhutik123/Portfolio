@@ -28,8 +28,7 @@ class OwnerBoundary:
         if private and request.path_info != '/owner/login/' and (
             not request.user.is_authenticated or request.user.pk != 1
         ):
-            response = (redirect('login') if request.method == 'GET' else
-                        JsonResponse({'error': 'Sign in again.'}, status=403))
+            response = redirect('login') if request.method == 'GET' else csrf_failure(request)
         else:
             response = self.get_response(request)
         if private:
@@ -38,6 +37,10 @@ class OwnerBoundary:
             response['Content-Security-Policy'] = (
                 "default-src 'self'; img-src 'self' blob:; object-src 'none'; "
                 "frame-ancestors 'none'; form-action 'self'; base-uri 'none'")
+        elif response.get('Content-Type', '').startswith('text/html'):
+            response['Content-Security-Policy'] = (
+                "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; "
+                "object-src 'none'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'")
         return response
 
 

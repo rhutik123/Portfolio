@@ -42,7 +42,7 @@ nav a[aria-current],nav a:hover,.mast>a:hover,footer a:hover,.herofoot :is(a,but
 .secondary { border-bottom:var(--rule) var(--soft) }
 .secondary:hover { color:var(--sage) }
 .scene { grid-area:1/2/3; align-self:center; position:relative; z-index:var(--z-art); pointer-events:none }
-.bench { display:block; width:108%; margin-left:-7%; position:relative; overflow:visible }
+.bench { display:block; width:108%; height:auto; aspect-ratio:3/2; margin-left:-7%; position:relative; overflow:visible }
 .orbits { position:absolute; width:100%; height:100%; color:var(--sage); opacity:.5 }
 .keycap,.hero-lead { position:absolute; width:9%; left:1%; bottom:12%; transform:rotate(-14deg) }
 .hero-lead { aspect-ratio:1; left:43%; bottom:38%; width:6% }

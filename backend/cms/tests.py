@@ -99,6 +99,30 @@ class EditorTests(TestCase):
         self.assertEqual(c.post('/owner/logout/', {'csrfmiddlewaretoken': c.cookies['csrftoken'].value}).status_code, 302)
         self.assertRedirects(c.get('/owner/'), '/owner/login/')
 
+    def test_expired_editor(self):
+        session = self.client.session
+        session.set_expiry(-1)
+        session.save()
+        path = '/owner/projects/new/'
+        self.assertContains(self.client.post(path, {}), 'Your changes were not saved', status_code=403)
+        response = self.client.post('/owner/media/upload/', {}, HTTP_X_REQUESTED_WITH='XMLHttpRequest')
+        self.assertEqual(response.status_code, 403)
+        self.assertIn('Sign in again', response.json()['error'])
+        self.assertFalse(Project.objects.exists())
+
+    @override_settings(SESSION_COOKIE_SECURE=True, CSRF_COOKIE_SECURE=True, SECURE_SSL_REDIRECT=True)
+    def test_https_editor(self):
+        c = Client()
+        self.assertEqual(c.get('/owner/').status_code, 301)
+        response = c.post('/owner/login/', {'username': 'owner', 'password': self.password}, secure=True)
+        self.assertEqual(response.status_code, 302)
+        for key in (settings.SESSION_COOKIE_NAME, settings.CSRF_COOKIE_NAME):
+            cookie = response.cookies[key]
+            self.assertTrue(cookie['secure'] and cookie['httponly'])
+            self.assertEqual(cookie['samesite'], 'Strict')
+        self.assertIn('no-store', response['Cache-Control'])
+        self.assertIn("frame-ancestors 'none'", response['Content-Security-Policy'])
+
     def test_login_limit(self):
         c = Client()
         for _ in range(5):
