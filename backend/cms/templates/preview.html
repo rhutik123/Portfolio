@@ -8,9 +8,7 @@
 <link rel="stylesheet" href="/editor-assets/collections.css">
 </head><body>
 <header class="mast">Private preview · {{ item.get_state_display }} <a href="{% url 'edit' kind item.pk %}">Back to editor</a></header>
-<main><div class="{% if kind == 'projects' %}archive{% else %}hangar{% endif %}">
-<div id="surface" class="collection" data-kind="{{ kind }}"></div></div>
-<div id="detail"></div></main>
+<main class="hangar"><div id="surface" class="collection"></div></main>
 {{ content|json_script:"record" }}
 <script type="module" src="/editor-assets/preview.js"></script>
 </body></html>

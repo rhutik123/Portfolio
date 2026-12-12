@@ -1,8 +1,7 @@
-.hero-land,.night-ridge{position:absolute;inset:0;background:url('/assets/workstation/valley.webp') center bottom / cover no-repeat;pointer-events:none}
-.hero-land{z-index:-2;inset:-3% 0 0;transform:translateY(calc(var(--travel,0)*40px));opacity:.94}
+.night-ridge{position:absolute;inset:0;background:url('/assets/workstation/valley.webp') center bottom / cover no-repeat;pointer-events:none}
 .boy-layer{transform-origin:47% 65%;animation:breathe 5.8s ease-in-out infinite}
 .crt-layer{transform-origin:76% 34%;animation:tune 8.1s ease-in-out infinite}
-.sky-cloud{position:absolute;left:42%;top:43%;width:15%;opacity:.8;animation:clouds 27s ease-in-out infinite;pointer-events:none}
+.sky-cloud{position:absolute;left:-8%;top:38%;width:24%;opacity:.8;animation:clouds 27s ease-in-out infinite;pointer-events:none}
 .sky-cloud svg{width:100%;height:auto}
 @keyframes breathe{50%{transform:translateY(-2px) rotate(-.32deg)}}
 @keyframes tune{50%{transform:translateY(1.8px) rotate(.25deg)}}
@@ -26,7 +25,7 @@
 .book-right .pager{justify-content:end}
 .journal-rider{aspect-ratio:1.5;width:27%;left:3%;bottom:4%;--angle:-12deg}
 .atlas{background:#e4dfc3;color:#26372c}
-.atlas-title{padding:32px var(--gutter) 16px;position:relative;z-index:1}
+.atlas-title{padding:var(--section-gap) var(--gutter) 16px;position:relative;z-index:1}
 .atlas-title h2{font-size:var(--heading)}
 .atlas h2 em{color:#4b664e}
 .map-art{position:relative;container-type:inline-size;aspect-ratio:2/1}
@@ -39,7 +38,7 @@
 .atlas-legend{display:grid;grid-template-columns:.6fr 2fr auto;align-items:center;gap:25px;padding:23px var(--gutter);border-block:1px solid #7a856c;background:#e5dfc6}
 .atlas-legend strong{font:800 clamp(30px,3.5vw,52px)/1 var(--display)}
 .atlas-legend p{margin:0;max-width:60ch}
-.observatory{min-height:clamp(520px,48vw,800px);padding:clamp(55px,7vw,110px) var(--gutter) 85px;color:#edeace;background:#262734}
+.observatory{min-height:clamp(520px,48vw,800px);padding:clamp(55px,7vw,110px) var(--gutter) 85px;color:#edeace;background:#162b23}
 .observatory h2{position:relative;font-size:clamp(70px,10vw,160px);z-index:1}
 .observatory h2 em{color:#dcc7a4}
 .observatory .ink-button{margin-top:30px;position:relative;z-index:2}
@@ -65,7 +64,7 @@
 .loom,.cable-light { z-index:-1 }
 .hero .loom,.hero .cable-light,.atlas-frame .loom,.atlas-frame .cable-light { z-index:var(--z-wire) }
 .journal,.atlas { --focus-color:var(--rust); color:var(--forest) }
-.journal { padding:var(--section-gap) var(--gutter); background:repeating-linear-gradient(105deg,transparent 0 9px,#496a4f0d 10px 11px),#b5c6ae }
+.journal { padding:var(--section-gap) var(--gutter); background:var(--etch),linear-gradient(155deg,#95ad94,#c0ceb3 58%,#8da78c) }
 .journal-title { position:relative; z-index:var(--z-copy) }
 .journal-book { margin-top:var(--space-6) }
 .book-right { display:flex; flex-direction:column; transform-origin:left; background:repeating-linear-gradient(168deg,transparent 0 3px,#806e4210 4px),linear-gradient(90deg,#baaF8b66,transparent 10%),var(--paper); border-radius:0 var(--radius-sheet) var(--radius-sheet) 0 }
@@ -179,7 +178,17 @@
   text-transform:uppercase;
   letter-spacing:.07em;
 }
-.atlas-legend { background:var(--paper) }
+.atlas-legend { background:var(--etch),var(--paper); border-top:4px double #65755b }
+.stage-label { border-left:4px solid var(--rust); padding-left:14px }
+.map-pin b { box-shadow:0 2px 0 #294231 }
+.map-pin:is(:hover,:focus-visible) b { background:var(--sage) }
+@media(prefers-reduced-motion:no-preference) {
+  html[data-paused=false] .map-pin[aria-pressed=true]::before {
+    content:''; position:absolute; inset:2px; border:2px solid var(--forest); border-radius:50%;
+    animation:ping 760ms var(--ease) both;
+  }
+}
+@keyframes ping { from { transform:scale(.7) } to { transform:scale(1.75);opacity:0 } }
 .atlas-legend>div:not(.stage-label) { min-height:104px }
 #stage-desc { margin-top:6px }
 @media(max-width:760px) {
@@ -188,7 +197,7 @@
   #stage-counter { font-size:12px }
 }
 .observatory {
-  background:radial-gradient(ellipse at 75% 26%,#414758,transparent 43%),linear-gradient(#212630,#323041 68%,#513c3a);
+  background:radial-gradient(ellipse at 75% 26%,#365145,transparent 43%),linear-gradient(#101f1c,#203830 68%,#594633);
 }
 .moon { box-shadow:0 0 0 8px #eee6cc0b,0 0 0 19px #eee6cc08 }
 .constellation {

@@ -4,13 +4,11 @@ The [public portfolio](http://127.0.0.1:8000/) and [editor](http://127.0.0.1:800
 
 ## Review the original portfolio
 
-DataForge and SignaVision AI, their five files, 19 skills and 20 technologies were imported locally for private review. The five starting categories are active. An empty public stack and archive are expected before publication. Nothing is automatically approved.
+The office database has one published DataForge project and 16 public skills. SignaVision AI remains a draft by request. TensorFlow, Keras, Local inference and Streamlit remain drafts. A fresh import on another computer starts fully private.
 
-1. Open Technologies, review the entries and publish the ones you want to use. Catalog publication alone does not add a skill to the public stack.
-2. Open Skills, review the descriptions and code and publish the desired skills. Streamlit is a project technology without a separate imported skill. Hiding a category hides its skills.
-3. Open Projects, check each draft, its technology selections, links, image and alt text, then use Preview saved version. Project publication requires published associated technologies. The editor lists any still awaiting publication.
-4. After publishing, use Open public project or the public archive. The archive opens the project in a new tab. An old slug temporarily redirects only while the project is published. An unpublished page and its old slugs return HTTP 404. Files still used by another published entry remain visible there.
-5. Reload to see changes immediately. Open pages also recheck on focus, return from the background and at 30-second intervals while visible. Editor saves notify other open pages on the same origin. A disconnected browser may retain a previously downloaded copy.
+1. Open Skills & Technologies. Review a technology and choose where it appears. Publishing defaults to both the Technology Stack and project credits. Choose Project credits only to keep a published technology available to projects without showing a skill.
+2. Open Projects. The dashboard shows Draft, Published or Archived. Publish and Unpublish are immediate actions on the saved record. If publication checks fail, the editor explains what needs attention.
+3. Open the public archive to verify a change. Recheck immediately by refreshing. Visible tabs also recheck on focus, same-origin save notifications and every 30 seconds. A disconnected browser may retain a previously downloaded copy.
 
 ## Open the editor on the office laptop
 
@@ -20,21 +18,21 @@ The launcher starts the local cluster if necessary, applies pending migrations a
 
 ## Catalog and skills
 
-1. Open Categories. Five starting groups are preloaded. Add, rename or order groups as needed. Publish a category before publishing a skill in it.
-2. Open Technologies → Add technology. Enter a name and choose the category. Leave the slug blank to derive it from the name. Add a description and optional illustration with alt text, then publish. Create a catalog record once and reuse it across projects.
-3. In Skills choose Add skill. Filter the technology list by name, select a published technology, and optionally override its description or art. Add technical notes and plain-text code examples. Save draft, open Preview saved version and publish when satisfied.
-4. Search or filter lists by state. Clear filters before ordering. Drag a row to a destination or use the arrow buttons. Skills move within their category. Technology order controls catalog choices. Skill order controls the stack. Use Edit to enter a position directly. Use the arrows to normalize tied positions.
-5. Unpublish a skill to remove it from the stack without changing its project associations. Remove a technology from published projects before hiding that technology. An archived category or technology must be restored and published again before its skills can appear publicly.
+1. Use **Skills & Technologies → Manage categories** to create and publish categories. Hiding a category hides its public skills.
+2. Choose **Add technology**. Enter the name, category, optional description, technical notes and code. The slug can be generated from the name. Upload an illustration or choose existing media, with alt text.
+3. Set **When published**, save the draft, preview the saved version and publish. One catalog entry supplies every project using it. The public stack displays the saved skill details automatically when the category is published.
+4. Use search, category and publication filters to find entries. Clear filters before ordering. Drag the dotted handle or focus it and use the up or down arrow key. On touch, drag the handle onto the desired row. The public stack groups entries by category and uses catalog order within each group.
+5. To remove a skill from the public stack while keeping project credits, choose Project credits only and save. To unpublish or archive the entire technology, first remove it from published projects. The former Skills address redirects to the catalog.
 
 ## Projects and illustrations
 
-1. Choose Projects → Add project. Name is required even for a draft. Enter a slug or allow generation. A renamed slug stays reserved for that project.
+1. Choose Projects → Add project. Name is required even for a draft. Enter a slug or allow generation. Names must be unique regardless of capitalization. A renamed slug stays reserved for that project.
 2. Enter one short highlight. Search and select technologies. Add technology opens an editor tab and returns the saved choice to the form. Publish the technology before publishing its project.
 3. Drop an image or use the file picker. Review progress, dimensions, size warnings and the preview. For publishing, supply the main artwork and a descriptive alt text. Use the existing image selector to reuse artwork. A new upload selects the replacement, and saving updates the association. Previous files stay in the private library.
-4. Optionally enter overview, problem, implementation, decisions, architecture, one feature per line, gallery, HTTP(S) links and SEO fields. The gallery accepts existing images and uploads. Leave unavailable details empty.
-5. Save draft. Choose Preview saved version to see the actual archive row and detail renderer. Preview uses the saved version and keeps publication state unchanged. Its archive link stays inside the private preview.
+4. Expand Project story and Links & SEO to enter overview, problem, implementation, decisions, architecture, one feature per line, gallery, HTTP(S) links and SEO fields. The gallery accepts existing images and uploads. Leave unavailable details empty.
+5. Save draft. Choose Preview saved version to see one full case study. Back to editor returns to the form. The preview never publishes a draft.
 6. Publish after reviewing. Saving an already published record changes that database record immediately. Unpublish before editing if you need it withdrawn. Other open tabs can become stale. Reload before retrying a stale edit.
-7. Use Edit to change the title, artwork or technologies. Reorder with arrows or drag and drop in the unfiltered list. Verify by reloading.
+7. Use Edit to change the title, artwork or technologies. With at least two unarchived projects, drag a handle or focus it and press an arrow key. Handles disappear in filtered lists and for a single project. Verify by reloading.
 8. Unpublish returns the record to draft. For reversible deletion, choose Archive, check the name, then Confirm archive. Restore from the Archived filter by editing the record and choosing Restore as draft. Review it before publishing again. No permanent purge button is provided.
 9. Sign out in the header. Stop the development server with Ctrl+C. To stop the separate database, run `.\.venv\Scripts\python.exe backend\localdb.py stop`.
 

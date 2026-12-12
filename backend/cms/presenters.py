@@ -8,7 +8,7 @@ def picture(item, alt, public=False):
         return None
     url = reverse('public-image' if public else 'image', args=[item.pk])
     result = {'url': url, 'alt': alt, 'width': item.width, 'height': item.height}
-    if public and item.width > 480:
+    if item.width > 480:
         sources = [f'{url}?width={w} {w}w' for w in (480, 960) if w < item.width]
         result['srcset'] = ', '.join(sources + [f'{url} {item.width}w'])
     return result

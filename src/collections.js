@@ -33,7 +33,7 @@ export async function loadView(container, read, render, empty) {
   const state = {controller: new AbortController(), snapshot: previous?.snapshot}
   views.set(container, state)
   container.setAttribute('aria-busy', 'true')
-  if (!previous && !container.querySelector('.detail')) container.replaceChildren(el('p', 'Loading…'))
+  if (!previous && !container.querySelector('noscript,.detail')) container.replaceChildren(el('p', 'Loading…'))
   try {
     const result = await read(state.controller.signal)
     if (state.controller.signal.aborted) return
@@ -91,6 +91,10 @@ export function mountDetail(slug) {
   const initial = document.querySelector('#initial-project')
   let embedded = initial ? JSON.parse(initial.textContent) : undefined
   initial?.remove()
+  if (main.hasAttribute('data-preview')) {
+    main.replaceChildren(projectDetail(embedded))
+    return
+  }
   if (!initial) {
     // Vite development uses the home shell. Django serves a dedicated shell.
     document.querySelector('.skip').href = '#project'

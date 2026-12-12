@@ -143,3 +143,21 @@ class PublicBrowserTests(LiveServerTestCase):
             Skill.objects.update(state=State.PUBLIC)
             subprocess.run(['node', 'tests/frontend.js', self.live_server_url],
                            check=True, timeout=120, cwd=settings.BASE_DIR.parent)
+
+    def test_editor_and_case_study(self):
+        from .tests import make_owner
+        _, password = make_owner()
+        for name in ['Programming Languages', 'Web Development', 'Databases',
+                     'Systems and Development Tools', 'Data and Machine Learning']:
+            Category.objects.get_or_create(slug=slugify(name), defaults={'name': name, 'state': State.PUBLIC})
+        with tempfile.TemporaryDirectory() as temp, self.settings(
+            MEDIA_ROOT=temp, STORAGES={
+                'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
+                'staticfiles': {'BACKEND': 'django.contrib.staticfiles.storage.StaticFilesStorage'}}):
+            call_command('import_prototype')
+            Technology.objects.exclude(name__in=['TensorFlow','Keras','Streamlit','Local inference']).update(state=State.PUBLIC)
+            Skill.objects.filter(technology__state=State.PUBLIC).update(state=State.PUBLIC)
+            subprocess.run(['node', 'tests/refinement.js', self.live_server_url], input=password,
+                           text=True, check=True, timeout=100, cwd=settings.BASE_DIR.parent)
+            self.assertEqual(Project.objects.count(), 2)
+            self.assertEqual(Project.objects.get(slug='signavision-ai').state, State.DRAFT)

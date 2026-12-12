@@ -31,7 +31,7 @@ function sceneMarkup() {
      <div id="project-list" aria-live="polite"></div>
    </div>
  </section>
- <section id="interface" class="spread atlas"><div class="atlas-frame"><div class="atlas-title"><span class="rubric">05 / Opening an order</span><h2>Follow the <em>request.</em></h2></div>
+ <section id="interface" class="spread atlas"><div class="atlas-frame"><div class="atlas-title"><span class="rubric">05 / Request path</span><h2>Follow the <em>request.</em></h2></div>
  <div class="map-art"><img class="map-base" src="/assets/request/map.webp" loading="lazy" alt="A CRT on a cliff, a cable bridge, a service building and a circular archive share a mountain valley.">
  <svg viewBox="0 0 1000 500" preserveAspectRatio="none" class="map-lines" aria-hidden="true"><g>${routeWire}</g></svg>
  ${route.map(([name],i)=>`<button class="map-pin" aria-controls="stage-desc" style="left:${routePoints[i][0]}%;top:${routePoints[i][1]}%" data-stop="${i}" aria-label="Trace ${name}"><b>${i+1}</b><span>${name}</span></button>`).join('')}
@@ -68,6 +68,12 @@ function bindRoute(cleanup) {
    q('#stage-counter').textContent = 'Stop 0' + (index + 1) + ' / 05'
    q('#stage-desc').textContent=route[index][1]
    q('#stage-tech').textContent=route[index][2]
+   if (animateSelection && document.documentElement.dataset.paused==='false') {
+     const text=q('#stage-desc')
+     text.getAnimations().forEach(animation=>animation.cancel())
+     text.animate([{clipPath:'inset(0 0 100% 0)'},{clipPath:'inset(0)'}],
+       {duration:360,easing:'cubic-bezier(.22,.61,.36,1)'})
+   }
    q('#advance').textContent=index===4?'Trace again ↺':'Follow request →'
    document.querySelectorAll('[data-stop]').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)))
    cancelAnimationFrame(frame)
@@ -107,14 +113,17 @@ function bindRoute(cleanup) {
    if(!entries[0].isIntersecting)manual=false
  })
  visibility.observe(atlas)
- cleanup.push(() => {visibility.disconnect();cancelAnimationFrame(frame)})
+ const stop=()=>{cancelAnimationFrame(frame);place(stage);q('#stage-desc').getAnimations().forEach(a=>a.cancel())}
+ document.addEventListener('motionpause',stop)
+ cleanup.push(() => {visibility.disconnect();stop();document.removeEventListener('motionpause',stop)})
  set(0,false)
  place(0)
 }
 
 export function mountChapters() {
  q('.bench').outerHTML=seatedWorkbench()
- q('.hero').insertAdjacentHTML('afterbegin',`<div class="hero-land"></div><div class="sky-cloud">${cloud()}</div><img class="hero-lead" src="/assets/notebook/splitter.webp" alt="" aria-hidden="true">`)
+ q('.hero-inner').insertAdjacentHTML('afterbegin','<div class="hero-land"></div>')
+ q('.scene').insertAdjacentHTML('afterbegin',`<div class="sky-cloud">${cloud()}</div><img class="hero-lead" src="/assets/notebook/splitter.webp" alt="" aria-hidden="true">`)
  q('#chapters').innerHTML=sceneMarkup()
  const cleanup = []
  installNotebook(cleanup)

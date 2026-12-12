@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block body %}<h1>Media library</h1>
-<p>Upload from a project, technology or skill. Existing files stay available when replaced.</p>
+<p>Upload from Projects or Skills &amp; Technologies. Replaced files remain available here.</p>
 <div class="library">{% for item in items %}<article class="panel">
 <img loading="lazy" src="{% url 'image' item.pk %}" alt="{{ item.original }}">
 <h2>{{ item.original }}</h2>
@@ -10,5 +10,5 @@
 {% for obj in item.project_set.all %}<a href="{% url 'edit' 'projects' obj.pk %}">{{ obj }}</a> {% endfor %}
 {% for obj in item.galleries.all %}<a href="{% url 'edit' 'projects' obj.pk %}">{{ obj }} gallery</a> {% endfor %}
 {% for obj in item.technology_set.all %}<a href="{% url 'edit' 'technologies' obj.pk %}">{{ obj }}</a> {% endfor %}
-{% for obj in item.skill_set.all %}<a href="{% url 'edit' 'skills' obj.pk %}">{{ obj }} skill</a> {% endfor %}
+{% for obj in item.skill_set.all %}<a href="{% url 'edit' 'technologies' obj.technology_id %}">{{ obj }} skill</a> {% endfor %}
 </article>{% empty %}<p>No uploads yet.</p>{% endfor %}</div>{% endblock %}

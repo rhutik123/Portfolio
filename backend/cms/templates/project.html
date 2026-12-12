@@ -4,7 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="/assets/icons/mark.svg">
-{% if project %}
+{% if preview %}
+<title>{{ project.name }} · Private preview</title>
+<meta name="robots" content="noindex,nofollow">
+{% elif project %}
 <title>{{ project.title }}</title>
 <meta name="description" content="{{ project.description }}">
 <link rel="canonical" href="{{ canonical }}">
@@ -25,12 +28,17 @@
 <body>
 <a class="skip" href="#project">Skip to project</a>
 <header class="mast">
+{% if preview %}
+<strong>Private preview — {{ preview.get_state_display }}</strong>
+<a href="{% url 'edit' 'projects' preview.pk %}">Back to editor</a>
+{% else %}
 <a class="brand" href="/#home"><img width="38" height="38" src="/assets/icons/mark.svg" alt="">Rhutik Bhoir</a>
 <a href="/#work">← Project archive</a>
+{% endif %}
 </header>
-<main id="project">
-{% if project %}<article class="detail"><h1>{{ project.name }}</h1><p>{{ project.highlight }}</p>
-{% if project.summary %}<p>{{ project.summary }}</p>{% endif %}</article>
+<main id="project"{% if preview %} data-preview{% endif %}>
+{% if project %}<noscript><article class="detail"><h1>{{ project.name }}</h1><p>{{ project.highlight }}</p>
+{% if project.summary %}<p>{{ project.summary }}</p>{% endif %}</article></noscript>
 {% else %}<p>This project is unavailable.</p>{% endif %}
 </main>
 {{ project|json_script:"initial-project" }}

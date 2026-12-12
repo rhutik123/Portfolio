@@ -1,5 +1,5 @@
-.hangar { background:var(--forest) }
-.archive { background:var(--bg) }
+.hangar { background:var(--etch),linear-gradient(#294033,var(--forest) 70%,#1d2d24) }
+.archive { background:linear-gradient(#1d2d24,var(--bg) 30%,#18251e) }
 .collection,.detail { max-width:var(--content); margin:auto; padding:var(--section-gap) 10% var(--section-gap) var(--gutter); overflow-wrap:anywhere }
 .collection .rubric,.stack { color:var(--copper) }
 .collection h2 { margin-bottom:var(--space-7) }
@@ -22,14 +22,27 @@
 .print { aspect-ratio:3/2; display:grid; grid-template: minmax(0,1fr) / minmax(0,1fr); place-items:center; color:var(--soft) }
 .print img { width:100%; height:100%; object-fit:contain; transition:transform var(--enter) var(--ease) }
 .project-heading h3:after { content:' ↗'; font:400 .68em var(--sans); color:var(--sage) }
-.project-entry:is(:hover,:focus-visible) img { transform:translateY(-4px) }
-.project-entry:is(:hover,:focus-visible) h3 { text-decoration:underline; text-underline-offset:.12em; color:var(--sage) }
+.project-entry:is(:hover,:focus-visible) h3 { color:var(--sage); translate:6px 0 }
+.project-entry h3 { font-size:clamp(2rem,4.4vw,4.5rem); transition:translate var(--enter) var(--ease),color var(--enter) }
+.project-entry h3:after { display:inline-block; transition:transform var(--enter) var(--ease) }
+.project-entry:is(:hover,:focus-visible) h3:after { transform:translate(4px,-4px) }
+.project-entry .print { background:radial-gradient(ellipse,#65805a22,transparent 68%) }
+.project-entry .print img { transition:transform var(--unfold) var(--ease) }
+.project-entry:is(:hover,:focus-visible) img { transform:translateY(-4px) scale(1.035) }
 .stack { font:500 var(--label)/1.6 var(--mono); margin-block:var(--space-4) }
 .detail { padding-inline:var(--gutter) }
-.detail-cover { grid-template-columns:1fr 43%; border-bottom:var(--rule) var(--line); padding-bottom:32px }
-.detail h2 { font-size:var(--entry); color:var(--sage); margin-block:40px 16px }
+.detail-cover { grid-template-columns:minmax(0,1fr) 46%; padding-bottom:var(--section-gap) }
+.detail-cover h1 { font-size:clamp(3rem,7vw,6.5rem); color:var(--paper) }
+.detail-cover .rubric { color:var(--sage) }
+.detail-cover .print { background:radial-gradient(ellipse,#394935,transparent 72%) }
+.detail h2 { font-size:var(--entry); color:var(--sage) }
+.story { display:grid; grid-template-columns:30% minmax(0,1fr); gap:6%; border-top:1px solid var(--line); padding-block:clamp(26px,4vw,60px); align-items:start }
+.story ul { margin:0; padding-left:1.2em }
+.screens,.destinations { display:flex; gap:20px; flex-wrap:wrap }
+.screens a { display:block; width:100% }
+.destinations a { padding:12px 20px; border:1px solid var(--sage); color:var(--sage) }
+.destinations a:hover,.destinations a:focus-visible { background:var(--sage); color:var(--bg) }
 .detail p { max-width:var(--measure); white-space:pre-line }
-.detail>a { display:block; width:fit-content; text-decoration:underline; color:var(--sage); margin-top:32px }
 .capture img { max-width:100%; height:auto }
 #project>p,#project>button { margin:var(--gutter) }
 #skills-list>p,#project-list>p {
@@ -39,7 +52,7 @@
 }
 #skills-list>button,#project-list>button { margin-top:var(--space-4) }
 @media(max-width:760px) {
-  .skill-group,.project-entry,.detail-cover { grid-template-columns:minmax(0,1fr); gap:16px; padding-block:24px }
+  .skill-group,.project-entry,.detail-cover,.story { grid-template-columns:minmax(0,1fr); gap:16px; padding-block:24px }
   .skill-group h3 { padding:0 }
   .technologies { gap:4px 20px }
   .collection h2 { margin-bottom:24px }
@@ -74,5 +87,6 @@
 .capture img { display:block }
 .detail a:focus-visible .capture,.detail a:hover .capture { border-color:var(--sage) }
 @media(prefers-reduced-motion:no-preference) {
+  html[data-paused=false] .archive.in-view .project-entry .print { animation:engrave var(--unfold) var(--ease) both }
   .technology details[open]>:is(p,pre), .detail-cover { animation:ink-rise var(--enter) var(--ease) }
 }

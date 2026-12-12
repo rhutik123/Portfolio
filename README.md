@@ -16,7 +16,7 @@ For the home PC, follow [development setup and Git handoff](docs/DEVELOPMENT_SET
 
 ## Manage content
 
-The office prototype import is private. The public archive and technology stack start empty. Follow the [owner guide](docs/ADMIN_GUIDE.md) to review technologies, then skills and projects. Check each saved preview before publishing. Archive is reversible. The editor cannot change the site design.
+The office catalog publishes DataForge and 16 skills. SignaVision AI remains private. Fresh imports start as drafts. Follow the [owner guide](docs/ADMIN_GUIDE.md) to manage Skills & Technologies and Projects. Check each saved preview before publishing. Archive is reversible. The editor cannot change the site design.
 
 ## Implementation
 

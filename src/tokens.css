@@ -1,5 +1,7 @@
 /* Scene breakpoints: compact <=760, intermediate 761–1000, wide >1000, capped >=1600. */
 :root {
+  --etch:repeating-linear-gradient(114deg,transparent 0 4px,#17351f0c 4px 5px);
+  --unfold:780ms;
   color-scheme:dark;
   --bg:#161a17; --panel:#222920; --forest:#243327; --paper:#eee6cc;
   --ink:#f0f0e5; --soft:#bbc2b6; --sage:#b7edbe; --annotation:#45604a;

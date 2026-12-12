@@ -7,10 +7,11 @@ from django.utils import timezone
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from .presenters import project_data, skill_data
-from .forms import CategoryForm, ProjectForm, SkillForm, TechnologyForm
-from .models import Owner, ProjectSlug, Skill, State, Technology
+from .public import project_page
+from .forms import CategoryForm, ProjectForm, TechnologyForm
+from .models import Category, Owner, ProjectSlug, Skill, State, Technology
 
-FORMS = {'projects': ProjectForm, 'skills': SkillForm, 'technologies': TechnologyForm,
+FORMS = {'projects': ProjectForm, 'technologies': TechnologyForm,
          'categories': CategoryForm}
 
 
@@ -20,11 +21,8 @@ def records(kind):
     items = FORMS[kind]._meta.model.objects.all()
     if kind == 'projects':
         return items.select_related('artwork').prefetch_related('technologies')
-    if kind == 'skills':
-        return items.select_related('technology__category', 'technology__artwork', 'artwork').order_by(
-            'technology__category__position', 'technology__category_id', 'position', 'pk')
     if kind == 'technologies':
-        return items.select_related('category', 'artwork')
+        return items.select_related('category', 'artwork', 'skill', 'skill__artwork')
     return items
 
 
@@ -35,17 +33,25 @@ def serialize_write():
 
 @require_GET
 def dashboard(request, kind='projects'):
+    if kind == 'skills':
+        return redirect('dashboard', kind='technologies')
     items = records(kind)
+    category = request.GET.get('category', '') if kind == 'technologies' else ''
+    if category:
+        items = items.filter(category__slug=category)
     state = request.GET.get('state', '')
     query = request.GET.get('q', '').strip()
     if state:
         items = items.filter(state=state)
     if query:
-        criteria = Q(technology__name__icontains=query) if kind == 'skills' else Q(name__icontains=query)
+        criteria = Q(name__icontains=query)
         if kind == 'projects':
             criteria |= Q(technologies__name__icontains=query)
         items = items.filter(criteria).distinct()
+    items = list(items)
     return render(request, 'dashboard.html', {
+        'sortable': not (query or state or category) and sum(i.state != State.ARCHIVED for i in items) > 1,
+        'category': category, 'categories': Category.objects.all() if kind == 'technologies' else [],
         'items': items, 'kind': kind, 'query': query, 'state': state, 'states': State.choices,
         'singular': FORMS[kind]._meta.model._meta.verbose_name,
     })
@@ -54,6 +60,10 @@ def dashboard(request, kind='projects'):
 @require_http_methods(['GET', 'POST'])
 @transaction.atomic
 def edit(request, kind, pk=None):
+    if kind == 'skills' and request.method == 'GET':
+        if pk:
+            return redirect('edit', kind='technologies', pk=get_object_or_404(Skill, pk=pk).technology_id)
+        return redirect('new', kind='technologies')
     if request.method == 'POST':
         serialize_write()
     items = records(kind)
@@ -76,6 +86,8 @@ def edit(request, kind, pk=None):
             if kind == 'technologies' and request.GET.get('inline'):
                 return render(request, 'added.html', {'tech': saved})
             messages.success(request, f'{saved} saved · {saved.get_state_display()}')
+            if request.GET.get('list'):
+                return redirect('dashboard', kind=kind)
             return redirect('edit', kind=kind, pk=saved.pk)
     if obj:
         obj.state = saved_state
@@ -87,10 +99,8 @@ def edit(request, kind, pk=None):
 @transaction.atomic
 def move(request, kind, pk):
     serialize_write()
-    items = records(kind)
+    items = records(kind).exclude(state=State.ARCHIVED)
     obj = get_object_or_404(items, pk=pk)
-    if kind == 'skills':
-        items = items.filter(technology__category=obj.technology.category)
     ordered = list(items)
     index = ordered.index(obj)
     if request.POST.get('target'):
@@ -131,8 +141,12 @@ def archive(request, kind, pk):
 
 @require_GET
 def preview(request, kind, pk):
-    if kind not in ('projects', 'skills', 'technologies'):
+    if kind == 'skills':
+        return redirect('preview', kind='technologies', pk=get_object_or_404(Skill, pk=pk).technology_id)
+    if kind not in ('projects', 'technologies'):
         raise Http404
     item = get_object_or_404(records(kind), pk=pk)
-    content = project_data(item) if kind == 'projects' else skill_data(item)
+    if kind == 'projects':
+        return project_page(request, project_data(item), item.slug, preview=item)
+    content = skill_data(getattr(item, 'skill', item))
     return render(request, 'preview.html', {'content': content, 'item': item, 'kind': kind})

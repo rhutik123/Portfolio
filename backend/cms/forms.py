@@ -9,6 +9,8 @@ class RecordForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        self.fields['position'].disabled = True
+        self.fields['position'].widget = forms.HiddenInput()
         if self.instance.pk:
             self.initial['version'] = self.instance.updated.isoformat()
             if self.is_bound:
@@ -68,21 +70,52 @@ class CategoryForm(RecordForm):
 
 
 class TechnologyForm(RecordForm):
-    class Meta:
-        model = Technology
-        fields = ['name', 'slug', 'category', 'description', 'artwork', 'alt', 'position']
+    notes = forms.CharField(label='Technical notes', required=False, widget=forms.Textarea)
+    code = forms.CharField(label='Code example', required=False, widget=forms.Textarea)
 
-
-class SkillForm(RecordForm):
-    class Meta:
-        model = Skill
-        fields = ['technology', 'description', 'notes', 'code', 'artwork', 'alt', 'position']
-        labels = {'notes': 'Technical notes', 'code': 'Code example'}
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        skill = getattr(self.instance, 'skill', None)
+        self.initial.update(placement=self.instance.placement,
+                            notes=skill.notes if skill else '', code=skill.code if skill else '')
+        if skill and skill.description:
+            self.fields['stack_copy'] = forms.CharField(label='Existing stack description override',
+                required=False, widget=forms.Textarea, initial=skill.description)
+        if skill and skill.artwork_id:
+            self.fields['stack_art'] = forms.ModelChoiceField(label='Existing stack artwork override',
+                queryset=self.fields['artwork'].queryset, initial=skill.artwork_id, required=False)
+            self.fields['stack_alt'] = forms.CharField(label='Stack artwork alt text', required=False,
+                                                       max_length=300, initial=skill.alt)
+        if self.is_bound:
+            self.data = self.data.copy()
+            for key in ('placement', 'notes', 'code'):
+                self.data.setdefault(key, self.initial[key])
+            for key in ('stack_copy', 'stack_art', 'stack_alt'):
+                if key in self.fields:
+                    self.data.setdefault(key, self.fields[key].initial)
 
     def publication_checks(self, data):
-        tech = data.get('technology')
-        if tech and (tech.state != State.PUBLIC or tech.category.state != State.PUBLIC):
-            self.add_error('technology', 'Publish the technology and its category first.')
+        category = data.get('category')
+        if data.get('stack_art') and not data.get('stack_alt'):
+            self.add_error('stack_alt', 'Describe the stack illustration.')
+        if category and category.state != State.PUBLIC and data.get('placement') != 'credits':
+            self.add_error('category', 'Publish the category before showing this skill.')
+
+    def save(self, commit=True):
+        tech = super().save(commit)
+        if commit:
+            state = State.DRAFT if self.cleaned_data['placement'] == 'credits' else tech.state
+            Skill.objects.update_or_create(technology=tech, defaults={
+                'notes': self.cleaned_data['notes'], 'code': self.cleaned_data['code'],
+                'state': state, 'position': tech.position,
+                'description': self.cleaned_data.get('stack_copy', ''),
+                'alt': self.cleaned_data.get('stack_alt', ''), 'artwork': self.cleaned_data.get('stack_art')})
+        return tech
+
+    class Meta:
+        model = Technology
+        fields = ['name', 'slug', 'category', 'description', 'artwork', 'alt', 'position', 'placement']
+        labels = {'placement': 'When published'}
 
 
 class ProjectForm(RecordForm):

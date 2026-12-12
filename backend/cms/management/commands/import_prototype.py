@@ -41,7 +41,7 @@ class Command(BaseCommand):
                                              notes=example.get('detail', ''), code=example.get('code', ''))
                 catalog['Streamlit'] = Technology.objects.create(
                     name='Streamlit', slug='streamlit', category=Category.objects.get(slug='web-development'),
-                    position=len(catalog)+1, state=state)
+                    position=len(catalog)+1, state=state, placement='credits')
                 for position, row in enumerate(records['projects'], 1):
                     obj = Project(name=row['name'], slug=row['slug'], highlight=row['intro'],
                                   description=row['summary'], problem=row['problem'], alt=row['alt'],
