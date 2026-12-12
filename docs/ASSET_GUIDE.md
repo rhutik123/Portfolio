@@ -1,13 +1,13 @@
 # Artwork and fonts
 
-The 21 original files are preserved. Sixteen fixed assets are served from public/assets. The five prototype project files moved to backend/prototype in Stage 5. The [baseline inventory](PROJECT_AUDIT.md) records their original dimensions, alpha bounds and bytes. ART-DIRECTION.md describes the historical prototype. Use this guide for current paths.
+All 21 original files are preserved byte for byte. Ten fixed assets ship from public/assets. Five project files live in backend/prototype and six unused prints in backend/prototype/originals. The [baseline inventory](PROJECT_AUDIT.md) records dimensions, alpha bounds and bytes. ART-DIRECTION.md describes the historical prototype.
 
 | Directory below public/assets | Files and use |
 | --- | --- |
 | workstation | workstation.webp supplies the figure, CRT and bench via src/drawings.js masks. valley.webp also supplies the closing ridge. |
-| character | technician.webp floats through the notebook and request landscape. Preserve repair.webp for the original Parts Bench pose. |
+| character | technician.webp floats through the notebook and request landscape. |
 | notebook | splitter.webp, disk.webp and chip.webp illustrate the leaves. Splitter also floats near the hero. |
-| instruments | cargo.webp, crt.webp, optic.webp, radio.webp and server.webp are retained original prints. |
+| ../../backend/prototype/originals | cargo.webp, crt.webp, optic.webp, radio.webp, server.webp and repair.webp are retained original prints outside the public build. |
 | ../../backend/prototype | forge.webp and sign.webp are illustrations. dataforge-relational.jpg, signavision-overview.jpg and sign-samples.png are detail images. |
 | request | map.webp spans the 2:1 landscape. Hotspot coordinates use percentages of the full print. |
 | printer | reader.webp anchors the left edge of the paper strip. |

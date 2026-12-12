@@ -35,7 +35,6 @@
 .map-pin{position:absolute;transform:translate(-50%,-50%);border:0;background:transparent;color:#152e21;padding:6px;display:flex;align-items:center;gap:3px;z-index:2;font:500 12px var(--mono)}
 .map-pin b{display:grid;place-items:center;border:1px solid #203628;border-radius:50%;background:#f1e8c7;width:29px;height:29px}
 .map-pin span{background:#f1e8c7;padding:4px 7px;border:1px solid #424f3e}
-.map-pin[aria-pressed=true] b,.map-pin[aria-pressed=true] span{background:#ffb48b}
 .map-rider{aspect-ratio:1.5;width:10%;left:0;top:0;transform:translate(calc(var(--rider-x,13cqw) - 75%),calc(var(--rider-y,27.5cqw) - 100%)) rotate(-12deg);z-index:1}
 .atlas-legend{display:grid;grid-template-columns:.6fr 2fr auto;align-items:center;gap:25px;padding:23px var(--gutter);border-block:1px solid #7a856c;background:#e5dfc6}
 .atlas-legend strong{font:800 clamp(30px,3.5vw,52px)/1 var(--display)}
@@ -59,10 +58,8 @@
 .cable-light{position:absolute;left:0;top:0;width:10px;height:10px;border-radius:50%;background:#efffc3;box-shadow:0 0 5px 2px #daff8d,0 0 13px 3px #96d9889e;pointer-events:none;visibility:hidden;z-index:-1}
 .atlas-title,.map-pin,.map-rider,.atlas-legend>*{position:relative;z-index:3}
 .map-pin,.map-rider{position:absolute}
-.map-pin{min-height:44px;min-width:44px}
-.map-pin[aria-pressed=true] b{outline:3px solid #f4ebc3;box-shadow:0 0 0 6px #274737}
+.map-pin[aria-pressed=true] b{background:#ffba81;outline:3px solid #f4ebc3;box-shadow:0 0 0 6px #274737}
 .map-pin[aria-pressed=true] span{background:#243c2d;color:#fff3d2}
-.map-pin[aria-pressed=true] b{background:#ffba81}
 
 /* The map wire passes over the terrain. Other runs sit behind foreground objects. */
 .loom,.cable-light { z-index:-1 }
@@ -106,7 +103,6 @@
   .book-right article { min-height:260px }
   .atlas-title { padding-right:12% }
   .atlas-title h2 { font-size:10vw }
-  .map-pin { padding:0 }
   .map-pin:last-of-type { translate:15px 15px }
   .map-rider { width:15% }
   .atlas-legend { padding:20px 8%; column-gap:6px }

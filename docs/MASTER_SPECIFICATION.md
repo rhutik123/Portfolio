@@ -1,6 +1,6 @@
 # Rhutik Bhoir’s portfolio · consolidated acceptance criteria
 
-Companion to the eight supplied parts. All original requirements remain in force. See PROJECT_AUDIT.md for current evidence and ARCHITECTURE_PLAN.md for proposed gates.
+Companion to the eight supplied parts. See [the audit](PROJECT_AUDIT.md) for the original baseline, [architecture](ARCHITECTURE_PLAN.md) for the delivered system, [tests](TESTING.md) for acceptance evidence and [progress](PROGRESS.md) for open release decisions.
 
 1. Preserve the prototype, history, useful code and original artwork. Inspect before changing components. Use reproducible installs, versioned migrations and separate machine configurations. Review diffs, generated files and secrets before meaningful commits. No force pushes or history rewrites. Stop for approval after every stage.
 2. Present Rhutik as a Software Developer across frontend and backend. Emphasize Python and JavaScript. Only approved claims and links. No public API testing content, invented achievements, learning labels or fake proficiency scores. Keep exactly seven sections linked by a responsive green cable with subtle signal. Preserve crosshatching, lighting, perspective, editorial and handwritten typography. No theme switch or custom cursor.

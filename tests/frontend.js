@@ -124,7 +124,8 @@ async function check(p) {
 
 async function checkCollections(p) {
   const states = await p.evaluate(async () => {
-    const {loadView,projectEntry,skillGroup} = await import('/src/collections.js')
+    const {loadView} = await import('/src/collections.js')
+    const {projectEntry,skillGroup} = await import('/src/renderers.js')
     const box = document.querySelector('#project-list')
     const result = []
     let ready

@@ -4,7 +4,7 @@ const clamp = value => Math.max(0, Math.min(1, value))
 const pad = number => String(number).padStart(2, '0')
 
 // Each quarter holds one page at rest. The middle of each boundary moves paper.
-export function feedPosition(progress) {
+function feedPosition(progress) {
   const stage = progress * processSteps.length - .5
   const start = Math.floor(stage)
   const t = clamp((stage - start - .28) / .44)

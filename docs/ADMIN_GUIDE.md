@@ -1,4 +1,4 @@
-# Owner editor · Stage 5
+# Owner editor
 
 The [public portfolio](http://127.0.0.1:8000/) and [editor](http://127.0.0.1:8000/owner/) share one Django server. Visitors see published records only. No rebuild or deployment is needed for content edits. Preview shows a saved draft privately. It never publishes the draft.
 

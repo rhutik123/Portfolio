@@ -66,7 +66,6 @@ function bindRoute(cleanup) {
    stage=index
    q('#stage-name').textContent=route[index][0]
    q('#stage-counter').textContent = 'Stop 0' + (index + 1) + ' / 05'
-   map.dataset.active=index
    q('#stage-desc').textContent=route[index][1]
    q('#stage-tech').textContent=route[index][2]
    q('#advance').textContent=index===4?'Trace again ↺':'Follow request →'
@@ -107,7 +106,7 @@ function bindRoute(cleanup) {
  const visibility = new IntersectionObserver(entries=>{
    if(!entries[0].isIntersecting)manual=false
  })
- visibility.observe(map.closest('.atlas'))
+ visibility.observe(atlas)
  cleanup.push(() => {visibility.disconnect();cancelAnimationFrame(frame)})
  set(0,false)
  place(0)

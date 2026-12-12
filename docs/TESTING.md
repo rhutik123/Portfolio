@@ -1,5 +1,23 @@
 # Integrated testing
 
+## Stage 8 handover · 12 December 2026
+
+All 21 Django tests passed in 79.307 seconds after cleanup. Both headless Edge workflows used disposable PostgreSQL data and temporary media. The production build produced 28.16 kB JavaScript (11.60 gzip) and 26.88 kB CSS (7.96 gzip). Django checks, migration drift, Python dependency checks, npm ls and JS syntax checks passed. There is no lint script.
+
+The owner workflow in tests/owner.js covered the 20 requested operations in one session with an independent visitor browser context.
+
+| Steps | Evidence |
+| --- | --- |
+| 1–6 | Signed in, created a project, selected a new technology, uploaded original art and a gallery file, entered details, saved and previewed the draft. Visitor detail returned 404 and archive remained empty. |
+| 7–9 | Published, located the archive row, opened a new tab and verified the detail title, metadata, bundle and decoded images. |
+| 10–13 | Edited the title, associated another technology and replaced the illustration using a simulated drop event. Checked previous media withdrawal, moved a second project ahead of it and confirmed order after reload. |
+| 14–16 | Created TypeScript and a draft skill, checked that the skill remained private, published it, checked the visitor view and withdrew it. Also tested skill notes, preview, edit, reordering, republication and archive. |
+| 17–20 | Unpublished the project, checked the archive, open detail and fresh HTTP 404, republished and verified the title again. Archived, restored as private draft, verified HTTP 404 and archived again. Signed out. The frontend release URL stayed constant. |
+
+The visible page rechecked both lists without interaction. Local 1440px and 390px load samples were 326 and 185 ms respectively, each with 15 requests and two API reads. Initial shift sums were 0.0003 and 0.0074. Median and p95 desktop printer frame intervals were 16.7 and 16.9 ms. The seven-width sweep passed. Reviewed complete 1440px and 390px captures, 360px detail, desktop page turn, compact map and final printer step. These captures show isolated published samples. Actual office records remained drafts.
+
+The Stage 7 acceptance table below still applies. The handover documentation is complete. The remaining manual and hosted checks are listed in [progress](PROGRESS.md).
+
 Use the local setup in [DEVELOPMENT_SETUP.md](DEVELOPMENT_SETUP.md) with PostgreSQL, Python dependencies, npm ci and Edge. The application and test databases must be distinct. Run in PowerShell from Portfolio:
 
 ```powershell

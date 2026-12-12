@@ -1,5 +1,4 @@
 import { el, link, skillGroup, projectEntry, projectDetail } from './renderers.js'
-export { skillGroup, projectEntry, projectDetail }
 
 const views = new WeakMap()
 
@@ -23,7 +22,7 @@ function swap(container, nodes) {
   }
   if (focused) {
     const next = [...container.querySelectorAll('a,summary')].find(node =>
-      skill ? node.closest('[data-skill]')?.dataset.skill === skill : node.href === focused.href)
+      skill ? node.closest('[data-skill]')?.dataset.skill === skill : node.href && node.href === focused.href)
     next?.focus({preventScroll: true})
   }
 }

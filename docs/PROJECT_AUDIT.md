@@ -1,5 +1,7 @@
 # Prototype audit · 12 December 2026
 
+This document records the original prototype at ba1e7bf. For the integrated site see [current architecture](ARCHITECTURE_PLAN.md) and [current artwork paths](ASSET_GUIDE.md). Stage 8 compared all 21 original artwork blobs against the Git index and found 21 matches.
+
 ## Recoverable baseline
 
 The workspace root belongs to rhutik123/portfolio-proto-1 at aedae55 with 19 pre-existing unstaged deletions. They were left untouched. Portfolio is an independent nested clone. The parent sees an untracked Portfolio/ directory. Never stage it from the parent. Use the child as the project root or clone separately on the second computer.

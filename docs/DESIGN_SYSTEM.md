@@ -1,10 +1,10 @@
-# Public design system · Stage 6 implementation
+# Public design system
 
 The reference is the original workstation print. Carry its engraved strokes, crosshatching, muted light, paper grain and instrument details across the seven scenes. Cream belongs to pages and printed surfaces within a single dark environment. Preserve the original files, including the unused poses. No theme switch, custom cursor or public design settings.
 
 ## Token register
 
-src/tokens.css defines shared values before the scene styles. Migrate the existing :root values and remove conflicting declarations only after visual comparisons. Keep SVG coordinates and artwork-specific offsets local to the owning illustration.
+src/tokens.css defines shared values before the scene styles. Keep SVG coordinates and artwork-specific offsets local to the owning illustration. Reserve the workstation’s 3:2 ratio before the SVG mounts. The home shell preloads Barlow Condensed to limit heading shifts.
 
 | Role | Value | Application |
 | --- | --- | --- |

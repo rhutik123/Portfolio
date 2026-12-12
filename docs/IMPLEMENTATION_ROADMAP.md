@@ -1,5 +1,7 @@
 # Implementation roadmap
 
+Stages 1–7 were approved sequentially. Stage 8 is ready for owner review. This roadmap describes the original gates. See [progress](PROGRESS.md) and [test results](TESTING.md) for actual outcomes and remaining hosted checks.
+
 Work on codex/production-portfolio. At each gate, report changed files, actual tests, open issues and next steps. Stop for explicit approval. Keep [the master requirements](MASTER_SPECIFICATION.md) and [progress log](PROGRESS.md) current. Production merge and deployment are separate decisions.
 
 ## 1 · Baseline established

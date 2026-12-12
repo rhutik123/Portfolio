@@ -86,7 +86,7 @@ export function projectDetail(project) {
   for (const [title, body] of [
     ['Overview', project.summary], ['The problem', project.problem],
     ['Implementation', project.implementation], ['Technical decisions', project.decision],
-    ['Architecture', project.architecture], ['Current status', project.status]
+    ['Architecture', project.architecture]
   ]) {
     if (body) article.append(el('h2', title), el('p', body))
   }

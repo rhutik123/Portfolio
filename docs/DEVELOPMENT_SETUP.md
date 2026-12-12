@@ -12,7 +12,25 @@ Tested on Windows with Git 2.56.0, Node 26.15.0 and npm 11.21.3. Stop Vite befor
 
 ## Handoff
 
+### Office laptop to home PC
+
+The Stage 8 branch has a local commit. For an offline transfer, copy the supplied Portfolio.bundle to the home PC and run these commands from a directory without an existing Portfolio child.
+
+```powershell
+git clone -b codex/production-portfolio .\Portfolio.bundle Portfolio
+Set-Location Portfolio
+git remote set-url origin https://github.com/rhutik123/Portfolio.git
+git fetch origin
+git status -sb
+```
+
+The bundle contains the development branch and all ancestors up to handover. It excludes the local database, owner password, private uploads and uncommitted changes. The historical prototype assets are part of Git. The bundle is a snapshot. Use GitHub for subsequent transfers after the development branch has been pushed.
+
+### Ongoing Git handoff
+
 The development branch is local until explicitly pushed. On the first machine check `git status`, `git diff`, stage only intended files, inspect `git diff --cached` for secrets and generated files, commit and, when authorized, run `git push -u origin codex/production-portfolio`. On the second machine run `git fetch origin`, then `git switch --track origin/codex/production-portfolio` once. For an existing tracking branch switch to it and use `git pull --ff-only` with a clean tree. Repeat npm ci when the lock changes. Never copy node_modules.
+
+For a first online clone after pushing, use `git clone -b codex/production-portfolio https://github.com/rhutik123/Portfolio.git Portfolio`. For a branch originally cloned from a bundle, fetch after the first push and run `git branch --set-upstream-to=origin/codex/production-portfolio`. Keep main separate.
 
 ## Django and PostgreSQL
 
@@ -52,4 +70,4 @@ For a separately managed PostgreSQL database, omit localdb.py and the launcher. 
 
 ### Hosting boundary
 
-PRODUCTION=1 requires a private MEDIA_BUCKET, AWS_REGION, managed storage credentials, a fresh secret and PostgreSQL credentials. Restrict ALLOWED_HOSTS and CSRF_TRUSTED_ORIGINS to the site's hosts and HTTPS origins. Use TLS to the application with a trusted host setup. The server must see the real scheme and client address. The rate limiter uses REMOTE_ADDR. Configure the hosting layer accordingly. Run Django through a production WSGI server with access to the preview files. Django runserver is for development only. Real object storage, backup restoration, domain and HSTS scope await Stage 7 verification.
+Use the [deployment and recovery guide](DEPLOYMENT_GUIDE.md) for WSGI, PostgreSQL TLS, private storage, host and origin configuration. Local restart and restore passed. Hosted recovery, HTTPS and storage checks are still pending. The local launcher is for development only.

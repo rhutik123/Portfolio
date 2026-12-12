@@ -23,7 +23,7 @@ def project_data(obj, *, public=False, listing=False):
                       decision=obj.decisions, architecture=obj.architecture,
                       features=[x.strip() for x in obj.features.splitlines() if x.strip()],
                       gallery=[picture(x, f'{obj.name} screenshot {i}', public)
-                               for i, x in enumerate(obj.gallery.all(), 1)],
+                               for i, x in enumerate(sorted(obj.gallery.all(), key=lambda m: (m.uploaded, m.pk)), 1)],
                       githubUrl=obj.github, demoUrl=obj.demo)
     if public and not listing:
         result.update(title=obj.seo_title or f'{obj.name} — Rhutik Bhoir',
