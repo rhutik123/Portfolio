@@ -50,3 +50,11 @@ The helper pre-creates test_portfolio so the application role does not need data
 - The real browser test created a technology in a child tab, uploaded an illustration and gallery image, previewed and edited a project, replaced its artwork, changed state, published and previewed a skill, viewed the library, archived on a mobile-width layout and signed out. It exercised the file picker. Drag-and-drop gestures and session timeout have not been exhaustively tested.
 - Frontend build and seven-width browser suite passed after limiting Vite scanning to index.html and excluding backend and virtual environment directories. An initial Vite load timed out before that change.
 - Local HTTP development produces four expected HTTPS deployment warnings. A simulated production configuration with no live storage access left W005 and W021 for HSTS subdomain scope and preload. Keep these decisions open pending domain and HTTPS review. No cloud persistence or public Stage 5 content endpoints were tested. The scope of this gate ends at private preview and database persistence.
+
+## Stage 6 · 12 December 2026
+
+The complete 19-test Django suite passed, including both headless Edge workflows. The production build passed at 28.22 kB JavaScript (11.62 gzip) and 27.02 kB CSS (7.98 gzip). JavaScript syntax checks passed. There is no lint script.
+
+All seven layout widths check the cable after its SVG view boxes match the rendered scene bounds. This replaced a fixed wait that produced a transient failure while resizing to 1280px. At 1440×900, 390×800 and 360×800 with motion enabled, the browser exercises the map override and explanation visibility, all four printer stops forward and backward, a fractional feed halfway between stops, manual selection, notebook keyboard focus and switching motion preference during a turn. The 844×390 landscape check confirms the press releases sticky behavior. Recheck real-device frame pacing and assistive technology in Stage 7.
+
+Set REVIEW_DIR to an existing local directory before running npm.cmd test for optional JPEG review captures. Full-page views are captured in reduced motion. Separate scene captures show the moving notebook, selected map stage and last printer stop. The test imports and publishes prototype records only in test_portfolio. Keep screenshots out of the repository.

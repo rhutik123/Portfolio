@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright-core'
 import { createServer } from 'vite'
+import { join } from 'node:path'
 import { spawnSync } from 'node:child_process'
 
 // npm test starts the isolated PostgreSQL-backed Django live server. It then
@@ -43,7 +44,11 @@ async function check(p) {
   await p.evaluate(()=>Promise.all([...document.images].map(i=>{i.loading='eager';return i.decode()})))
   for(const width of [1920,1440,1280,1024,768,390,360]){
     await p.setViewportSize({width,height:900})
-    await p.waitForTimeout(140)
+    await p.waitForFunction(()=>[...document.querySelectorAll('svg.loom')].every(svg=>{
+      const box = svg.getBoundingClientRect()
+      return Math.abs(svg.viewBox.baseVal.width - box.width)<.5 &&
+        Math.abs(svg.viewBox.baseVal.height - box.height)<.5
+    }))
     const result=await p.evaluate(()=>{
       const rect=s=>document.querySelector(s).getBoundingClientRect()
       const name=rect('h1'),art=rect('.bench')
@@ -58,8 +63,11 @@ async function check(p) {
     assert.equal(extent,width)
     assert(clear,'Hero intersects the name')
     assert.equal(paths,7)
-    assert(gap<1,'Cable discontinuity at '+width)
+    assert(gap<1,'Cable discontinuity at '+width+'px: '+gap)
     assert.deepEqual(outside,[])
+    if (process.env.REVIEW_DIR && [1440,390].includes(width)) {
+      await p.screenshot({path:join(process.env.REVIEW_DIR,'world-'+width+'.jpg'),fullPage:true})
+    }
     console.log(width+'px layout passed')
   }
   await p.click('#menu');await p.keyboard.press('Escape');assert(await p.locator('#menu').evaluate(n=>n===document.activeElement))
@@ -81,6 +89,9 @@ async function check(p) {
       assert.equal(await tab.evaluate(()=>document.documentElement.scrollWidth),width)
     }
     assert.equal(await tab.locator('.detail img').first().evaluate(async img=>{await img.decode();return img.naturalWidth>0}),true)
+    if (process.env.REVIEW_DIR) {
+      await tab.screenshot({path:join(process.env.REVIEW_DIR,'case-360.jpg')})
+    }
     await tab.close()
   }
   await p.goto(base+'projects/missing')
@@ -90,7 +101,7 @@ async function check(p) {
   await p.click('#advance');assert.equal(await p.textContent('#stage-name'),'Browser')
   for(const step of ['Plan','Build','Test and refine','Understand']) {
     await p.click('#step-next')
-    assert.equal(await p.textContent('#step-content h3'),step)
+    assert.equal(await p.textContent('.receipt[aria-hidden=false] h3'),step)
   }
   await p.click('footer a');assert.equal(await p.getAttribute('html','data-paused'),'true')
   await p.emulateMedia({reducedMotion:'no-preference'});await p.waitForSelector('html[data-paused=false]')
@@ -102,6 +113,7 @@ async function check(p) {
     await p.waitForSelector('nav a[href="#'+id+'"][aria-current="location"]')
   }
   await p.setViewportSize({width:360,height:800})
+  await checkMotion(p)
   await checkCollections(p)
   assert.deepEqual(errors,[])
   console.log('Navigation, controls, motion, archive, details and content states passed')
@@ -137,4 +149,69 @@ async function checkCollections(p) {
     return result
   })
   assert.deepEqual(states,['true','Empty','Try again','Python',100,false,true,'Illustration unavailable'])
+}
+
+async function checkMotion(p) {
+  const capture = async (name) => {
+    if (process.env.REVIEW_DIR) await p.screenshot({path:join(process.env.REVIEW_DIR,name+'.jpg')})
+  }
+  const seek = async fraction => {
+    await p.evaluate(value=>{
+      const region = document.querySelector('#approach')
+      const travel = region.offsetHeight - region.firstElementChild.offsetHeight
+      const y = scrollY + region.getBoundingClientRect().top + travel*value
+      window.scrollTo({top:y,behavior:'instant'})
+    },fraction)
+    await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))))
+  }
+  for (const width of [1440,390,360]) {
+    await p.setViewportSize({width,height:width===1440?900:800})
+    await p.waitForSelector('#approach.guided')
+    await p.evaluate(()=>document.querySelector('#interface').scrollIntoView({behavior:'instant'}))
+    await p.click('[data-stop="2"]')
+    await p.waitForFunction(()=>Number(document.querySelector('.atlas-frame').dataset.location)===2)
+    assert.equal(await p.textContent('#stage-name'),'Backend')
+    await p.waitForFunction(()=>document.querySelector('#stage-desc').getBoundingClientRect().bottom<=innerHeight)
+    await capture('request-'+width)
+    await p.evaluate(()=>window.scrollBy({top:70,behavior:'instant'}))
+    await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))))
+    assert.equal(await p.getAttribute('[data-stop="2"]','aria-pressed'),'true')
+    for (const index of [0,1,2,3,2,1,0]) {
+      await seek((index+.5)/4)
+      await p.waitForFunction(i=>Number(document.querySelector('.press').style.getPropertyValue('--feed'))===i,index)
+      assert.equal(await p.locator('.receipt[aria-hidden=false]').count(),1)
+      const layout = await p.locator('.press-layout').boundingBox()
+      assert(layout.y>=68 && layout.y+layout.height<=p.viewportSize().height)
+      if (index===3) await capture('press-'+width)
+    }
+    await seek(.375)
+    await seek(.5)
+    const midFeed = await p.evaluate(()=>Number(document.querySelector('.press').style.getPropertyValue('--feed')))
+    assert(Math.abs(midFeed-1.5)<.06,'Between stops, paper should travel continuously')
+    await seek(.375)
+    await p.click('#step-next')
+    await p.waitForFunction(()=>document.querySelector('.press').style.getPropertyValue('--feed')==='2.0000')
+    await p.evaluate(()=>document.querySelector('#about').scrollIntoView({behavior:'instant'}))
+    await p.focus('#note-next')
+    await p.keyboard.press('Enter')
+    await p.waitForSelector('.turning-leaf',{state:'attached'})
+    if (process.env.REVIEW_DIR) {
+      await p.waitForTimeout(120)
+      await capture('turn-'+width)
+    }
+    await p.waitForSelector('.turning-leaf',{state:'detached'})
+    assert.equal(await p.evaluate(()=>document.activeElement.id),'note-next')
+    await p.click('#note-prev')
+    await p.emulateMedia({reducedMotion:'reduce'})
+    await p.waitForSelector('html[data-paused=true]')
+    assert.equal(await p.locator('.turning-leaf,.guided').count(),0)
+    await p.click('#step-next')
+    assert.equal(await p.locator('.receipt[aria-hidden=false]').count(),1)
+    await p.emulateMedia({reducedMotion:'no-preference'})
+  }
+  await p.setViewportSize({width:844,height:390})
+  await p.waitForSelector('#approach:not(.guided)',{state:'attached'})
+  await p.setViewportSize({width:360,height:800})
+  await p.emulateMedia({reducedMotion:'reduce'})
+  console.log('Printer progression, reverse travel, controls, notebook focus and motion changes passed')
 }

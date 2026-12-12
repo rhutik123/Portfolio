@@ -44,3 +44,35 @@
   .technologies { gap:4px 20px }
   .collection h2 { margin-bottom:24px }
 }
+
+/* Registration marks are fixed to the image frame, independent of the upload. */
+.print { position:relative }
+.print::before,.print::after {
+  content:'';
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  --tick:linear-gradient(currentColor,currentColor);
+  background:var(--tick) left top/16px 1px,var(--tick) left top/1px 16px,
+             var(--tick) right top/16px 1px,var(--tick) right top/1px 16px;
+  background-repeat:no-repeat;
+  opacity:.48;
+  transition:opacity var(--quick);
+}
+.print::after { transform:rotate(180deg) }
+.project-entry:is(:hover,:focus-visible) .print::before,
+.project-entry:is(:hover,:focus-visible) .print::after { opacity:1;color:var(--sage) }
+.project-entry { transition:border-color var(--quick) }
+.project-entry:is(:hover,:focus-visible) { border-color:var(--sage) }
+.technology summary { transition:color var(--quick) }
+.technology details[open] summary { color:var(--sage) }
+.technology details[open] { padding-bottom:12px; border-bottom:var(--rule) var(--copper) }
+.technology code { font:inherit }
+.detail h2 { text-wrap:balance }
+.detail p,.detail li { line-height:1.65 }
+.capture { background:var(--panel); padding:8px; border:var(--rule) var(--line) }
+.capture img { display:block }
+.detail a:focus-visible .capture,.detail a:hover .capture { border-color:var(--sage) }
+@media(prefers-reduced-motion:no-preference) {
+  .technology details[open]>:is(p,pre), .detail-cover { animation:ink-rise var(--enter) var(--ease) }
+}

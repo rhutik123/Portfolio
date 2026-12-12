@@ -41,3 +41,11 @@
 - Imported the two projects, 19 skills and 20 technologies as private drafts by request. Five media files verified. The five active categories alone do not appear publicly. Review and publish desired technologies, then skills and projects in the editor. No deployment, production merge or push.
 - All 19 tests passed on isolated PostgreSQL with Edge. Build and Django checks passed. See TESTING.md for coverage and limitations. Public content no longer requires a frontend rebuild. Production S3, hosted caching and full device verification remain open.
 - Next after approval is Stage 6, including the scroll-driven printer feed, notebook and hero motion, and visual refinement across the seven connected scenes.
+
+## Stage 6 · 12 December 2026 · awaiting review
+
+- Stage 5 approved. Refined workstation layers, field notes, technology disclosures, archive and detail artwork frames, request navigation, mechanical paper feed, night sky and cable continuity. Kept the seven scenes, original artwork and existing runtime dependencies. No development content was published.
+- Added src/notebook.js, src/printer.js and src/printer.css. Updated src/main.js, src/chapters.js, src/cable.js, src/style.css, src/chapters.css, src/collections.css, tests/frontend.js, docs/DESIGN_SYSTEM.md, docs/TESTING.md and this log.
+- Production build, JS syntax checks and all 19 tests passed. Reviewed desktop and compact story layouts and focused motion captures with isolated test content. Fixed mobile cable interference and below-fold map explanations. See TESTING.md for scope.
+- Open work includes production configuration, live storage, backup and restore, device performance and full accessibility review. Contact details and content approval remain with the owner. No push, deployment or production merge.
+- Next after approval is Stage 7 security, reliability, accessibility and production verification.

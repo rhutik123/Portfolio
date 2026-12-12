@@ -23,7 +23,7 @@ function layout(scene, svg) {
   const w=box.width,h=box.height
   const compact=w<=760
   // A seam belongs to both neighbours, regardless of how many rows are loaded.
-  const seams = compact ? [.95,.93,.96,.96,.025,.76] : [.64,.72,.86,.86,.025,.76]
+  const seams = compact ? [.95,.93,.976,.96,.025,.92] : [.64,.72,.947,.86,.025,.76]
   const [notebook,stack,archive,map,printer,contact] = seams
   const anchor=(selector,u,v)=>{
     const rect=scene.querySelector(selector).getBoundingClientRect()
@@ -33,7 +33,7 @@ function layout(scene, svg) {
   const start=x=>{d='M'+x*w+' 0'}
   const curve=(...points)=>{d+=' C'+points.join(' ')}
   const exit=(x,y,end)=>curve(x,y,end*w,h-32,end*w,h)
-  switch(scene.id || 'atlas') {
+  switch(scene.id || scene.parentElement.id) {
     case 'home': {
       const [x,y]=anchor('.bench',.826,.691)
       socket=[x,y]
@@ -68,7 +68,7 @@ function layout(scene, svg) {
       exit(rail,h-38,end)
       break
     }
-    case 'atlas': {
+    case 'interface': {
       start(map)
       const [left,top]=anchor('.map-art',0,0)
       const [right,bottom]=anchor('.map-art',1,1)
@@ -91,16 +91,30 @@ function layout(scene, svg) {
     case 'approach': {
       start(printer)
       const [x,y]=anchor('.process-reader',.46,.72)
-      curve((printer)*w,h*.25,.025*w,y,x,y)
-      exit(x+60,y+40,contact)
+      if (compact) {
+        const paperTop = anchor('.printer',0,0)[1]
+        curve(printer*w,paperTop-12,w*.03,paperTop-12,w*.24,paperTop-12)
+        curve(w*.6,paperTop-12,x-36,y,x,y)
+        curve(w*.95,y,w*.968,paperTop-8,w*.968,paperTop+44)
+        exit(w*.968,h-70,contact)
+      } else {
+        curve(printer*w,y*.78,x*.45,y+24,x,y)
+        curve(x+40,y+42,w*.16,h-50,w*.39,h-54)
+        exit(w*.6,h-58,contact)
+      }
       break
     }
     case 'contact': {
       start(contact)
       const [x,y]=anchor('.dish',.474,.09)
       socket=[x,y]
-      curve(.76*w,h*.2,w*.96,h*.13,w*.945,h*.34)
-      curve(w*.93,h*.52,x,y-88,x,y)
+      if (compact) {
+        curve(contact*w,h*.14,w*.97,h*.24,w*.96,y-70)
+        curve(w*.95,y-12,x,y-82,x,y)
+      } else {
+        curve(contact*w,h*.09,w*.96,h*.09,w*.945,h*.34)
+        curve(w*.93,h*.52,x,y-88,x,y)
+      }
       break
     }
   }
@@ -125,7 +139,7 @@ export function installCable(refresh){
     for(const {target} of entries)layout(target,routes.get(target).svg)
     refresh()
   })
-  for(const scene of document.querySelectorAll('.hero,.spread:not(.atlas),.atlas-frame')){
+  for(const scene of document.querySelectorAll('.hero,.spread:not(.atlas,.process),.atlas-frame,.press')){
     const svg=wire(scene)
     layout(scene,svg)
     observer.observe(scene)
@@ -148,8 +162,8 @@ export function installCable(refresh){
   }
 }
 
-export function traceCable(el,box,paused) {
-  const scene=el.id==='interface'?el.firstElementChild:el
+export function traceCable(el,box,paused,map) {
+  const scene=el.id==='interface'||el.id==='approach'?el.firstElementChild:el
   const cable=routes.get(scene)
   if(!cable)return
   const {pulse,length,stops}=cable
@@ -162,10 +176,8 @@ export function traceCable(el,box,paused) {
     const step=Number(scene.dataset.location || 0)
     const i=Math.min(3,Math.floor(step))
     offset=stops[i]+(stops[i+1]-stops[i])*(step-i)
-    const pinned=box.height>scene.offsetHeight+2
-    const map=scene.querySelector('.map-art').getBoundingClientRect()
-    const entry=pinned?mid:map.top-box.top
-    const exit=pinned?scene.offsetHeight-mid:box.bottom-map.bottom
+    const entry=map.top-box.top
+    const exit=box.bottom-map.bottom
     if(step===0)offset=stops[0]*clamp((mid-box.top)/Math.max(1,entry))
     if(step===4)offset=stops[4]+(length-stops[4])*clamp(1-(box.bottom-mid)/Math.max(1,exit))
   }

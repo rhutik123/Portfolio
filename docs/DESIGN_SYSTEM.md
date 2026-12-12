@@ -1,10 +1,10 @@
-# Public design system · Stage 2 proposal
+# Public design system · Stage 6 implementation
 
 The reference is the original workstation print. Carry its engraved strokes, crosshatching, muted light, paper grain and instrument details across the seven scenes. Cream belongs to pages and printed surfaces within a single dark environment. Preserve the original files, including the unused poses. No theme switch, custom cursor or public design settings.
 
 ## Token register
 
-Stage 3 will implement these values in one stylesheet imported before scene styles. They are proposed defaults for review. Migrate the existing :root values and remove conflicting declarations only after visual comparisons. Keep SVG coordinates and artwork-specific offsets local to the owning illustration.
+src/tokens.css defines shared values before the scene styles. Migrate the existing :root values and remove conflicting declarations only after visual comparisons. Keep SVG coordinates and artwork-specific offsets local to the owning illustration.
 
 | Role | Value | Application |
 | --- | --- | --- |
@@ -56,19 +56,30 @@ Use one skip link, a single h1, section h2s and entry h3s. Preserve existing anc
 
 ## Cable and movement
 
-Use shared seam coordinates for adjacent scenes in src/cable.js. Proposed fractions of full scene width below preserve the original entry and exit near the workstation and dish. Validate against rendered anchors before freezing them.
+Use shared seam coordinates for adjacent scenes in src/cable.js. The fractions of full scene width below preserve the original entry and exit near the workstation and dish. Check endpoints after changing anchors.
 
 | Join | Wide | Compact |
 | --- | ---: | ---: |
 | Home → notebook | .64 | .95 |
 | Notebook → stack | .72 | .93 |
-| Stack → archive | .86 | .96 |
+| Stack → archive | .947 | .976 |
 | Archive → map | .86 | .96 |
 | Map → printer | .025 | .025 |
-| Printer → dish | .76 | .76 |
+| Printer → dish | .76 | .92 |
 
-Each join has the same x and vertical tangent on both sides. Keep the archive run in the margin with no per-row loops. Reserve a gutter independent of item count. Recalculate layout after fonts, image decoding, resize and content changes, batching reads before writes. Check sticky map transitions in both directions. Use decorative SVG with pointer events disabled. Signal follows scroll. Pause and reduced motion disable decorative travel, parallax, pinned progress and smooth scrolling while retaining all controls. Dispose observers, frame callbacks and listeners on remount.
+Each join has the same x and vertical tangent on both sides. Keep the archive run in the margin with no per-row loops. Reserve a gutter independent of item count. Recalculate layout after fonts, image decoding, resize and content changes, batching reads before writes. Check sticky printer transitions in both directions. Use decorative SVG with pointer events disabled. Signal follows scroll. Pause and reduced motion disable decorative travel, parallax, pinned progress and smooth scrolling while retaining all controls. Dispose observers, frame callbacks and listeners on remount.
 
 The [WAI carousel guidance](https://www.w3.org/WAI/ARIA/apg/patterns/carousel/) informs manual page controls. Compare [Motion scroll](https://motion.dev/docs/scroll) and [ScrollTrigger](https://gsap.com/docs/v3/Plugins/ScrollTrigger/) only if measured problems remain with the existing frame loop. No new motion dependency is planned.
 
 The private editor uses straightforward forms, lists and status feedback. Only the preview surface renders these public visual rules.
+
+## Stage 6 motion and scene review
+
+- Keep the SVG workstation registered to the source raster. The boy and chair share a mask. The CRT, cloud, terrain, dial marks, keycap and splitter have separate motion. Moving the whole print would disconnect the socket.
+- The notebook in src/notebook.js rotates a temporary two-sided sheet around a centered spine. Compact mode turns the reading leaf only. The copy is inert and hidden from assistive technology. When the viewport changes mode or motion is paused, remove the temporary leaf immediately. See [MDN on backface visibility](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/backface-visibility).
+- Keep the project registration marks fixed to the frame and the hover offset on the image. Use identical link focus treatment. Never change frame geometry based on record count. The vertical skills list uses native details and exposes open notes visually.
+- The map stays in normal document flow. The rider follows cached segment lengths. Selecting a stage keeps it selected until exit and reveals its explanation when below the fold. Announce deliberate selections only.
+- The press uses the existing animation frame loop. Its stage stays in view for 145 small viewport height units of additional travel only when at least 640px tall and the complete layout fits. Each quarter has a reading stop. Start and end easing between steps advances the perforated strip and rotates the rollers together. Reverse scrolling feeds backward. Manual steps take priority until the section leaves view. Short screens, pause and reduced motion use direct selection without pinning.
+- The night scene keeps the dish fixed to its socket. Only the sky layers respond to scroll. The cable takes the outside edge past the mobile printer and moon.
+
+The existing Web Animations API, CSS transforms, SVG and shared frame loop cover these interactions. No animation library was installed.

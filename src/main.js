@@ -6,6 +6,8 @@ import './tokens.css'
 import './style.css'
 import './chapters.css'
 import './collections.css'
+import './printer.css'
+import { installPrinter } from './printer.js'
 import { mountChapters } from './chapters.js'
 import { installCable, traceCable } from './cable.js'
 import { mountCollections, mountDetail } from './collections.js'
@@ -53,7 +55,9 @@ function startHome() {
   const hero = document.querySelector('.hero')
   const routeScene = document.querySelector('.atlas')
   const mapFrame = document.querySelector('.atlas-frame')
-  const wideScene = matchMedia('(min-height: 640px)')
+  const mapArt = mapFrame.querySelector('.map-art')
+  const press = document.querySelector('.press')
+  const printer = installPrinter(signal, requestDraw)
   const visible = new Set()
   let frame
   function draw() {
@@ -61,6 +65,8 @@ function startHome() {
     const paused=root.dataset.paused==='true'
     let active = 'home'
     const boxes = sections.map(el => [el,el.getBoundingClientRect()])
+    const pressHeight = press.offsetHeight
+    const map = visible.has(routeScene) ? mapArt.getBoundingClientRect() : null
     for (const [el,box] of boxes) {
       if (box.top <= innerHeight * .35) active = el.id
     }
@@ -77,18 +83,18 @@ function startHome() {
 
       const progress=Math.max(0,Math.min(1,(innerHeight-box.top)/(innerHeight+box.height)))
       const relative=paused?0:progress-.5
-      el.style.setProperty('--shift',(relative*(innerWidth<600?34:115)).toFixed(2)+'px')
-      el.style.setProperty('--rise',(relative*-65).toFixed(2)+'px')
+      if (el.id === 'about' || el.id === 'contact') {
+        el.style.setProperty('--rise',(relative*-65).toFixed(2)+'px')
+        if (el.id === 'about') el.style.setProperty('--shift',(relative*(innerWidth<760?16:50)).toFixed(2)+'px')
+      }
       if(el===hero) hero.style.setProperty('--travel',paused?0:Math.min(1,Math.max(0,-box.top/box.height)))
+      if(el.id === 'approach') printer.draw(box, pressHeight)
       if(el===routeScene && !paused){
-        const map=mapFrame.querySelector('.map-art').getBoundingClientRect()
-        const progress=wideScene.matches && box.height>mapFrame.offsetHeight+2
-          ? -box.top/Math.max(1,box.height-mapFrame.offsetHeight)
-          : (innerHeight*.52-map.top)/map.height
+        const progress=(innerHeight*.52-map.top)/map.height
         const step=Math.min(4,Math.max(0,progress*4))
         el.dispatchEvent(new CustomEvent('routeprogress',{detail:step}))
       }
-      traceCable(el,box,paused)
+      traceCable(el,box,paused,map)
     }
   }
   function requestDraw(){if(!frame) frame=requestAnimationFrame(draw)}
@@ -96,7 +102,10 @@ function startHome() {
     for(const entry of entries){
       entry.target.classList.toggle('in-view',entry.isIntersecting)
       if(entry.isIntersecting)visible.add(entry.target)
-      else visible.delete(entry.target)
+      else {
+        visible.delete(entry.target)
+        if (entry.target.id === 'approach') printer.leave()
+      }
     }
     requestDraw()
   })
@@ -110,6 +119,8 @@ function startHome() {
   function updateMotion() {
     const paused=reduced.matches || preference
     root.dataset.paused=String(paused)
+    printer.setPaused(paused)
+    if (paused) document.dispatchEvent(new Event('motionpause'))
     motion.setAttribute('aria-pressed',String(paused))
     motion.disabled=reduced.matches
     document.querySelector('#motion-label').textContent=reduced.matches?'Reduced motion':paused?'Resume motion':'Pause motion'

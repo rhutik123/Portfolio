@@ -1,5 +1,8 @@
-import { github, notes, route, processSteps } from './content.js'
+import { github, route } from './content.js'
 import { cloud, seatedWorkbench } from './drawings.js'
+import { printerMarkup } from './printer.js'
+import { installNotebook } from './notebook.js'
+
 const assets = '/assets/'
 const img = (file, cls='', alt='') => `<img class="${cls}" src="${assets}${file}.webp" alt="${alt}" loading="lazy" draggable="false">`
 const q = s => document.querySelector(s)
@@ -12,7 +15,7 @@ function sceneMarkup() {
  return `<section id="about" class="spread journal">
 
  <div class="journal-title"><span class="rubric">02 / Notebook</span><h2>Developer’s<br>notebook.</h2></div>
- <div class="journal-book"><div class="book-left"><div class="leaf-diagram">${img('notebook/splitter')}</div><span class="hand">Follow the input ↗</span></div>
+ <div class="journal-book"><div class="book-left"><div class="leaf-diagram"><svg class="diagram-lines" aria-hidden="true" viewBox="0 0 200 200"><g fill="none" stroke="currentColor" stroke-width=".85"><path d="M8 68V26H49M192 120v54h-40M128 45l16-18h47M72 146l-23 28H9"/><circle cx="128" cy="45" r="3"/><circle cx="72" cy="146" r="3"/><circle cx="100" cy="100" r="78" stroke-dasharray="1 4"/></g></svg>${img('notebook/splitter')}</div><span class="hand">Follow the input ↗</span></div>
  <div class="book-right"><small class="folio">RHUTIK’S FIELD NOTES</small><article id="note-content" aria-live="polite"></article>${pager('note','notebook page')}</div></div>
  ${rider('journal-rider')}
  </section>
@@ -30,46 +33,39 @@ function sceneMarkup() {
  </section>
  <section id="interface" class="spread atlas"><div class="atlas-frame"><div class="atlas-title"><span class="rubric">05 / Opening an order</span><h2>Follow the <em>request.</em></h2></div>
  <div class="map-art"><img class="map-base" src="/assets/request/map.webp" loading="lazy" alt="A CRT on a cliff, a cable bridge, a service building and a circular archive share a mountain valley.">
- <svg viewBox="0 0 1000 500" preserveAspectRatio="none" class="map-lines" aria-hidden="true"><g>${routeWire}</g><circle id="packet" r="9" fill="#ff9c6f" stroke="#22291e" stroke-width="4"/></svg>
- ${route.map(([name],i)=>`<button class="map-pin" style="left:${routePoints[i][0]}%;top:${routePoints[i][1]}%" data-stop="${i}" aria-label="Trace ${name}"><b>${i+1}</b><span>${name}</span></button>`).join('')}
+ <svg viewBox="0 0 1000 500" preserveAspectRatio="none" class="map-lines" aria-hidden="true"><g>${routeWire}</g></svg>
+ ${route.map(([name],i)=>`<button class="map-pin" aria-controls="stage-desc" style="left:${routePoints[i][0]}%;top:${routePoints[i][1]}%" data-stop="${i}" aria-label="Trace ${name}"><b>${i+1}</b><span>${name}</span></button>`).join('')}
  ${rider('map-rider')}</div>
- <div class="atlas-legend"><strong id="stage-name"></strong><div aria-live="polite"><b id="stage-tech"></b><p id="stage-desc"></p></div><button id="advance" class="ink-button"></button></div></div></section>
- <section id="approach" class="spread process"><div class="paper-strip"><div class="strip-heading"><span class="rubric">06 / Process</span><h2>How I build.</h2></div><div class="process-print"><div id="step-content" aria-live="polite"></div>${pager('step','build step')}</div></div>${img('printer/reader','process-reader')}</section>
- <section id="contact" class="spread observatory"><div class="stars"></div><div class="moon"></div><div class="night-ridge"></div><span class="rubric">07 / Contact</span><h2>Let’s build<br><em>something.</em></h2><a class="ink-button" href="${github}">GitHub · @rhutik123 ↗</a>${img('contact/closing','dish','The developer sits on the rim of a satellite dish under the moon.')}<footer><span>RHUTIK BHOIR</span><a href="#home">Back to the workstation ↑</a></footer></section>
+ <div class="atlas-legend">
+   <div class="stage-label"><small id="stage-counter"></small><strong id="stage-name"></strong></div>
+   <div><b id="stage-tech"></b><p id="stage-desc"></p></div>
+   <button id="advance" class="ink-button"></button>
+   <span class="sr-only" id="stage-announcement" aria-live="polite"></span>
+ </div></div></section>
+ ${printerMarkup()}
+ <section id="contact" class="spread observatory"><div class="stars"></div><div class="moon"></div><div class="constellation" aria-hidden="true"><svg viewBox="0 0 200 86"><path d="M4 62L58 31 85 51 145 7 194 34"/><circle cx="4" cy="62" r="3"/><circle cx="58" cy="31" r="2"/><circle cx="85" cy="51" r="3"/><circle cx="145" cy="7" r="4"/><circle cx="194" cy="34" r="2"/></svg></div><div class="night-ridge"></div><span class="rubric">07 / Contact</span><h2>Let’s build<br><em>something.</em></h2><a class="ink-button" href="${github}">GitHub · @rhutik123 ↗</a>${img('contact/closing','dish','The developer sits on the rim of a satellite dish under the moon.')}<footer><span>RHUTIK BHOIR</span><a href="#home">Back to the workstation ↑</a></footer></section>
 `
-}
-
-function bindPager(id, items, render) {
- let index=0
- function set(next) {
-   index=(next+items.length)%items.length
-   render(items[index],index,next)
-   q('#'+id+'-count').textContent=`${String(index+1).padStart(2,'0')} / ${String(items.length).padStart(2,'0')}`
- }
- q('#'+id+'-prev').onclick=()=>set(index-1)
- q('#'+id+'-next').onclick=()=>set(index+1)
- set(0)
- return set
 }
 
 function bindRoute(cleanup) {
  let stage=0, position=0, frame
  const paths=[...document.querySelectorAll('.map-lines path')]
- const packet=q('#packet'), map=q('.map-art')
+ const map=q('.map-art')
+ const lengths=paths.map(path=>path.getTotalLength())
  function place(value) {
    position=value
    map.parentElement.dataset.location=value
-   map.closest('.atlas').dispatchEvent(new Event('signal'))
+   if (manual) atlas.dispatchEvent(new Event('signal'))
    const segment=Math.min(3,Math.floor(value))
    const path=paths[segment]
-   const pt=path.getPointAtLength(path.getTotalLength()*(value-segment))
-   packet.setAttribute('cx',pt.x); packet.setAttribute('cy',pt.y)
-   map.style.setProperty('--rider-x',pt.x/10+'%')
-   map.style.setProperty('--rider-y',pt.y/5+'%')
+   const pt=path.getPointAtLength(lengths[segment]*(value-segment))
+   map.style.setProperty('--rider-x',pt.x/10+'cqw')
+   map.style.setProperty('--rider-y',pt.y/10+'cqw')
  }
  function set(index,animateSelection=true) {
    stage=index
    q('#stage-name').textContent=route[index][0]
+   q('#stage-counter').textContent = 'Stop 0' + (index + 1) + ' / 05'
    map.dataset.active=index
    q('#stage-desc').textContent=route[index][1]
    q('#stage-tech').textContent=route[index][2]
@@ -86,7 +82,16 @@ function bindRoute(cleanup) {
    animate(start)
  }
  let manual=false
- function choose(i){manual=true;set(i)}
+ function choose(i){
+   manual=true
+   set(i)
+   q('#stage-announcement').textContent=route[i][0]+'. '+route[i][1]
+   // A wide valley can fill the viewport. Only direct selection should scroll it.
+   const legend = q('.atlas-legend')
+   if (legend.getBoundingClientRect().bottom > innerHeight) {
+     legend.scrollIntoView({block:'nearest'})
+   }
+ }
  document.querySelectorAll('[data-stop]').forEach((b,i)=>b.onclick=()=>choose(i))
  q('#advance').onclick=()=>choose((stage+1)%5)
  const onProgress = event=>{
@@ -104,7 +109,8 @@ function bindRoute(cleanup) {
  })
  visibility.observe(map.closest('.atlas'))
  cleanup.push(() => {visibility.disconnect();cancelAnimationFrame(frame)})
- set(0)
+ set(0,false)
+ place(0)
 }
 
 export function mountChapters() {
@@ -112,28 +118,7 @@ export function mountChapters() {
  q('.hero').insertAdjacentHTML('afterbegin',`<div class="hero-land"></div><div class="sky-cloud">${cloud()}</div><img class="hero-lead" src="/assets/notebook/splitter.webp" alt="" aria-hidden="true">`)
  q('#chapters').innerHTML=sceneMarkup()
  const cleanup = []
- let previous = 0
- let turn
- bindPager('note', notes, ([topic,title,body,annotation,art], index, next) => {
-   const page = q('.book-right')
-   if (previous !== index && document.documentElement.dataset.paused !== 'true') {
-     turn?.cancel()
-     const backwards = next < previous
-     turn = page.animate([
-       {transform: 'perspective(1100px) rotateY(' + (backwards ? 62 : -78) + 'deg)', filter: 'brightness(.78)'},
-       {transform: 'perspective(1100px) rotateY(0)', filter: 'brightness(1)'}
-     ], {duration: parseFloat(getComputedStyle(page).getPropertyValue('--turn')), easing: 'ease-out'})
-   }
-   previous = index
-   q('#note-content').innerHTML = `<small>${topic}</small><h3>${title}</h3><p>${body}</p>`
-   q('.leaf-diagram').innerHTML = img('notebook/' + art)
-   q('.hand').textContent = annotation + ' ↗'
- })
- cleanup.push(() => turn?.cancel())
- bindPager('step',processSteps,([name,desc],i)=>{
-  q('#step-content').innerHTML=`<div class="stamp">Pass 0${i+1}</div><h3>${name}</h3><p>${desc}</p><div class="feed-track" aria-hidden="true">${processSteps.map((_,n)=>`<i class="${n<=i?'printed':''}"></i>`).join('')}</div>`
-  q('.process').style.setProperty('--feed',i)
- })
+ installNotebook(cleanup)
  bindRoute(cleanup)
  return () => cleanup.forEach(dispose => dispose())
 }
