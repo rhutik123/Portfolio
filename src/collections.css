@@ -31,7 +31,13 @@
 .detail p { max-width:var(--measure); white-space:pre-line }
 .detail>a { display:block; width:fit-content; text-decoration:underline; color:var(--sage); margin-top:32px }
 .capture img { max-width:100%; height:auto }
-#project>p { margin:var(--gutter) }
+#project>p,#project>button { margin:var(--gutter) }
+#skills-list>p,#project-list>p {
+  padding-block:var(--space-5);
+  color:var(--soft);
+  border-block:var(--rule) var(--line);
+}
+#skills-list>button,#project-list>button { margin-top:var(--space-4) }
 @media(max-width:760px) {
   .skill-group,.project-entry,.detail-cover { grid-template-columns:minmax(0,1fr); gap:16px; padding-block:24px }
   .skill-group h3 { padding:0 }

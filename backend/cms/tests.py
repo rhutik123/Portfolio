@@ -253,5 +253,5 @@ class OwnerBrowserTests(LiveServerTestCase):
                 'staticfiles': {'BACKEND': 'django.contrib.staticfiles.storage.StaticFilesStorage'}}):
             subprocess.run(['node', 'tests/owner.js', self.live_server_url],
                            input=password, text=True, check=True, timeout=90, cwd=settings.BASE_DIR.parent)
-            self.assertEqual(Project.objects.get().state, State.ARCHIVED)
-            self.assertEqual(Skill.objects.get().state, State.PUBLIC)
+            self.assertEqual(Project.objects.get(slug='project-specimen').state, State.ARCHIVED)
+            self.assertEqual(Skill.objects.get(technology__name='Python').state, State.PUBLIC)

@@ -1,5 +1,10 @@
 const find = selector => document.querySelector(selector)
 const form = find('#record')
+if ((find('.success') || find('#added')) && 'BroadcastChannel' in window) {
+  const changes = new BroadcastChannel('portfolio-updates')
+  changes.postMessage('refresh')
+  changes.close()
+}
 let dirty = !!form?.querySelector('.error')
 let uploading = false
 if (form) {

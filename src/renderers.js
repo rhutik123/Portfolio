@@ -26,6 +26,11 @@ function artwork(media, className = 'print', lazy = true) {
     }
     image.loading = lazy ? 'lazy' : 'eager'
     image.onerror = missing
+    if (media.srcset) {
+      image.sizes = className === 'icon' ? '48px' : className === 'capture'
+        ? 'min(100vw, 1280px)' : '(max-width: 760px) 90vw, min(42vw, 550px)'
+      image.srcset = media.srcset
+    }
     image.src = media.url
     frame.append(image)
   }
@@ -38,6 +43,7 @@ export function skillGroup(group) {
   row.append(el('h3', group.name), items)
   for (const skill of group.items) {
     const item = el('div', '', 'technology')
+    item.dataset.skill = skill.slug
     if (skill.illustration) item.append(artwork(skill.illustration, 'icon'))
     if (skill.description || skill.notes || skill.code) {
       const disclosure = el('details')

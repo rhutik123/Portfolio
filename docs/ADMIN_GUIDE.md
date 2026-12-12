@@ -1,6 +1,16 @@
-# Owner editor · Stage 4
+# Owner editor · Stage 5
 
-The editor writes to PostgreSQL. The separate public prototype still reads src/catalog.js until Stage 5. Use Preview to inspect saved records now. No publish button deploys the website.
+The [public portfolio](http://127.0.0.1:8000/) and [editor](http://127.0.0.1:8000/owner/) share one Django server. Visitors see published records only. No rebuild or deployment is needed for content edits. Preview shows a saved draft privately. It never publishes the draft.
+
+## Review the original portfolio
+
+DataForge and SignaVision AI, their five files, 19 skills and 20 technologies were imported locally for private review. The five starting categories are active. An empty public stack and archive are expected before publication. Nothing is automatically approved.
+
+1. Open Technologies, review the entries and publish the ones you want to use. Catalog publication alone does not add a skill to the public stack.
+2. Open Skills, review the descriptions and code and publish the desired skills. Streamlit is a project technology without a separate imported skill. Hiding a category hides its skills.
+3. Open Projects, check each draft, its technology selections, links, image and alt text, then use Preview saved version. Project publication requires published associated technologies. The editor lists any still awaiting publication.
+4. After publishing, use Open public project or the public archive. The archive opens the project in a new tab. An old slug temporarily redirects only while the project is published. An unpublished page and its old slugs return HTTP 404. Files still used by another published entry remain visible there.
+5. Reload to see changes immediately. Open pages also recheck on focus, return from the background and at 30-second intervals while visible. Editor saves notify other open pages on the same origin. A disconnected browser may retain a previously downloaded copy.
 
 ## Open the editor on the office laptop
 

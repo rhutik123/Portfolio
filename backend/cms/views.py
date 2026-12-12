@@ -3,10 +3,10 @@ from django.db import IntegrityError, transaction
 from django.db.models import Max, Q
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
-from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
+from .presenters import project_data, skill_data
 from .forms import CategoryForm, ProjectForm, SkillForm, TechnologyForm
 from .models import Owner, ProjectSlug, Skill, State, Technology
 
@@ -106,6 +106,7 @@ def move(request, kind, pk):
         for position, item in enumerate(ordered, start=1):
             item.position, item.updated = position, stamp
         items.model.objects.bulk_update(ordered, ['position', 'updated'])
+        messages.success(request, 'Display order updated.')
     return redirect('dashboard', kind=kind)
 
 
@@ -126,30 +127,6 @@ def archive(request, kind, pk):
             messages.success(request, 'Archived. The record and shared media are preserved.')
         return redirect('dashboard', kind=kind)
     return render(request, 'archive.html', {'kind': kind, 'item': obj})
-
-
-def picture(item, alt):
-    if item:
-        return {'url': reverse('image', args=[item.pk]), 'alt': alt,
-                'width': item.width, 'height': item.height}
-
-
-def project_data(obj):
-    return dict(name=obj.name, slug=obj.slug, highlight=obj.highlight,
-                technologies=[x.name for x in obj.technologies.all()],
-                illustration=picture(obj.artwork, obj.alt), summary=obj.description,
-                problem=obj.problem, implementation=obj.implementation, decision=obj.decisions,
-                architecture=obj.architecture, features=obj.features.splitlines(),
-                gallery=[picture(x, f'{obj.name} screenshot {i}') for i, x in enumerate(obj.gallery.all(), 1)],
-                githubUrl=obj.github, demoUrl=obj.demo)
-
-
-def skill_data(obj):
-    tech = obj.technology if isinstance(obj, Skill) else obj
-    return {'name': tech.category.name, 'items': [dict(
-        name=tech.name, slug=tech.slug, description=obj.description or tech.description,
-        notes=getattr(obj, 'notes', ''), code=getattr(obj, 'code', ''),
-        illustration=picture(obj.artwork, obj.alt) or picture(tech.artwork, tech.alt))]}
 
 
 @require_GET

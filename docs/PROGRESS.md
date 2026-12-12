@@ -33,3 +33,11 @@
 - 14 Django tests passed on a separate PostgreSQL test database including a live Edge private editor workflow. Public browser tests passed at seven widths. Build passed at 27.02 kB JS and 20.23 kB CSS. pip check, Django check and migration consistency passed. See TESTING.md for deployment warnings and coverage.
 - Open work includes public publishing integration, real S3 verification, domain-specific HTTPS decisions and hosted backup tests. The editor uses reversible archive instead of permanent deletion. No records were imported from prototype case studies. The external object storage adapter is configured conditionally and was not exercised against a cloud account.
 - Next after approval is Stage 5 public database reads, protected published artwork, slug routes, cache refresh and end-to-end content updates without a frontend rebuild.
+
+## Stage 5 · 12 December 2026 · awaiting review
+
+- Stage 4 approved. Integrated public Django routes, public and preview presenters, slug redirects, metadata, publication-aware media and responsive thumbnails. Added the one-time private import under backend/cms/management/commands and moved five prototype assets into backend/prototype with records.json. Removed the frontend catalog and examples modules. Original files remain in source control.
+- Updated the launcher, Vite manifest and proxy configuration, CMS templates, form feedback, editor notifications, src/collections.js, collections.css, content.js and renderers.js. Updated both browser workflows, Django tests and the admin, asset, setup, content and testing guides.
+- Imported the two projects, 19 skills and 20 technologies as private drafts by request. Five media files verified. The five active categories alone do not appear publicly. Review and publish desired technologies, then skills and projects in the editor. No deployment, production merge or push.
+- All 19 tests passed on isolated PostgreSQL with Edge. Build and Django checks passed. See TESTING.md for coverage and limitations. Public content no longer requires a frontend rebuild. Production S3, hosted caching and full device verification remain open.
+- Next after approval is Stage 6, including the scroll-driven printer feed, notebook and hero motion, and visual refinement across the seven connected scenes.

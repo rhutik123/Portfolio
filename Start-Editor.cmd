@@ -10,8 +10,12 @@ if defined PORTFOLIO_ENV_FILE (
   exit /b 1
 )
 if "%PRODUCTION%"=="1" exit /b 1
+if not exist "dist\.vite\manifest.json" (
+  call npm.cmd run build || exit /b 1
+)
 ".venv\Scripts\python.exe" backend\localdb.py start || exit /b 1
 ".venv\Scripts\python.exe" backend\manage.py migrate --noinput || exit /b 1
 ".venv\Scripts\python.exe" backend\manage.py owner --initialize || exit /b 1
-echo Open http://127.0.0.1:8000/owner/ and sign in as owner.
+echo Portfolio at http://127.0.0.1:8000/
+echo Editor at http://127.0.0.1:8000/owner/ - sign in as owner.
 ".venv\Scripts\python.exe" backend\manage.py runserver 127.0.0.1:8000 --noreload

@@ -113,5 +113,6 @@ class ProjectForm(RecordForm):
             if not data.get(field):
                 self.add_error(field, 'Required to publish.')
         techs = data.get('technologies')
-        if techs and any(item.state != State.PUBLIC for item in techs):
-            self.add_error('technologies', 'Publish all associated technologies first.')
+        pending = [item.name for item in techs or [] if item.state != State.PUBLIC]
+        if pending:
+            self.add_error('technologies', 'Publish these technologies first: ' + ', '.join(pending))

@@ -5,6 +5,9 @@
 <div class="heading"><h1>{% if item %}Edit{% else %}Add{% endif %} {{ singular }}</h1>
 {% if item and kind != 'categories' %}<a href="{% url 'preview' kind item.pk %}" target="_blank" rel="noopener">Preview saved version ↗</a>{% endif %}</div>
 {% if item.state == 'published' %}<p class="notice">This record is published. Saving changes its live database version.</p>{% endif %}
+{% if item.state == 'published' and kind == 'projects' %}
+<p><a href="{% url 'project' item.slug %}" target="_blank" rel="noopener">Open public project ↗</a></p>
+{% endif %}
 <form method="post" id="record" class="panel" data-kind="{{ kind }}">
 {% if form.errors %}<p role="alert" class="error">Changes were not saved. Review the errors below.</p>{% endif %}
 {% csrf_token %}{{ form.version }}{{ form.non_field_errors }}

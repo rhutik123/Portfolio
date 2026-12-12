@@ -1,14 +1,26 @@
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright-core'
 import { createServer } from 'vite'
+import { spawnSync } from 'node:child_process'
 
-const server = await createServer({server:{host:'127.0.0.1', port:5189}})
+// npm test starts the isolated PostgreSQL-backed Django live server. It then
+// calls this script with the server URL to exercise the Vite development proxy.
+const origin = process.argv[2]
+if (!origin) {
+  const python = process.platform === 'win32' ? '.venv/Scripts/python.exe' : '.venv/bin/python'
+  const result = spawnSync(python, ['backend/manage.py','test','cms.test_public.PublicBrowserTests',
+    '--keepdb','--noinput'], {stdio:'inherit'})
+  if (result.error) throw result.error
+  process.exit(result.status ?? 1)
+}
+const server = await createServer({server:{host:'127.0.0.1', port:5189,
+  proxy:{'/api/': origin, '/media/': origin}}})
 let browser
 try {
   await server.listen()
   browser = await chromium.launch({channel:process.env.BROWSER_CHANNEL || 'msedge'})
   const page = await browser.newPage({reducedMotion:'reduce'})
-  page.setDefaultTimeout(6000)
+  page.setDefaultTimeout(12000)
   await check(page)
 } finally {
   await browser?.close()
@@ -20,7 +32,7 @@ async function check(p) {
   const errors = []
   p.context().on('weberror', event => errors.push(event.error().message))
   p.context().on('response', response => {
-    if (response.status() >= 400) errors.push(response.url())
+    if (response.status() >= 400 && !response.url().endsWith('/api/projects/missing')) errors.push(response.url())
   })
   await p.goto(base)
   await p.waitForSelector('.project-entry')
@@ -71,7 +83,8 @@ async function check(p) {
     assert.equal(await tab.locator('.detail img').first().evaluate(async img=>{await img.decode();return img.naturalWidth>0}),true)
     await tab.close()
   }
-  await p.goto(base+'projects/missing');await p.waitForSelector('#project>p');assert.match(await p.textContent('#project'),/unavailable/)
+  await p.goto(base+'projects/missing')
+  await p.getByText('This project is unavailable.').waitFor()
   await p.goto(base);await p.waitForSelector('#interface')
   for(let i=0;i<5;i++){await p.click('[data-stop="'+i+'"]');assert.equal(await p.getAttribute('[data-stop="'+i+'"]','aria-pressed'),'true')}
   await p.click('#advance');assert.equal(await p.textContent('#stage-name'),'Browser')

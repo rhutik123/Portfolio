@@ -1,35 +1,20 @@
-# Running the audited prototype
+# Running the integrated portfolio
 
-Use the Portfolio clone as the working directory. On the office laptop enter `cd Portfolio` from engineers-workshop and verify `git remote -v`. The parent is another repository.
+Use the Portfolio clone itself as the working directory. Its parent on the office laptop is another repository. Check git remote -v before making changes. The local branch is codex/production-portfolio.
 
-Tested on Windows with PowerShell, Git 2.56.0.windows.2, Node.js 26.15.0 and npm 11.21.3. Vite declares Node ^20.19.0 or >=22.12.0. Match the tested versions when reproducing. Internet access is needed for GitHub and npm on a fresh machine.
+## Everyday use on the office laptop
 
-## Clean checkout on another computer
+Run `.\Start-Editor.cmd` in PowerShell. The launcher starts the dedicated database, applies migrations, initializes the owner password if needed and runs the integrated Django application. Open [the portfolio](http://127.0.0.1:8000/) or [the owner editor](http://127.0.0.1:8000/owner/). Visitors need no account. Stop the web server with Ctrl+C. See [owner instructions](ADMIN_GUIDE.md) before publishing any imported drafts.
 
-Choose an empty location outside any other repository.
+The integrated server reads the compiled shell and Vite manifest in dist. Run `npm.cmd run build` after changing frontend source or pulling changed assets. The launcher builds when the manifest is missing. Content changes in the editor never require a build. For frontend source editing only, run `npm.cmd run dev` in a second terminal. Vite proxies /api/ and /media/ to Django on port 8000. Use port 8000 for canonical detail responses, server metadata, redirects and HTTP status checks. A static dist directory alone cannot host this app.
 
-```powershell
-git clone https://github.com/rhutik123/Portfolio.git
-cd Portfolio
-git status
-git log --oneline -3
-npm.cmd ci
-npm.cmd run dev -- --host 127.0.0.1 --strictPort
-```
-
-Open http://127.0.0.1:5173/ and stop with Ctrl+C. For the exact original snapshot use `git switch --detach ba1e7bf` before installation in a clean clone. Switch back to your development branch before editing. With the dev server stopped, run `npm.cmd run build` then `npm.cmd run preview -- --host 127.0.0.1` and use the displayed URL. dist/ and node_modules/ are ignored. Use the committed package-lock.json only.
-
-## Stage 3 local review
-
-After pulling Stage 3, stop Vite with Ctrl+C before npm ci. Windows can lock the native Rolldown module while Vite is running. The new playwright-core dev dependency uses an installed Edge browser for `npm.cmd test`. See [testing](TESTING.md). No installation is needed for each normal restart.
-
-Until the CMS is connected, project records and technology groups live in src/catalog.js, examples in src/examples.js and notebook and process copy in src/content.js. The project slug determines the detail URL. See [artwork paths](ASSET_GUIDE.md). All local records are publicly bundled. Do not put private information in the adapter.
+Tested on Windows with Git 2.56.0, Node 26.15.0 and npm 11.21.3. Stop Vite before npm ci on Windows to release native file locks. Use the single committed package-lock.json. For a clean clone, first get the development branch after it has been pushed. Follow the instructions below.
 
 ## Handoff
 
 The development branch is local until explicitly pushed. On the first machine check `git status`, `git diff`, stage only intended files, inspect `git diff --cached` for secrets and generated files, commit and, when authorized, run `git push -u origin codex/production-portfolio`. On the second machine run `git fetch origin`, then `git switch --track origin/codex/production-portfolio` once. For an existing tracking branch switch to it and use `git pull --ff-only` with a clean tree. Repeat npm ci when the lock changes. Never copy node_modules.
 
-## Stage 4 · Django and PostgreSQL
+## Django and PostgreSQL
 
 On this office checkout run `.\Start-Editor.cmd` from PowerShell. See [owner instructions](ADMIN_GUIDE.md) for first login. No active Vite server is required. The shared preview uses the installed npm font files and src/renderers.js.
 
@@ -39,6 +24,7 @@ Use Python 3.12 (tested 3.12.10), PostgreSQL 18 (tested 18.6), Git, Node and npm
 
 ```powershell
 npm.cmd ci
+npm.cmd run build
 py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r backend\requirements.txt
 .\.venv\Scripts\python.exe backend\localdb.py setup
@@ -48,6 +34,10 @@ py -3.12 -m venv .venv
 The helper finds PostgreSQL under Program Files or PATH. Set PG_BIN to its bin directory for custom installations. It uses a dedicated cluster in %LOCALAPPDATA%\RhutikPortfolio and loopback port 55438. Leave that port available. It creates a separate local cluster administrator, application role, portfolio database and test_portfolio test database. The application uses the non-administrative role. Local configuration is loaded automatically from development.env in that private directory. Keep the cluster-password file and development.env private. Never sync the PostgreSQL data directory. Run the commands under the same Windows profile.
 
 On the second computer after each pull, refresh dependencies if the lock or requirements changed and rerun the launcher. It runs migrate automatically. Use `.\.venv\Scripts\python.exe backend\manage.py makemigrations cms` for model changes and commit reviewed migrations. Do not copy .venv. Each machine has its own owner password, database and private-media directory. Git transfers code and migrations only. Back up records and referenced media together before moving data.
+
+### Optional one-time draft import
+
+Only on a new, empty local catalog after migration, run `.\.venv\Scripts\python.exe backend\manage.py import_prototype` to copy the original repository projects, technology records, skills and media as drafts. The command refuses to overwrite any existing catalog. It has already run on the office database. Files in backend/prototype are the historical source, not the current live records. A second machine will need its own import or a deliberate backup restore. Git does not copy editorial changes between computers.
 
 ### Manual development commands
 

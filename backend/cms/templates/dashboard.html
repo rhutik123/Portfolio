@@ -2,7 +2,7 @@
 {% block title %}{{ kind|capfirst }}{% endblock %}
 {% block body %}
 <div class="heading"><h1>{{ kind|capfirst }}</h1><a class="primary" href="{% url 'new' kind %}">Add {{ singular }}</a></div>
-<p class="notice">Local CMS · Publishing updates the database. The prototype still uses its local catalog until Stage 5.</p>
+<p class="notice">Published records appear on the <a href="/" target="_blank" rel="noopener">public portfolio ↗</a>. Drafts and archives stay private.</p>
 <form class="bar" method="get">
 <input type="search" name="q" value="{{ query }}" placeholder="Search {{ kind }}" aria-label="Search {{ kind }}">
 <select name="state" aria-label="Publication state"><option value="">All states</option>

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/assets/icons/mark.svg">
+{% if project %}
+<title>{{ project.title }}</title>
+<meta name="description" content="{{ project.description }}">
+<link rel="canonical" href="{{ canonical }}">
+<meta property="og:type" content="article">
+<meta property="og:title" content="{{ project.title }}">
+<meta property="og:description" content="{{ project.description }}">
+<meta property="og:url" content="{{ canonical }}">
+<meta property="og:image" content="{{ share_image }}">
+<meta property="og:image:alt" content="{{ project.illustration.alt }}">
+<meta name="twitter:card" content="summary_large_image">
+{% else %}
+<title>Project unavailable — Rhutik Bhoir</title>
+<meta name="robots" content="noindex">
+{% endif %}
+{% for css in entry.css %}<link rel="stylesheet" href="/{{ css }}">{% endfor %}
+<script type="module" src="/{{ entry.file }}"></script>
+</head>
+<body>
+<a class="skip" href="#project">Skip to project</a>
+<header class="mast">
+<a class="brand" href="/#home"><img width="38" height="38" src="/assets/icons/mark.svg" alt="">Rhutik Bhoir</a>
+<a href="/#work">← Project archive</a>
+</header>
+<main id="project">
+{% if project %}<article class="detail"><h1>{{ project.name }}</h1><p>{{ project.highlight }}</p>
+{% if project.summary %}<p>{{ project.summary }}</p>{% endif %}</article>
+{% else %}<p>This project is unavailable.</p>{% endif %}
+</main>
+{{ project|json_script:"initial-project" }}
+</body></html>

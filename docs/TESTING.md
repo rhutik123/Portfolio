@@ -1,12 +1,27 @@
-# Stage 3 frontend tests
+# Integrated testing · Stage 5
 
-From the Portfolio checkout, run `npm.cmd ci` with Vite stopped when setting up a fresh machine or after a dependency change. Run `npm.cmd test` with Microsoft Edge installed. The test runner uses pinned playwright-core with the installed browser and starts a loopback Vite server. For installed Chrome set `$env:BROWSER_CHANNEL = 'chrome'` in PowerShell. Only Edge has been tested.
+Use the local setup in [DEVELOPMENT_SETUP.md](DEVELOPMENT_SETUP.md) with PostgreSQL, Python dependencies, npm ci and Edge. The application and test databases must be distinct. Run in PowerShell from Portfolio:
 
-The script tests the seven-section order, category count, image decoding, document width, control bounds, workstation/name separation and consecutive cable endpoints. It exercises the menu, Escape, active links, notebook, skill disclosures, archive popups, responsive detail views, unavailable routes, map controls, printer controls, footer and motion preference. In-memory records test loading, empty, retry, long titles, 30 technology names, missing illustration and 100 rows. These are renderer tests without a database.
+```powershell
+.\.venv\Scripts\python.exe backend\localdb.py start
+npm.cmd run build
+.\.venv\Scripts\python.exe backend\manage.py check
+.\.venv\Scripts\python.exe backend\manage.py makemigrations --check --dry-run
+.\.venv\Scripts\python.exe backend\manage.py test cms --keepdb --noinput
+```
 
-Run `npm.cmd run build` then `npm.cmd run preview -- --host 127.0.0.1` to review production assets. Check both /projects/dataforge and /projects/signavision-ai directly, including refresh. Static hosts would need a fallback for these paths until Django serves them. A missing slug currently shows an unavailable message inside a successful HTML response.
+The complete suite includes both browser workflows. For just the Vite regression suite, npm.cmd test now launches an isolated Django test server and proxies to that server. It requires the PostgreSQL test database and Python .venv. The Django public integration test needs dist/.vite/manifest.json. The static Vite preview alone cannot verify publication.
 
-## Results · 12 December 2026
+## 12 December 2026 · Stage 5 results
+
+- All 19 Django tests passed including both Edge workflows. The page build stayed the same across owner saves and visitor checks. No system check issues or pending model migrations. Final build JS 23.69 kB (10.17 gzip), CSS 20.43 kB (6.50 gzip).
+- Separate browser contexts for owner and anonymous visitor covered empty states, private draft preview, publish, new-tab detail, metadata, changed title, technology association, replacement art, project and skill ordering, unpublish, republish, skill notes, archive and logout. The visitor checks exercise revalidation on focus. A full 30-second unattended polling cycle was not timed.
+- Tests also verified historical slug redirects, private media after unpublishing, warm thumbnail revocation, hidden categories and technologies, shared artwork, 100 ordered projects in two queries and the skills list in one query. The Vite browser suite passed at 1920, 1440, 1280, 1024, 768, 390 and 360px with a test-only published import.
+- Development data is separate. Both original project records, all 19 skills and 20 technology records remain drafts. Five files were present in private local storage. No previously controlled project art remained in the generated public assets directory.
+- No production deployment or cloud storage test. Hosted caching, full performance, backup and device testing remain scheduled for Stage 7.
+
+## Historical results · Stage 3
+
 
 - Clean offline npm ci in a separate Windows directory installed 20 packages. Dependency advisory checks were disabled. Build and npm test passed there and in the development checkout. Syntax checks passed on all src and tests JS. No lint script exists.
 - Headless Edge passed at 1920, 1440, 1280, 1024, 768, 390 and 360 CSS pixels wide with a 900px viewport height and reduced motion. Original record layout had zero measured endpoint gap at all six joins. Detailed project views passed width checks at 360 and 1440.
