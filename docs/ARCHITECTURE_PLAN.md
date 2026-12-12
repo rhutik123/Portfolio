@@ -1,6 +1,32 @@
 # Architecture proposal for review
 
-Stage 1 records dependencies only. Retain Vite and ES modules initially. The small bundle, existing SVG masks and observer-driven scenes give no immediate reason for a framework migration. Separate rendering, data access and lifecycle functions before considering extra libraries. Evaluate Django, PostgreSQL and private persistent object storage at the backend gate. Hosting and production configuration remain undecided.
+## Stage 2 recommendation
+
+Retain Vite, vanilla ES modules, CSS and SVG. The prototype already has reusable masks, an observer-driven frame loop and a 28.18 kB JS build. The main sources of coupling are array positions, mixed markup and handlers, and repeated CSS overrides. A framework migration would leave those problems to solve while requiring a rewrite of working scenes.
+
+Use a single Django application with PostgreSQL, private persistent object storage and a same-origin public site and editor. Django templates can provide authenticated forms and page metadata while Vite bundles the existing scene modules. This keeps one deployment boundary for publication checks, session handling, media and preview. A separate frontend host would require additional origin and cookie configuration. Defer provider, exact backend versions and operational limits to installation and hosting review.
+
+### Request flow
+
+1. Browser requests / or /projects/{slug}. Django selects the shell, publication status and metadata. Use the [Vite manifest integration](https://vite.dev/guide/backend-integration) to resolve production JS and CSS. Use a local dev server for assets during integration. Keep all content reads on the application origin.
+2. The home module requests /api/projects and /api/skills independently. A failure in one leaves the other and all fixed scenes usable. A direct project request checks visibility before returning HTML. Embed the serialized detail safely and render once without a duplicate fetch. Render a useful server 404 for unavailable projects.
+3. The editor uses /owner/login, /owner/projects, /owner/skills, /owner/preview and a POST logout action. Media selection and catalog editing live within those workflows. Use dedicated forms and an owner check on every administrative read and write. No default user-management screens or registration routes. Provide provisioning and recovery by server command only.
+4. Save validated changes in PostgreSQL. After commit, refresh affected editor views. Use fresh public reads with no-store for mutable responses initially. Re-fetch on navigation, tab restoration and return to focus. For a continuously visible page, check for changes at most every 60 seconds and update affected sections without resetting focus. Stop polling when hidden, cancel superseded requests and handle offline failures explicitly. Recheck open detail pages and remove stale content on a confirmed 404. Never rely on frontend visibility checks.
+5. Only fingerprinted static assets may use long immutable caching. Keep uploads out of the build and public bucket listings. Use a checked media route for every variant and prevent shared caching of restricted responses. Preview uses private no-store responses and noindex. A database edit requires no bundle rebuild.
+
+Use Django session authentication, password hashing, CSRF middleware, session rotation and expiry, secure production cookies, HTTPS, environment secrets, approved origins and shared login throttling. Review [Django security guidance](https://docs.djangoproject.com/en/5.2/topics/security/) and [transaction commit hooks](https://docs.djangoproject.com/en/5.2/topics/db/transactions/) against the release selected for Stage 4. An upload and a database transaction can fail independently. Track pending objects and reconcile after commit.
+
+### Frontend ownership
+
+| Current source | Responsibility after refactoring |
+| --- | --- |
+| index.html, main.js | Shell, section order, active navigation, motion preference and one lifecycle coordinator |
+| chapters.js | Extract notebook, stack, archive, detail, request, printer and contact renderers around cohesive interactions. Each mount returns cleanup. |
+| content.js, examples.js | Keep approved fixed copy separate from a temporary record adapter. Give both adapters the same list and detail shapes in [CONTENT_MODEL.md](CONTENT_MODEL.md). Remove temporary dynamic data when backend reads pass. |
+| drawings.js, cable.js | Preserve masked print layers. Use a shared ordered seam table and measure anchors after content changes. |
+| Four CSS files | Introduce [design tokens](DESIGN_SYSTEM.md), migrate scene rules incrementally and compare before removing duplicate overrides. |
+
+Use Django templates for the editor and the same JS renderers for public content and private previews. Only the owner shell loads editor scripts. No generic template chooser or free-form style data. Stage 3 can validate the detail component locally, while canonical HTTP routing and publication remain Stage 5 work.
 
 ## Boundaries
 
