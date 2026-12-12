@@ -66,3 +66,13 @@
 - The 21-test run passed including the complete workflow. Reviewed all seven sections, cable joins, artwork framing and a detail page using isolated data. See [testing](TESTING.md) for performance and coverage. Local office database verified with one owner, two draft projects, 19 draft skills, 20 draft technologies and five files.
 - Owner review remains required for project facts, technologies, skill notes and fixed copy before launch. Only the existing GitHub destination is present. Email, LinkedIn and CV await verified material. Hosted PostgreSQL and S3 persistence, HTTPS and proxy behavior, subdomain HSTS and preload decisions, cloud restore, real hardware, native zoom and assistive technology remain unverified.
 - Next decision is owner acceptance of the local handover. No GitHub push, production merge or deployment performed. See [development setup](DEVELOPMENT_SETUP.md) for the offline bundle and two-machine workflow.
+
+
+## Refinement · 12 December 2026
+
+- Reviewed both VERSION recordings, local site, database, artwork and code. Backed up local PostgreSQL and five media files before changes. [Refinement audit](REFINEMENT_AUDIT.md) records evidence, decisions and limits.
+- Published DataForge and 16 skills locally, leaving SignaVision AI and four unconfirmed technologies private. Added migration 0003 for catalog placement and project name uniqueness. No records were deleted.
+- Updated backend/cms models, forms, views, media, presenters, public reads, importer, templates, editor scripts and CSS. One catalog manages project credits and skills. Saved draft and published details share the same template. Dashboard actions publish, withdraw and archive. Drag handles replace numeric ordering.
+- Updated src styles, scene and cable logic, notebook, collections, renderers, tokens and main entry. Retained all seven scenes, original assets and dependencies. Updated README, admin, architecture, design, data, asset, progress, testing and audit documentation.
+- All 24 tests passed, including the extended owner browser test, new tests/refinement.js and responsive checks. Production build, JS syntax, configuration and migration checks passed. Local evidence includes full pages, editor screens, detail comparisons and motion recording.
+- Type Machine reference comparison awaits the missing video. SignaVision AI still needs a publication decision. Physical devices, assistive technology and hosted checks remain open. No deployment, push or production merge.

@@ -2,7 +2,7 @@
 // sides of each seam. Geometry inside a scene follows its rendered objects.
 const ns = 'http://www.w3.org/2000/svg'
 const clamp = n => Math.max(0, Math.min(1, n))
-const layers = ['shadow','edge','sleeve','rib','shine']
+const layers = ['shadow','edge','sleeve','rib','shine','signal']
 const routes = new Map()
 
 function wire(element) {
@@ -22,8 +22,9 @@ function layout(scene, svg) {
   const box=scene.getBoundingClientRect()
   const w=box.width,h=box.height
   const compact=w<=760
+  const stacked=compact || matchMedia('(max-width:900px) and (orientation:portrait)').matches
   // A seam belongs to both neighbours, regardless of how many rows are loaded.
-  const seams = compact ? [.95,.93,.976,.96,.025,.92] : [.64,.72,.947,.86,.025,.76]
+  const seams = compact ? [.95,.93,.976,.96,.025,.92] : [stacked ? .95 : .64,.72,.947,.86,.025,.76]
   const [notebook,stack,archive,map,printer,contact] = seams
   const anchor=(selector,u,v)=>{
     const rect=scene.querySelector(selector).getBoundingClientRect()
@@ -38,9 +39,9 @@ function layout(scene, svg) {
       const [x,y]=anchor('.bench',.826,.691)
       socket=[x,y]
       d='M'+x+' '+y
-      if(compact){
+      if(stacked){
         curve(x,y+44,w*.965,y+10,w*.965,y+68)
-        exit(w*.965,h*.81,notebook)
+        exit(w*.965,h-26,notebook)
       }else{
         curve(x,y+58,w*.79,y+36,w*.76,y+65)
         exit(w*.74,h-43,notebook)
@@ -130,7 +131,8 @@ function layout(scene, svg) {
   })
   svg.querySelectorAll(':scope > path').forEach(line=>line.setAttribute('d',d))
   const length=path.getTotalLength()
-  routes.set(scene,{svg,path,pulse,length,stops})
+  svg.style.setProperty('--distance',length)
+  routes.set(scene,{svg,path,pulse,length,stops,trail:svg.querySelector('.signal')})
 }
 
 export function installCable(refresh){
@@ -166,7 +168,7 @@ export function traceCable(el,box,paused,map) {
   const scene=el.id==='interface'||el.id==='approach'?el.firstElementChild:el
   const cable=routes.get(scene)
   if(!cable)return
-  const {pulse,length,stops}=cable
+  const {pulse,length,stops,trail}=cable
   const mid=innerHeight*.5
   let fraction=(mid-box.top)/box.height
   if(el.id==='home')fraction=scrollY/Math.max(1,scrollY+box.bottom-mid)
@@ -182,7 +184,10 @@ export function traceCable(el,box,paused,map) {
     if(step===4)offset=stops[4]+(length-stops[4])*clamp(1-(box.bottom-mid)/Math.max(1,exit))
   }
   pulse.style.visibility=paused||fraction<0||fraction>1?'hidden':'visible'
+  trail.style.visibility=pulse.style.visibility
   if(pulse.style.visibility==='visible'){
+    trail.style.strokeDasharray='64 '+(length+64)
+    trail.style.strokeDashoffset=String(64-offset)
     const point=cable.path.getPointAtLength(offset)
     pulse.style.transform=`translate3d(${point.x-5}px,${point.y-5}px,0)`
   }

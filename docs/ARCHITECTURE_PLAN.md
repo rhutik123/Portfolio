@@ -32,10 +32,10 @@ The original Vite application remains the public frontend. A single Django servi
 | --- | --- |
 | /owner/ | Projects dashboard |
 | /owner/login/ and /owner/logout/ | Login form and POST sign-out |
-| /owner/{kind}/ | projects, skills, categories or technologies |
+| /owner/{kind}/ | projects, categories or technologies. The old skills listing redirects to technologies |
 | /owner/{kind}/new/ and /owner/{kind}/{id}/ | Add and edit. Save, publish, unpublish and restore use POST. |
 | /owner/{kind}/{id}/move/ and /archive/ | POST ordering and confirmed archival. Both paths follow the record ID. |
-| /owner/{kind}/{id}/preview/ | Private saved project, technology or skill using shared renderers |
+| /owner/{kind}/{id}/preview/ | Private project using the same project.html and projectDetail as public detail, or a technology using skillGroup. Private detail skips public polling. |
 | /owner/media/ and /owner/media/upload/ | Usage library and POST upload |
 | /owner/media/{uuid}/ | Authenticated file access |
 

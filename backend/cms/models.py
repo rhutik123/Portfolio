@@ -86,6 +86,8 @@ class Category(Named):
 
 class Technology(Named, Illustrated):
     category = models.ForeignKey(Category, on_delete=models.PROTECT)
+    placement = models.CharField(max_length=8, default='stack', choices=[
+        ('stack', 'Technology Stack and projects'), ('credits', 'Project credits only')])
 
     def clean(self):
         if self.pk and self.state != State.PUBLIC and self.project_set.filter(state=State.PUBLIC).exists():
@@ -122,6 +124,7 @@ class Project(Illustrated):
 
     class Meta(Ordered.Meta):
         constraints = Ordered.Meta.constraints + [
+            models.UniqueConstraint(Lower('name'), name='project_name_ci'),
             models.CheckConstraint(condition=~Q(state=State.PUBLIC) | (
                 Q(artwork__isnull=False) & ~Q(highlight='') & ~Q(name='') & ~Q(alt='') & ~Q(slug='')),
                 name='published_project_fields')

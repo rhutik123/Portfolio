@@ -22,15 +22,44 @@ nav a,.mast button,.herofoot a,.herofoot button,footer a { padding-block:12px; m
 nav a[aria-current],nav a:hover,.mast>a:hover,footer a:hover,.herofoot :is(a,button):hover { color:var(--sage); text-decoration:underline; text-underline-offset:7px }
 #menu { display:none }
 .hero,.spread,.atlas-frame { position:relative; isolation:isolate; overflow:clip }
-.hero { background:#102719; color:var(--paper) }
-.hero-inner { max-width:var(--world); margin:auto; display:grid; grid-template-columns:43% 57%; align-content:center; min-height:clamp(570px,calc(100svh - 126px),920px); padding:var(--space-7) var(--gutter); position:relative }
-.hero-inner::before { content:''; position:absolute; inset:0 38% 0 0; background:linear-gradient(90deg,#102719 8%,#102719ed 50%,transparent); z-index:-1 }
-.mesh { position:absolute; inset:0; opacity:.18; background:radial-gradient(var(--soft) .7px,transparent 1px) 0 0/18px 18px }
+.hero {
+  --stage-width:min(100vw,var(--world),max(1160px,202svh));
+  --stage-inset:max(var(--gutter),(100% - var(--stage-width))/2 + var(--gutter));
+  color:var(--paper);
+  background:radial-gradient(ellipse at 68% 45%,#39543b,#152e23 57%,#10261c);
+}
+.hero-inner {
+  display:grid;
+  grid-template-columns:42% minmax(0,1fr);
+  align-content:center;
+  min-height:clamp(540px,calc(100svh - 126px),960px);
+  padding:clamp(32px,5svh,66px) var(--stage-inset);
+  position:relative;
+}
+.hero-land {
+  position:absolute;
+  inset:0;
+  z-index:-2;
+  background:url('/assets/workstation/valley.webp') center bottom / calc(var(--stage-width) * 1.36) auto no-repeat;
+  mask-image:linear-gradient(90deg,transparent 2%,#000 72%,#000 92%,transparent 105%),
+    linear-gradient(to top,black 0 calc(var(--stage-width) * .32),transparent calc(var(--stage-width) * .45));
+  mask-composite:intersect;
+  pointer-events:none;
+}
+.hero-inner::before {
+  content:'';
+  position:absolute;
+  inset:0;
+  background:linear-gradient(90deg,#11281ef5 4%,#11281ebf 31%,transparent 68%),
+    linear-gradient(0deg,#10251db0,transparent 16%);
+  z-index:-1;
+}
+.mesh { position:absolute; inset:0; opacity:.12; background:radial-gradient(var(--soft) .8px,transparent 1px) 0 0/16px 16px }
 .identity,.intro { position:relative; z-index:var(--z-copy) }
 .identity { align-self:end }
-.hero h1 { font-size:var(--name); line-height:.95; text-transform:uppercase }
+.hero h1 { font-size:clamp(3rem,calc(var(--stage-width) * .11),11.5rem); line-height:.95; text-transform:uppercase }
 .hero h1 span { display:block; font:500 clamp(16px,1.4vw,22px)/1.5 var(--mono); letter-spacing:.13em; color:var(--sage); margin-bottom:8px }
-.role { font:800 clamp(28px,3.6vw,60px)/1.1 var(--display); text-transform:uppercase; color:var(--sage) }
+.role { font:800 clamp(28px,calc(var(--stage-width) * .036),60px)/1.1 var(--display); text-transform:uppercase; color:var(--sage) }
 .intro { align-self:start; margin-top:var(--space-5) }
 .intro p { max-width:32ch; font-size:clamp(18px,1.55vw,25px); text-wrap:balance }
 .specialties { margin-block:var(--space-4) var(--space-6); font:500 1rem var(--mono) }
@@ -42,13 +71,13 @@ nav a[aria-current],nav a:hover,.mast>a:hover,footer a:hover,.herofoot :is(a,but
 .secondary { border-bottom:var(--rule) var(--soft) }
 .secondary:hover { color:var(--sage) }
 .scene { grid-area:1/2/3; align-self:center; position:relative; z-index:var(--z-art); pointer-events:none }
-.bench { display:block; width:108%; height:auto; aspect-ratio:3/2; margin-left:-7%; position:relative; overflow:visible }
-.orbits { position:absolute; width:100%; height:100%; color:var(--sage); opacity:.5 }
+.bench { display:block; width:106%; height:auto; aspect-ratio:3/2; margin-left:-7%; position:relative; overflow:visible }
+.orbits { position:absolute; inset:0; width:100%; height:100%; color:var(--sage); opacity:.5 }
 .keycap,.hero-lead { position:absolute; width:9%; left:1%; bottom:12%; transform:rotate(-14deg) }
 .hero-lead { aspect-ratio:1; left:43%; bottom:38%; width:6% }
 .fig,.rubric,.folio,.herofoot,.stamp,.book-right small { font:500 var(--label)/1.5 var(--mono); text-transform:uppercase; letter-spacing:.075em }
 .fig { position:absolute; bottom:-18px; right:0; padding:3px 8px; background:#142419ed; font-size:.75rem }
-.herofoot { background:#142419; min-height:58px; padding-right:9% }
+.herofoot { background:#11261e; border-top:1px solid #a9bf904f; min-height:58px; padding-inline:var(--stage-inset) }
 .herofoot>* { position:relative; z-index:var(--z-controls) }
 #motion span:first-child { color:var(--sage) }
 #motion:disabled { cursor:default }
@@ -65,14 +94,16 @@ nav a[aria-current],nav a:hover,.mast>a:hover,footer a:hover,.herofoot :is(a,but
   nav { position:absolute; inset:100% 0 auto; background:var(--bg); padding:12px var(--gutter); display:none; max-height:calc(100dvh - 68px); overflow:auto }
   #menu[aria-expanded=true]+nav { display:grid; gap:0 }
   .actions { gap:12px }
+  .hero-inner { grid-template-columns:46% 54% }
   .hero-lead { display:none }
 }
-@media(max-width:760px) {
+@media(max-width:760px), (max-width:900px) and (orientation:portrait) {
   .hero-inner { grid-template-columns:1fr; gap:16px; padding-block:32px; text-align:center }
-  .hero-inner:before { inset:0; background:linear-gradient(#102719,transparent 43%,#102719 72%) }
-  .hero h1 { font-size:clamp(4rem,20vw,7rem) }
-  .scene { grid-area:2/1; width:min(100%,450px); margin:auto }
-  .bench { margin-left:-8% }
+  .hero-land { background-size:auto 66%; background-position:68% 55%; mask-image:linear-gradient(transparent 20%,black 55%,transparent 81%) }
+  .hero-inner:before { background:linear-gradient(#102719,transparent 41%,#102719 74%) }
+  .hero h1 { font-size:clamp(4rem,21vw,7rem) }
+  .scene { grid-area:2/1; width:min(100%,clamp(320px,56svh,540px)); margin:auto }
+  .bench { margin-left:-6% }
   .fig,.sky-cloud { display:none }
   .intro { margin:0 auto }
   .intro p { margin:auto; max-width:28ch }
@@ -101,11 +132,40 @@ nav a[aria-current],nav a:hover,.mast>a:hover,footer a:hover,.herofoot :is(a,but
 .primary span,.secondary span { transition:translate var(--quick) var(--ease) }
 .primary:hover span { translate:2px -2px }
 .secondary:hover span { translate:0 3px }
-@media(prefers-reduced-motion:no-preference) {
-  :root[data-paused=false] .journal.in-view .journal-title,
-  :root[data-paused=false] .observatory.in-view h2,
-  :root[data-paused=false] .in-view .collection>h2 {
-    animation:ink-rise var(--enter) var(--ease) both;
-  }
+
+/* The reveal is clipped inside the drawing. Its outer box stays on the cable socket. */
+.rubric:before { height:7px; background:repeating-linear-gradient(112deg,currentColor 0 2px,transparent 2px 5px) }
+.hero h1 span:before { content:"01 / "; color:var(--copper) }
+.hero .specialties { color:var(--paper); letter-spacing:.04em }
+.mast { background:#13231c }
+.loom .signal { stroke:#e2ffb8; stroke-width:2px; visibility:hidden; opacity:.85 }
+@keyframes engrave {
+  from { clip-path:polygon(-24% 0,-12% 0,-24% 100%,-24% 100%) }
+  to { clip-path:polygon(-24% 0,130% 0,110% 100%,-24% 100%) }
+}
+@keyframes type-set {
+  from { clip-path:inset(0 0 100% 0) }
+  to { clip-path:inset(0 0 -5% 0) }
 }
 @keyframes ink-rise { from { opacity:.45; translate:0 12px } }
+@keyframes carry {
+  from,to { stroke-dasharray:42 calc(var(--distance) + 42) }
+  0% { stroke-dashoffset:42; opacity:0 }
+  12%,78% { opacity:.94 }
+  100% { stroke-dashoffset:calc(-1 * var(--distance)); opacity:0 }
+}
+@media(prefers-reduced-motion:no-preference) {
+  :root[data-paused=false] .in-view .loom .shine {
+    animation:carry 2400ms ease-in-out 600ms 2;
+  }
+  :root[data-paused=false] .hero h1 { animation:type-set 560ms var(--ease) }
+  :root[data-paused=false] .hero .role { animation:engrave 620ms 100ms var(--ease) both }
+  :root[data-paused=false] .bench { animation:engrave 940ms var(--ease) both }
+  :root[data-paused=false] .scene :is(.orbits,.keycap,.sky-cloud,.hero-lead) { transition:translate var(--enter) var(--ease) }
+  .orbits { translate:var(--aim-x,0px) var(--aim-y,0px) }
+  .hero-lead { translate:var(--aim-x,0px) calc(var(--aim-y,0px) - var(--travel,0)*36px) }
+  .keycap { translate:calc(-1 * var(--aim-x,0px)) calc(-1 * var(--aim-y,0px) - var(--travel,0)*58px) }
+  :root[data-paused=false] .journal.in-view .journal-title,
+  :root[data-paused=false] .observatory.in-view h2,
+  :root[data-paused=false] .in-view .collection>h2 { animation:engrave var(--unfold) var(--ease) both }
+}

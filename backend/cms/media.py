@@ -5,9 +5,10 @@ import uuid
 import warnings
 
 from django.conf import settings
+from django.core.cache import cache
 from django.core.files.base import ContentFile
 from django.core.exceptions import ValidationError
-from django.http import FileResponse, Http404, JsonResponse
+from django.http import FileResponse, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, render
 from django.urls import reverse
 from django.views.decorators.http import require_GET, require_POST
@@ -73,11 +74,27 @@ def upload(request):
 
 @require_GET
 def image(request, pk):
-    item = get_object_or_404(Media, pk=pk)
+    return image_response(request, get_object_or_404(Media, pk=pk))
+
+
+def image_response(request, item):
+    width = request.GET.get('width')
     try:
+        if width in ('480', '960') and int(width) < item.width:
+            # Authorization above runs even for a warm thumbnail cache.
+            key = f'portfolio-thumb-{item.pk}-{width}'
+            encoded = cache.get(key)
+            if encoded is None:
+                with item.file.open('rb') as stream, Image.open(stream) as image:
+                    image.thumbnail((int(width), item.height), Image.Resampling.LANCZOS)
+                    buf = BytesIO()
+                    image.save(buf, 'WEBP', quality=90)
+                    encoded = buf.getvalue()
+                cache.set(key, encoded, 300)
+            return HttpResponse(encoded, content_type='image/webp')
         return FileResponse(item.file.open('rb'), content_type=item.mime, filename=str(item.pk))
-    except (OSError, ValueError):
-        raise Http404
+    except (FileNotFoundError, OSError, ValueError):
+        return HttpResponse(status=404)
 
 
 @require_GET

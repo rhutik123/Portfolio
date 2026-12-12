@@ -81,26 +81,37 @@ export function projectEntry(project) {
 export function projectDetail(project) {
   const article = el('article', '', 'detail')
   const heading = el('div', '', 'detail-cover')
-  heading.append(projectHeading(project, 'h1'), artwork(project.illustration, 'print', false))
+  const title = projectHeading(project, 'h1')
+  title.prepend(el('span','Project archive  /  Case study','rubric'))
+  heading.append(title, artwork(project.illustration, 'print', false))
   article.append(heading)
+  const story = (title,content) => {
+    const row = el('section','','story')
+    row.append(el('h2',title),content)
+    article.append(row)
+  }
   for (const [title, body] of [
     ['Overview', project.summary], ['The problem', project.problem],
     ['Implementation', project.implementation], ['Technical decisions', project.decision],
     ['Architecture', project.architecture]
   ]) {
-    if (body) article.append(el('h2', title), el('p', body))
+    if (body) story(title, el('p', body))
   }
   if (project.features?.length) {
     const list = el('ul')
     list.append(...project.features.map(text => el('li', text)))
-    article.append(el('h2', 'Features'), list)
+    story('Features', list)
   }
+  const gallery = el('div','','screens')
   for (const media of project.gallery || []) {
     const full = link('', media.url)
     full.append(artwork(media, 'capture'))
-    article.append(full)
+    gallery.append(full)
   }
-  if (project.githubUrl) article.append(link('View repository ↗', project.githubUrl))
-  if (project.demoUrl) article.append(link('Live demo ↗', project.demoUrl))
+  if (gallery.childElementCount) story('Screenshots',gallery)
+  const links = el('div','','destinations')
+  if (project.githubUrl) links.append(link('GitHub ↗', project.githubUrl))
+  if (project.demoUrl) links.append(link('Live demo ↗', project.demoUrl))
+  if (links.childElementCount) story('Links',links)
   return article
 }

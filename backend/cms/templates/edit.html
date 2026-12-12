@@ -1,49 +1,66 @@
 {% extends "base.html" %}
 {% block body %}
-<div class="editor">
-<a href="{% url 'dashboard' kind %}">← All {{ kind }}</a>
+<a href="{% url 'dashboard' kind %}">← {% if kind == 'technologies' %}Skills &amp; Technologies{% else %}All {{ kind }}{% endif %}</a>
 <div class="heading"><h1>{% if item %}Edit{% else %}Add{% endif %} {{ singular }}</h1>
-{% if item and kind != 'categories' %}<a href="{% url 'preview' kind item.pk %}" target="_blank" rel="noopener">Preview saved version ↗</a>{% endif %}</div>
-{% if item.state == 'published' %}<p class="notice">This record is published. Saving changes its live database version.</p>{% endif %}
-{% if item.state == 'published' and kind == 'projects' %}
-<p><a href="{% url 'project' item.slug %}" target="_blank" rel="noopener">Open public project ↗</a></p>
-{% endif %}
-<form method="post" id="record" class="panel" data-kind="{{ kind }}">
-{% if form.errors %}<p role="alert" class="error">Changes were not saved. Review the errors below.</p>{% endif %}
-{% csrf_token %}{{ form.version }}{{ form.non_field_errors }}
+{% if item.state == 'published' and kind == 'projects' %}<a href="{% url 'project' item.slug %}" target="_blank" rel="noopener">Open public project ↗</a>{% endif %}</div>
+<form method="post" id="record" data-kind="{{ kind }}">
+{% csrf_token %}{{ form.version }}
 <input type="hidden" name="full_selection" value="yes">
-{% for field in form.visible_fields %}
-<div class="field">
-{% if field.name == 'technologies' or field.name == 'technology' %}
-<label for="search-tech">Find a technology</label>
-<input id="search-tech" type="search" placeholder="Filter by name">
-<a href="/owner/technologies/new/?inline=1" id="add-tech" target="_blank">+ Add technology</a>
-{% endif %}
-{% if field.name == 'artwork' %}
-<fieldset><legend>Upload illustration</legend>
-<label class="drop" for="file">Drop a file here or select a file
-<input id="file" type="file" accept="image/png,image/jpeg,image/webp,image/avif"></label>
-<small>PNG, JPEG, WebP or supported AVIF · 10 MiB maximum · 24 megapixels</small>
-<progress hidden max="100" aria-label="Upload progress"></progress>
-<p id="feedback" role="status"></p>
-</fieldset>
-{% endif %}
-{{ field.label_tag }}{{ field.errors }}{{ field }}
-{% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}
-{% if field.name == 'artwork' %}
-<img id="selected" hidden alt="Selected illustration">
-<small>Choose a saved image or upload a replacement. Uploads are private and are saved immediately to the media library.</small>
-{% elif field.name == 'gallery' %}
-<label class="drop" for="extra">Add gallery image<input id="extra" type="file" accept="image/png,image/jpeg,image/webp,image/avif"></label>
-<p id="extra-feedback" role="status"></p>
+{% if form.errors %}<div role="alert" class="error">Changes were not saved. Review the errors below.{{ form.non_field_errors }}{{ form.position.errors }}</div>{% endif %}
+<div class="columns">
+<div>
+<section class="panel"><h2>{{ singular|capfirst }} basics</h2>
+{% include 'field.html' with field=form.name %}
+{% include 'field.html' with field=form.slug %}
+{% include 'field.html' with field=form.highlight %}
+{% include 'field.html' with field=form.category %}
+</section>
+{% if kind == 'projects' %}
+<section class="panel"><h2>Technologies</h2>
+{% include 'field.html' with field=form.technologies %}</section>
+<details class="panel" {% if form.errors %}open{% endif %}><summary>Project story</summary>
+{% include 'field.html' with field=form.description %}
+{% include 'field.html' with field=form.problem %}
+{% include 'field.html' with field=form.implementation %}
+{% include 'field.html' with field=form.decisions %}
+{% include 'field.html' with field=form.architecture %}
+{% include 'field.html' with field=form.features %}
+{% include 'field.html' with field=form.gallery %}
+</details>
+<details class="panel" {% if form.errors %}open{% endif %}><summary>Links &amp; SEO</summary>
+{% include 'field.html' with field=form.github %}
+{% include 'field.html' with field=form.demo %}
+{% include 'field.html' with field=form.seo_title %}
+{% include 'field.html' with field=form.seo_description %}
+</details>
+{% elif kind == 'technologies' %}
+<section class="panel"><h2>Skill details</h2>
+{% include 'field.html' with field=form.description %}
+{% include 'field.html' with field=form.notes %}
+{% include 'field.html' with field=form.code %}
+{% include 'field.html' with field=form.stack_copy %}
+{% include 'field.html' with field=form.stack_art %}
+{% include 'field.html' with field=form.stack_alt %}</section>
 {% endif %}
 </div>
-{% endfor %}
-<div class="bar save">
+<aside>
+<section class="panel publish">
+<div class="heading"><h2>Publication</h2><span class="badge {{ item.state|default:'draft' }}">{{ item.get_state_display|default:'Draft' }}</span></div>
+{% include 'field.html' with field=form.placement %}
+{% if item.state == 'published' %}<p>Saving updates the live record.</p>{% endif %}
+<div class="actions">
 {% if item.state == 'archived' %}<button name="action" value="restore">Restore as draft</button>
 {% elif item.state == 'published' %}<button class="primary" name="action" value="save">Save changes</button>
 <button name="action" value="unpublish">Unpublish</button>
 {% else %}<button name="action" value="save">Save draft</button>
 <button class="primary" name="action" value="publish">Publish</button>{% endif %}
-</div></form></div>
+</div>
+{% if item and kind != 'categories' %}<a href="{% url 'preview' kind item.pk %}" target="_blank" rel="noopener">Preview saved version ↗</a>{% endif %}
+</section>
+{% if form.artwork %}<section class="panel"><h2>Artwork</h2>
+{% include 'field.html' with field=form.artwork %}
+{% include 'field.html' with field=form.alt %}
+<small>Replacing art keeps the previous image in your library.</small>
+</section>{% endif %}
+</aside></div></form>
 {% endblock %}

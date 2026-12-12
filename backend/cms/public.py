@@ -1,9 +1,7 @@
 """The public site never depends on editor authentication or private querysets."""
 import json
-from io import BytesIO
 
 from django.conf import settings
-from django.core.cache import cache
 from django.db.models import Prefetch, Q
 from django.http import FileResponse, Http404, HttpResponse, JsonResponse
 from django.shortcuts import redirect, render
@@ -11,8 +9,8 @@ from django.urls import reverse
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_safe
 from django.views.static import serve
-from PIL import Image
 
+from .media import image_response
 from .models import Media, Project, Skill, State, Technology
 from .presenters import project_data, skill_data
 
@@ -59,7 +57,7 @@ def archive(request):
 def stack(request):
     rows = visible_skills().select_related(
         'artwork', 'technology__artwork', 'technology__category').order_by(
-            'technology__category__position', 'technology__category_id', 'position', 'pk')
+            'technology__category__position', 'technology__category_id', 'technology__position', 'technology_id')
     groups = {}
     for row in rows:
         category = row.technology.category
@@ -79,14 +77,18 @@ def detail(request, slug, api=False):
     status = 200 if obj else 404
     if api:
         return JsonResponse(data or {'error': 'Project unavailable'}, status=status)
+    return project_page(request, data, slug, status)
+
+
+def project_page(request, data, slug, status=200, preview=None):
     manifest = DIST / '.vite' / 'manifest.json'
     if not manifest.exists():
         return HttpResponse('Frontend build missing. Run npm run build.', status=503)
     entry = json.loads(manifest.read_text(encoding='utf-8'))['index.html']
     return render(request, 'project.html', {
-        'project': data, 'entry': entry,
+        'project': data, 'entry': entry, 'preview': preview,
         'canonical': request.build_absolute_uri(reverse('project', args=[slug])),
-        'share_image': request.build_absolute_uri(data['illustration']['url']) if data else '',
+        'share_image': request.build_absolute_uri(data['illustration']['url']) if data and data['illustration'] else '',
     }, status=status)
 
 
@@ -106,20 +108,4 @@ def public_image(request, pk):
     item = Media.objects.filter(pk=pk).first()
     if not item:
         return HttpResponse(status=404)
-    width = request.GET.get('width')
-    try:
-        if width in ('480', '960') and int(width) < item.width:
-            # Authorization above runs even for a warm thumbnail cache.
-            key = f'portfolio-thumb-{pk}-{width}'
-            encoded = cache.get(key)
-            if encoded is None:
-                with item.file.open('rb') as stream, Image.open(stream) as image:
-                    image.thumbnail((int(width), item.height), Image.Resampling.LANCZOS)
-                    buf = BytesIO()
-                    image.save(buf, 'WEBP', quality=90)
-                    encoded = buf.getvalue()
-                cache.set(key, encoded, 300)
-            return HttpResponse(encoded, content_type='image/webp')
-        return FileResponse(item.file.open('rb'), content_type=item.mime, filename=str(pk))
-    except (FileNotFoundError, OSError, ValueError):
-        return HttpResponse(status=404)
+    return image_response(request, item)

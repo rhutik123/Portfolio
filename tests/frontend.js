@@ -45,8 +45,12 @@ async function check(p) {
     ['home','about','toolkit','work','interface','approach','contact'])
   assert.equal(await p.locator('.skill-group').count(),5)
   await p.evaluate(()=>Promise.all([...document.images].map(i=>{i.loading='eager';return i.decode()})))
-  for(const width of [1920,1440,1280,1024,768,390,360]){
-    await p.setViewportSize({width,height:900})
+  for(const [width,height] of [[1920,1080],[1902,868],[1440,900],[1366,768],[1280,900],[1024,768],[768,1024],[390,844],[360,800]]){
+    await p.setViewportSize({width,height})
+    assert(await p.locator('.bench').evaluate(el=>{
+      const art=el.getBoundingClientRect()
+      return art.top>=68 && art.bottom<=innerHeight && art.left+art.width*1169/1200<=innerWidth
+    }),'Workstation clipped at '+width)
     await p.waitForFunction(()=>[...document.querySelectorAll('svg.loom')].every(svg=>{
       const box = svg.getBoundingClientRect()
       return Math.abs(svg.viewBox.baseVal.width - box.width)<.5 &&
@@ -71,7 +75,7 @@ async function check(p) {
     if (process.env.REVIEW_DIR && [1440,390].includes(width)) {
       await p.screenshot({path:join(process.env.REVIEW_DIR,'world-'+width+'.jpg'),fullPage:true})
     }
-    console.log(width+'px layout passed')
+    console.log(width+'x'+height+' layout passed')
   }
   await p.click('#menu');await p.keyboard.press('Escape');assert(await p.locator('#menu').evaluate(n=>n===document.activeElement))
   await p.click('#menu');await p.click('nav a[href="#about"]');await p.waitForSelector('nav a[href="#about"][aria-current]',{state:'attached'})

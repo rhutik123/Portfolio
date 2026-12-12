@@ -1,5 +1,14 @@
 # Integrated testing
 
+## Refinement · 12 December 2026
+
+After the refinement, all 24 tests passed in 146.710 seconds. The build produced 29.74 kB JavaScript (12.14 gzip) and 31.10 kB CSS (9.00 gzip). Node syntax, Django checks and migration drift checks passed. Local cold samples were 504 ms at 1440px and 266 ms at 390px. Initial shift sums were 0.00043 and 0.00732. Each made two content requests. This is local lab evidence only.
+
+- tests/frontend.js covers 1920×1080, 1902×868, 1440×900, 1366×768, 1280×900, 1024×768, 768×1024, 390×844 and 360×800. It checks hero clearance, bounds, overflow, section navigation, cable seams and scene controls.
+- tests/owner.js exercises drag sorting, keyboard sorting, file selection, drop replacement, the combined technology editor, project-only credits, private preview, publication changes, withdrawal, recovery and unchanged bundle URLs.
+- tests/refinement.js checks the imported DataForge draft in a separate owner context. It walks both pages down to the last link, verifies one hero and zero archive rows, then compares the same DOM content and exact bounding rectangles in both modes. The first check exposed a 0.03125px gallery difference at 768px. Sharing the image variants resolved it without relaxing the comparison. It also checks editor lists, create, edit, media, category filtering and dashboard publication at 1440, 768 and 390px.
+- The local owner backup remains outside source control. No tests use that backup. Set REVIEW_DIR to a private local directory for optional captures of isolated test data. See [the audit](REFINEMENT_AUDIT.md) for actual local publication states and the recording comparison.
+
 ## Stage 8 handover · 12 December 2026
 
 All 21 Django tests passed in 79.307 seconds after cleanup. Both headless Edge workflows used disposable PostgreSQL data and temporary media. The production build produced 28.16 kB JavaScript (11.60 gzip) and 26.88 kB CSS (7.96 gzip). Django checks, migration drift, Python dependency checks, npm ls and JS syntax checks passed. There is no lint script.

@@ -21,31 +21,48 @@ if (form) {
   })
 }
 
+const handles = [...document.querySelectorAll('.handle')]
+function move(handle, target) {
+  if (!target || target === handle) return
+  const field = document.createElement('input')
+  field.type = 'hidden'
+  field.name = 'target'
+  field.value = target.closest('tr').dataset.id
+  handle.form.append(field)
+  handle.form.requestSubmit()
+}
 let moving
-for (const row of document.querySelectorAll('tr[draggable]')) {
-  row.ondragstart = event => {
-    moving = row
-    event.dataTransfer.setData('text/plain', row.dataset.id)
+for (const [index,handle] of handles.entries()) {
+  const row = handle.closest('tr')
+  handle.onkeydown = event => {
+    if (!['ArrowUp','ArrowDown'].includes(event.key)) return
+    event.preventDefault()
+    move(handle,handles[index + (event.key === 'ArrowUp' ? -1 : 1)])
   }
+  handle.ondragstart = event => {
+    moving = handle
+    event.dataTransfer.setData('text/plain',row.dataset.id)
+  }
+  handle.ondragend = () => { moving = null }
   row.ondragover = event => {
-    if (moving && moving.dataset.group === row.dataset.group) {
-      event.preventDefault()
-      row.classList.add('over')
-    }
+    if (moving) { event.preventDefault(); row.classList.add('over') }
   }
   row.ondragleave = () => row.classList.remove('over')
-  row.ondragend = () => { moving = null }
   row.ondrop = event => {
     event.preventDefault()
     row.classList.remove('over')
-    if (!moving || moving === row || moving.dataset.group !== row.dataset.group) return
-    const order = moving.querySelector('form')
-    const target = document.createElement('input')
-    target.type = 'hidden'
-    target.name = 'target'
-    target.value = row.dataset.id
-    order.append(target)
-    order.requestSubmit()
+    if (moving) move(moving,handle)
+  }
+  handle.onpointerdown = event => {
+    if (event.pointerType !== 'mouse') {
+      event.preventDefault()
+      handle.setPointerCapture(event.pointerId)
+    }
+  }
+  handle.onpointerup = event => {
+    if (!handle.hasPointerCapture(event.pointerId)) return
+    const target = document.elementFromPoint(event.clientX,event.clientY)
+    move(handle,target?.closest('tr')?.querySelector('.handle'))
   }
 }
 
@@ -68,9 +85,9 @@ function addChoice(name, id, text) {
 
 const search = find('#search-tech')
 if (search) {
-  const field = find('#id_technologies') ? 'technologies' : 'technology'
+  const field = 'technologies'
   search.oninput = () => {
-    for (const item of document.querySelectorAll('#id_technologies label, #id_technology option')) {
+    for (const item of document.querySelectorAll('#id_technologies label')) {
       item.hidden = !item.textContent.toLowerCase().includes(search.value.toLowerCase())
     }
   }

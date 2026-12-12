@@ -83,3 +83,12 @@ The private editor uses straightforward forms, lists and status feedback. Only t
 - The night scene keeps the dish fixed to its socket. Only the sky layers respond to scroll. The cable takes the outside edge past the mobile printer and moon.
 
 The existing Web Animations API, CSS transforms, SVG and shared frame loop cover these interactions. No animation library was installed.
+
+
+## Refinement details
+
+The hero uses a full-width background and shared stage width for the valley, shade and illustrated grid. A pair of gradients softens the landscape edges. Portrait tablets through 900px use the stacked hero and carry the cable down the right edge. The other compact layouts start at 760px. Check the 1902×868 and 1920×1080 views separately.
+
+The title and figure reveal through clipping. Pointer response moves peripheral layers while the raster socket stays anchored. Short highlight passes on visible cables complement the scroll signal. Foreground sections reveal their heading or print along a diagonal edge. Notebook shadows follow the turning leaf, and manual map selection reveals a short explanation. Reduced motion and the pause control stop the scene effects. The night scene uses charcoal, forest and warm horizon tones.
+
+The editor uses cream work surfaces and a dark forest masthead. It shares local typefaces with the public site. Project details use one article with a single heading, contained print, ruled story rows, screenshots and links. At compact widths the label and body stack.

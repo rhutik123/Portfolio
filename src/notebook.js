@@ -47,9 +47,10 @@ export function installNotebook(cleanup) {
     book.append(leaf)
     const angle = compact ? -92 : -180
     const frames = [
-      {transform:'rotateY(0deg)', opacity:1},
-      {transform:'rotateY(' + angle*.48 + 'deg) rotateZ(-1deg)', opacity:1, offset:.5},
-      {transform:'rotateY(' + angle + 'deg)', opacity: compact ? 0 : 1},
+      {transform:'rotateY(0deg)', boxShadow:'0 0 0 #16281800', opacity:1},
+      {transform:'rotateY(' + angle*.46 + 'deg) rotateZ(-1.8deg) translateZ(9px)',
+        boxShadow:'14px 10px 22px #16281838',opacity:1,offset:.48},
+      {transform:'rotateY(' + angle + 'deg)', boxShadow:'0 0 0 #16281800', opacity: compact ? 0 : 1},
     ]
     const animation = leaf.animate(frames, {
       duration: parseFloat(getComputedStyle(book).getPropertyValue('--turn')),

@@ -12,7 +12,9 @@ import { mountChapters } from './chapters.js'
 import { installCable, traceCable } from './cable.js'
 import { mountCollections, mountDetail } from './collections.js'
 
-if (location.pathname.startsWith('/projects/')) {
+if (document.querySelector('#project[data-preview]')) {
+  mountDetail()
+} else if (location.pathname.startsWith('/projects/')) {
   mountDetail(location.pathname.slice(10).replace(/\/$/, ''))
 } else {
   startHome()
@@ -53,6 +55,16 @@ function startHome() {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   const motion = document.querySelector('#motion')
   const hero = document.querySelector('.hero')
+  const scene = hero.querySelector('.scene')
+  function aim(x=0,y=0) {
+    scene.style.setProperty('--aim-x',x+'px')
+    scene.style.setProperty('--aim-y',y+'px')
+  }
+  hero.addEventListener('pointermove',event=>{
+    if (event.pointerType !== 'mouse' || root.dataset.paused==='true') return
+    aim((event.clientX / innerWidth - .5)*24,(event.clientY / innerHeight - .5)*18)
+  },{signal,passive:true})
+  hero.addEventListener('pointerleave',()=>aim(),{signal})
   const routeScene = document.querySelector('.atlas')
   const mapFrame = document.querySelector('.atlas-frame')
   const mapArt = mapFrame.querySelector('.map-art')
@@ -119,6 +131,7 @@ function startHome() {
   function updateMotion() {
     const paused=reduced.matches || preference
     root.dataset.paused=String(paused)
+    if (paused) aim()
     printer.setPaused(paused)
     if (paused) document.dispatchEvent(new Event('motionpause'))
     motion.setAttribute('aria-pressed',String(paused))

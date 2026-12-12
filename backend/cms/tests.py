@@ -232,26 +232,29 @@ class EditorTests(TestCase):
         duplicate = self.client.post(techs+'new/', {**fields, 'name':'django'})
         self.assertTrue(duplicate.context['form'].errors)
         django = Technology.objects.get(slug='django')
-        for i, tech in enumerate([self.tech, django]):
-            self.write('/owner/skills/new/', dict(technology=tech.pk, position=i, action='publish'))
+        self.assertEqual(self.client.get('/owner/skills/').status_code, 302)
+        self.assertTrue(Skill.objects.filter(technology=django, state=State.PUBLIC).exists())
         skill = Skill.objects.get(technology=django)
-        url = f'/owner/skills/{skill.pk}/'
+        url = f'/owner/technologies/{django.pk}/'
         self.assertContains(self.client.get(url+'preview/'), 'Django')
         self.client.post(url+'move/', {'direction':'up'})
-        self.assertEqual(Skill.objects.first(), skill)
+        self.assertEqual(Technology.objects.first(), django)
+        django.refresh_from_db()
         skill.refresh_from_db()
-        self.write(url, dict(technology=django.pk, notes='Notes', code='example', position=1,
-                             version=skill.updated.isoformat(), action='unpublish'))
+        self.write(url, dict(notes='Notes', code='example',
+                             version=django.updated.isoformat(), action='unpublish'))
         skill.refresh_from_db()
         self.assertEqual((skill.notes, skill.state), ('Notes', State.DRAFT))
-        self.client.post(url+'archive/', {'confirm': skill.pk, 'version': skill.updated.isoformat()})
-        skill.refresh_from_db()
-        self.assertEqual(skill.state, State.ARCHIVED)
+        django.refresh_from_db()
+        self.client.post(url+'archive/', {'confirm': django.pk, 'version': django.updated.isoformat()})
+        django.refresh_from_db()
+        self.assertEqual(django.state, State.ARCHIVED)
+        self.assertEqual(self.client.get('/api/skills').json(), [])
 
     def test_technology_reuse_and_project_order(self):
         data = self.project()
         for i in range(2):
-            self.write('/owner/projects/new/', {**data, 'slug': f'project-{i}', 'position': i})
+            self.write('/owner/projects/new/', {**data, 'name': f'Project {i}', 'slug': f'project-{i}', 'position': i})
         self.assertEqual(self.tech.project_set.count(), 2)
         first, second = Project.objects.all()
         self.client.post(f'/owner/projects/{second.pk}/move/', {'target': first.pk})
@@ -260,6 +263,37 @@ class EditorTests(TestCase):
                          {'confirm': self.tech.pk, 'version': self.tech.updated.isoformat()})
         self.tech.refresh_from_db()
         self.assertEqual(self.tech.state, State.PUBLIC)
+
+    def test_project_identity_and_quick_actions(self):
+        self.write('/owner/projects/new/', self.project())
+        obj = Project.objects.get()
+        self.assertNotContains(self.client.get('/owner/projects/'), 'class="handle"')
+        path = f'/owner/projects/{obj.pk}/'
+        self.assertNotContains(self.client.get(path), 'id_position')
+        duplicate = self.client.post('/owner/projects/new/', self.project(name='dataforge',slug='other'))
+        self.assertTrue(duplicate.context['form'].errors)
+        self.assertEqual(Project.objects.count(), 1)
+        for action in ['unpublish', 'publish']:
+            self.write(path+'?list=1', {'version':obj.updated.isoformat(), 'action':action})
+            obj.refresh_from_db()
+            self.assertEqual(obj.technologies.count(), 1)
+            self.assertEqual(len(self.client.get('/api/projects').json()), int(action=='publish'))
+
+    def test_catalog_quick_publish_preserves_notes_and_credits(self):
+        url = f'/owner/technologies/{self.tech.pk}/'
+        def change(action, **updates):
+            self.tech.refresh_from_db()
+            self.write(url+'?list=1',dict(action=action,version=self.tech.updated.isoformat(),**updates))
+        change('save',notes='Preserve this note',code='print(42)')
+        change('unpublish')
+        self.assertEqual(self.client.get('/api/skills').json(), [])
+        change('publish')
+        item = self.client.get('/api/skills').json()[0]['items'][0]
+        self.assertEqual((item['notes'],item['code']),('Preserve this note','print(42)'))
+        change('save',placement='credits')
+        self.assertEqual(self.client.get('/api/skills').json(), [])
+        self.assertEqual(Skill.objects.count(),1)
+        self.assertEqual(Technology.objects.get().state, State.PUBLIC)
 
     def test_large_list(self):
         Project.objects.bulk_create([Project(name=f'Title {i}', slug=f'p-{i}') for i in range(100)])
