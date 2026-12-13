@@ -405,7 +405,7 @@ main[data-light='Night'] dialog .casebar {
   background: #0b2c3e;
   border-color: #459797;
 }
-main[data-light='Night'] .casebar button {
+main[data-light='Night'] .casebar button:not(.jump-tech) {
   background: var(--orange);
   color: var(--ink);
 }
@@ -552,5 +552,55 @@ main[data-light='Night'] .hero .try:hover {
   }
   .casebar span {
     display: none;
+  }
+}
+dialog {
+  overscroll-behavior: contain;
+}
+dialog .casebar .jump-tech {
+  background: transparent;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+  padding-inline: 0;
+}
+.technical {
+  margin-top: 2em;
+  border-top: 2px dashed #438d88;
+  padding-top: 1.4em;
+}
+.technical h3 {
+  font-size: 1.65em;
+  scroll-margin-top: 4em;
+}
+.technical-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.55em;
+  margin-top: 1em;
+  overflow-wrap: anywhere;
+}
+.technical-grid h4 {
+  border-top: 4px solid var(--orange);
+  padding-block: 0.65em 0.35em;
+}
+.technical-grid p,
+.details p {
+  line-height: 1.5;
+}
+@media (max-width: 920px) {
+  .technical-grid {
+    grid-template-columns: 1fr;
+    gap: 1em;
+  }
+  .casebar span {
+    display: none;
+  }
+  dialog .casebar {
+    gap: 0.4em;
+    font-size: min(3.8vw, 14px);
+  }
+  dialog .casebar button {
+    padding-inline: 0.55em;
   }
 }

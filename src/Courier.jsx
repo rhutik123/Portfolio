@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useRef } from 'react'
 
 // The original visor is a texture. Each other part has its own joint in
 // a 100-unit coordinate system with the ground at y=0.
@@ -17,36 +17,93 @@ function Boot({ side }) {
 function Arm({ side }) {
   return (
     <g data-arm={side}>
-      <path
-        d="M-7 0 Q-12 14 0 25 Q10 30 11 19 L7 -1 Q2 -10 -7 0Z"
-        fill="url(#orange)"
-      />
-      <circle cx="6" cy="25" r="10.5" fill="url(#orange)" />
-      <path d="M6 18 q4 0 6 4" stroke="#ffdf94" fill="none" />
+      <g>
+        <path
+          d="M-7 0 Q-12 14 0 25 Q10 30 11 19 L7 -1 Q2 -10 -7 0Z"
+          fill="url(#orange)"
+        />
+        <circle cx="6" cy="25" r="10.5" fill="url(#orange)" />
+        <path d="M6 18 q4 0 6 4" stroke="#ffdf94" fill="none" />
+      </g>
     </g>
   )
 }
+
+// Animate inside the walking joints so the camera can keep posing the courier.
+function reactToTap(button, index) {
+  const play = (selector, frames, duration = 900, easing = 'ease-in-out') =>
+    button.querySelector(selector).animate(frames, {
+      duration,
+      easing,
+    })
+  const turn = (side, angles, duration) =>
+    play(
+      `[data-arm="${side}"] > g`,
+      angles.map((a) => ({ transform: `rotate(${a}deg)` })),
+      duration,
+    )
+  const tilt = (angles) =>
+    play(
+      '[data-tilt]',
+      angles.map((a) => ({
+        transform: `translateY(-80px) rotate(${a}deg) translateY(80px)`,
+      })),
+    )
+  const pop = (symbol) =>
+    play(
+      symbol,
+      [
+        { opacity: 0, transform: 'translateY(6px)' },
+        { opacity: 1, transform: 'translateY(-3px)', offset: 0.3 },
+        { opacity: 1, transform: 'translateY(-6px)', offset: 0.72 },
+        { opacity: 0, transform: 'translateY(-14px)' },
+      ],
+      1050,
+    )
+  switch (index) {
+    case 0:
+      return [turn('near', [0, 115, 145, 100, 145, 0])]
+    case 1:
+      return [
+        play(
+          '[data-rig]',
+          [
+            { translate: '0 0', easing: 'ease-out' },
+            { translate: '0 -13px', easing: 'ease-in', offset: 0.5 },
+            { translate: '0 0' },
+          ],
+          600,
+          'linear',
+        ),
+        turn('near', [0, 114, 90, 0], 600),
+        turn('far', [0, -115, -90, 0], 600),
+      ]
+    case 2:
+      return [tilt([0, -16, -16, 6, 0]), pop('[data-question]')]
+    default:
+      return [
+        tilt([0, 15, 0, 10, 0]),
+        turn('near', [0, -53, -53, 0]),
+        pop('[data-heart]'),
+      ]
+  }
+}
+
 export function Courier() {
+  const next = useRef(0)
+  const playing = useRef([])
+  function respond(event) {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    playing.current.forEach((animation) => animation.cancel())
+    playing.current = reactToTap(event.currentTarget, next.current)
+    next.current = (next.current + 1) % 4
+  }
   return (
     <button
       type="button"
       className="traveler"
-      aria-label="Wave to the courier"
-      onClick={(event) => {
-        const arm = event.currentTarget.querySelector('[data-arm=near]')
-        if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
-          arm.animate(
-            [
-              { rotate: '0deg' },
-              { rotate: '115deg' },
-              { rotate: '145deg' },
-              { rotate: '100deg' },
-              { rotate: '145deg' },
-              { rotate: '0deg' },
-            ],
-            { duration: 1100, easing: 'ease-in-out' },
-          )
-      }}
+      aria-label="Say hello to the courier"
+      onClick={respond}
     >
       <svg
         viewBox="-50 -145 100 145"
@@ -108,13 +165,30 @@ export function Courier() {
             <path d="M-8 -65 L6 -54 L21 -65" fill="none" />
             <Arm side="near" />
             <g data-head="">
-              <g
-                transform="translate(-46 -145) scale(.205)"
-                clipPath="url(#visor)"
-              >
-                <image href="/courier.webp" width="480" height="694" />
+              <g data-tilt="">
+                <g
+                  transform="translate(-46 -145) scale(.205)"
+                  clipPath="url(#visor)"
+                >
+                  <image href="/courier.webp" width="480" height="694" />
+                </g>
               </g>
             </g>
+          </g>
+        </g>
+        <g pointerEvents="none">
+          <path
+            data-heart=""
+            opacity="0"
+            fill="#ff604c"
+            d="M35 -140C31 -144 17 -152 23 -160Q28 -166 35 -159Q42 -166 47 -160C53 -152 39 -144 35 -140Z"
+          />
+          <g data-question="" opacity="0" fill="none" strokeWidth="9">
+            <path
+              id="courier-question"
+              d="M29 -158C29 -171 50 -169 45 -158Q44 -155 37 -151V-149M37 -141v.4"
+            />
+            <use href="#courier-question" stroke="#ffcf57" strokeWidth="5" />
           </g>
         </g>
       </svg>

@@ -204,6 +204,7 @@ function Skills() {
 }
 function CaseStudy({ project, onClose }) {
   const ref = useRef(null)
+  const technical = useRef(null)
   useLayoutEffect(() => {
     const dialog = ref.current
     dialog.showModal()
@@ -232,6 +233,15 @@ function CaseStudy({ project, onClose }) {
         <div className="casebar">
           <button onClick={close}>← Back to work</button>
           <span>{project.summary}</span>
+          <button
+            className="jump-tech"
+            onClick={() => {
+              technical.current.focus({ preventScroll: true })
+              technical.current.scrollIntoView({ block: 'start' })
+            }}
+          >
+            Technical details ↓
+          </button>
         </div>
         <h2 id="case-title">{project.title}</h2>
         <strong>{project.stack}</strong>
@@ -252,12 +262,13 @@ function CaseStudy({ project, onClose }) {
             ) : (
               <PosterArt art={project.art} />
             )}
-            <h3>Architecture</h3>
+            <h3>How it works</h3>
             <div className="flow">
               {project.flow.map((step) => (
                 <b key={step}>{step}</b>
               ))}
             </div>
+            <p>{project.example}</p>
             {project.demo && <a href={project.demo}>View demo ↗</a>}{' '}
             <a href={project.code} target="_blank" rel="noreferrer">
               {project.restricted
@@ -265,6 +276,19 @@ function CaseStudy({ project, onClose }) {
                 : 'View on GitHub ↗'}
             </a>
           </aside>
+        </div>
+        <div className="technical">
+          <h3 ref={technical} tabIndex={-1}>
+            Technical details
+          </h3>
+          <div className="technical-grid">
+            {project.technical.map(([heading, text]) => (
+              <div key={heading}>
+                <h4>{heading}</h4>
+                <p>{text}</p>
+              </div>
+            ))}
+          </div>
         </div>
       </article>
     </dialog>

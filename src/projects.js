@@ -1,17 +1,34 @@
 export const projects = [
   {
-    title: 'HomePilot',
-    art: 'bills',
-    summary: 'Shared household bills',
-    stack: 'Django · Django REST Framework · Celery · Redis',
+    title: 'TestPilot',
+    art: 'tests',
+    summary: 'API test automation',
+    stack: 'Django · HTTPX · Celery · Redis · HTMX',
     problem:
-      'When several people share bills, it’s easy to miss a due date or pay the same bill twice.',
+      'Testing a multi-step API flow by hand means copying values between requests and checking every response.',
     contribution:
-      'I built a shared workspace for assigning bills, tracking partial payments and scheduling reminders.',
+      'I built a request editor, chained collections, scheduled test runs and a dashboard for comparing results.',
     decision:
-      'Each recurring bill has a unique schedule and billing period. Retrying a background job can’t create a second bill for the same period.',
-    flow: ['Schedule', 'Worker', 'Bill'],
-    code: 'https://github.com/rhutik123/HomePilot',
+      'Tests store checks as data. A runner evaluates the status, headers, JSON fields and timing without executing user-written Python.',
+    example:
+      'A collection can create an order, extract its ID and use it in a second request to check the saved order.',
+    technical: [
+      [
+        'Request chaining',
+        'The runner resolves environment variables before each HTTPX request. Extraction rules copy response values into later steps. Each collection can stop on failure or continue to collect more results.',
+      ],
+      [
+        'Scheduled runs',
+        'Celery workers run collections in the background with Redis as the broker. A database lock on the schedule prevents two workers from dispatching the same run.',
+      ],
+      [
+        'Result inspection',
+        'Each run keeps its execution history. The dashboard compares pass rates and average response times, and a side-by-side view helps trace a regression to a specific request.',
+      ],
+    ],
+    flow: ['Request', 'Checks', 'History'],
+    code: 'https://github.com/rhutik123/TestPilot',
+    restricted: true,
   },
   {
     title: 'CoreCraftr',
@@ -24,23 +41,84 @@ export const projects = [
       'I connected a hardware storefront, a guided PC builder and an inventory workbench in one Django app.',
     decision:
       'The compatibility engine checks component specifications against explicit rules. It flags missing data separately so an unknown match never looks like a confirmed fit.',
+    example:
+      'A CPU may fit the motherboard socket but need a newer BIOS. The builder surfaces that condition before checkout.',
+    technical: [
+      [
+        'Compatibility rules',
+        'The CompatibilityEngine compares the CPU socket, chipset and board-specific support data. Rules distinguish confirmed matches, conflicts, warnings and missing information.',
+      ],
+      [
+        'Power and clearance',
+        'The builder compares estimated peak draw against the power supply’s capacity and checks the connectors. Cooler height and radiator clearance catch physical fit problems.',
+      ],
+      [
+        'Order consistency',
+        'Django recalculates cart totals and rechecks stock at checkout. A database transaction protects stock deductions. The order saves a snapshot of each product’s name and price.',
+      ],
+    ],
     flow: ['Parts', 'Rules', 'Verdict'],
     code: 'https://github.com/rhutik123/CoreCraftr',
   },
   {
-    title: 'TestPilot',
-    art: 'tests',
-    summary: 'API test automation',
-    stack: 'Django · HTTPX · Celery · Redis · HTMX',
+    title: 'StudyBud',
+    art: 'rooms',
+    summary: 'Collaborative study rooms',
+    stack: 'Django · SQLite · Tailwind CSS · JavaScript',
     problem:
-      'Testing a multi-step API flow by hand means copying values between requests and checking every response.',
+      'In a busy study group, shared files and polls can get separated from the discussion that explains them.',
     contribution:
-      'I built a request editor, chained collections, scheduled test runs and a dashboard for comparing results.',
+      'I built topic-based rooms where learners can post questions, share resources and vote in polls.',
     decision:
-      'Tests store checks as data. A runner evaluates the status, headers, JSON fields and timing without executing user-written Python.',
-    flow: ['Request', 'Checks', 'History'],
-    code: 'https://github.com/rhutik123/TestPilot',
-    restricted: true,
+      'Text, files and polls share a common post model. Each room can show them in one chronological conversation.',
+    example:
+      'A study group can post a voice note, vote on the next session and revisit the original discussion after the poll closes.',
+    technical: [
+      [
+        'Conversation history',
+        'Each timeline entry is a Post linked to a room. Attachments and polls belong to the post. Pagination loads older messages in batches so a long conversation stays manageable.',
+      ],
+      [
+        'Voting rules',
+        'A poll accepts two to six options. Members can change their vote while it’s open. Once the creator or a moderator closes the poll, further votes are blocked.',
+      ],
+      [
+        'Browser interaction',
+        'Django templates render the room. JavaScript handles attachment previews and voice recording. Reactions use small JSON responses so the conversation stays in place.',
+      ],
+    ],
+    flow: ['Room', 'Posts', 'Timeline'],
+    code: 'https://github.com/rhutik123/StudyBud',
+  },
+  {
+    title: 'HomePilot',
+    art: 'bills',
+    summary: 'Shared household bills',
+    stack: 'Django · Django REST Framework · Celery · Redis',
+    problem:
+      'When several people share bills, it’s easy to miss a due date or pay the same bill twice.',
+    contribution:
+      'I built a shared workspace for assigning bills, tracking partial payments and scheduling reminders.',
+    decision:
+      'Each recurring bill has a unique schedule and billing period. Retrying a background job can’t create a second bill for the same period.',
+    example:
+      'Two people can pay different parts of one bill. The household sees how much each paid and the balance still due.',
+    technical: [
+      [
+        'Document intake',
+        'HomePilot reads embedded PDF text and uses Tesseract OCR for scans. A configurable extractor, including Gemini, proposes fields for review. Matching provider, amount and due date trigger a duplicate warning.',
+      ],
+      [
+        'Payment ledger',
+        'The ledger derives the outstanding balance from individual payments and reversals. Transactions and row locks protect balance updates when two members record payments at the same time.',
+      ],
+      [
+        'Reminder delivery',
+        'Celery handles scheduled work through Redis. Reminder milestones include seven, three and one day before the due date. Members choose which milestones and delivery channels they want.',
+      ],
+    ],
+    flow: ['Schedule', 'Worker', 'Bill'],
+    code: 'https://github.com/rhutik123/HomePilot',
   },
   {
     title: 'InsightLab',
@@ -53,6 +131,22 @@ export const projects = [
       'I built a workspace to clean uploaded datasets, chart patterns, investigate anomalies and export PDF reports.',
     decision:
       'I split observations by date and evaluate each model on the same later period. This keeps future observations out of training.',
+    example:
+      'For a monthly sales forecast, the workspace can compare a trained model with the simple prediction that next month will match the last one.',
+    technical: [
+      [
+        'Data preparation',
+        'The workspace accepts CSV, Excel and JSON files. Users can inspect columns, clean records and review unusual observations against a rolling historical baseline.',
+      ],
+      [
+        'Forecast features',
+        'Linear regression and random forest models use prior observations and calendar features. For a multi-step forecast, each predicted value feeds into the next step.',
+      ],
+      [
+        'Model evaluation',
+        'A last-value forecast sets the baseline. Mean absolute error shows the typical miss in the original units. Root mean squared error gives larger misses more weight.',
+      ],
+    ],
     flow: ['Dataset', 'Models', 'Forecast'],
     code: 'https://github.com/rhutik123/InsightLab',
   },
@@ -67,21 +161,23 @@ export const projects = [
       'I trained a convolutional neural network to classify 43 types of German traffic signs and built a Streamlit app to inspect predictions.',
     decision:
       'Grad-CAM heatmaps highlight the regions that influenced the prediction. Comparing them with the top three scores helps explain ambiguous results.',
+    example:
+      'For a blurred sign, the viewer can compare the three most likely classes and see which pixels influenced the top prediction.',
+    technical: [
+      [
+        'Training pipeline',
+        'The network takes 64 × 64 RGB images from the German Traffic Sign Recognition Benchmark. I trained it for 40 epochs on 27,419 images and saved the Keras model with its class names and preprocessing settings.',
+      ],
+      [
+        'Robustness checks',
+        'The app applies controlled changes to lighting, blur, noise and occlusion. Comparing the predictions and Grad-CAM heatmaps shows how a change in the input affects the classifier.',
+      ],
+      [
+        'Benchmark results',
+        'On 12,630 official test images, the first prediction was correct 96.45% of the time. The correct class appeared in the top three for 99.01% of images. These scores describe the benchmark dataset.',
+      ],
+    ],
     flow: ['Image', 'CNN', 'Scores'],
     code: 'https://github.com/rhutik123/SignaVision-AI',
-  },
-  {
-    title: 'StudyBud',
-    art: 'rooms',
-    summary: 'Collaborative study rooms',
-    stack: 'Django · SQLite · Tailwind CSS · JavaScript',
-    problem:
-      'In a busy study group, shared files and polls can get separated from the discussion that explains them.',
-    contribution:
-      'I built topic-based rooms where learners can post questions, share resources and vote in polls.',
-    decision:
-      'Text, files and polls share a common post model. Each room can show them in one chronological conversation.',
-    flow: ['Room', 'Posts', 'Timeline'],
-    code: 'https://github.com/rhutik123/StudyBud',
   },
 ]
