@@ -231,7 +231,7 @@ function CaseStudy({ project, onClose }) {
       <article>
         <div className="casebar">
           <button onClick={close}>← Back to work</button>
-          {project.sample && <span>Sample case study</span>}
+          <span>{project.summary}</span>
         </div>
         <h2 id="case-title">{project.title}</h2>
         <strong>{project.stack}</strong>
@@ -239,9 +239,9 @@ function CaseStudy({ project, onClose }) {
           <div>
             <h3>Problem</h3>
             <p>{project.problem}</p>
-            <h3>{project.sample ? 'Proposed features' : 'What I built'}</h3>
+            <h3>What I built</h3>
             <p>{project.contribution}</p>
-            <h3>Backend decision</h3>
+            <h3>Design decision</h3>
             <p>{project.decision}</p>
           </div>
           <aside>
@@ -250,7 +250,7 @@ function CaseStudy({ project, onClose }) {
                 <img key={src} src={src} alt={alt} />
               ))
             ) : (
-              <PosterArt index={projects.indexOf(project)} />
+              <PosterArt art={project.art} />
             )}
             <h3>Architecture</h3>
             <div className="flow">
@@ -259,7 +259,11 @@ function CaseStudy({ project, onClose }) {
               ))}
             </div>
             {project.demo && <a href={project.demo}>View demo ↗</a>}{' '}
-            {project.code && <a href={project.code}>View code ↗</a>}
+            <a href={project.code} target="_blank" rel="noreferrer">
+              {project.restricted
+                ? 'Private repo · Access required ↗'
+                : 'View on GitHub ↗'}
+            </a>
           </aside>
         </div>
       </article>
@@ -283,6 +287,9 @@ function Cinema() {
     return () => observer.disconnect()
   }, [])
   const [selection, select] = useState(null)
+  const [page, setPage] = useState(0)
+  const start = page * 3
+  const showing = projects.slice(start, start + 3)
   function openProject(e, project) {
     const rect = e.currentTarget.getBoundingClientRect()
     document.documentElement.style.setProperty(
@@ -297,21 +304,34 @@ function Cinema() {
   }
   return (
     <>
-      <h2>
-        Selected <em>work</em>
-      </h2>
-      <div className="posters">
-        {projects.map((project, index) => (
+      <div className="cinema-heading">
+        <h2>
+          Selected <em>work</em>
+        </h2>
+        <div className="reel">
+          <span aria-live="polite">
+            {start + 1}–{start + showing.length} of {projects.length}
+          </span>
+          <button
+            aria-controls="project-posters"
+            onClick={() => setPage(page ? 0 : 1)}
+          >
+            {page ? '← Previous' : 'More work →'}
+          </button>
+        </div>
+      </div>
+      <div className="posters" id="project-posters">
+        {showing.map((project) => (
           <button
             className="poster"
             key={project.title}
             onClick={(e) => openProject(e, project)}
           >
             <span className="symbol" aria-hidden="true">
-              <PosterArt index={index} />
+              <PosterArt art={project.art} />
             </span>
-            {project.sample && <small>Sample project</small>}
             <b>{project.title}</b>
+            <small>{project.summary}</small>
             <span>View project ↗</span>
           </button>
         ))}

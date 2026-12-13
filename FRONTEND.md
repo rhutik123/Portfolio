@@ -12,7 +12,7 @@ The page uses native vertical scrolling as a timeline. Each section owns a physi
 | Intro | Development interests | Courier hops along the parapet |
 | Skills | APIs, data, tests, frontend, AI and workflow | Cable trolley and workshop props |
 | API Demo | Simulated order request, five test cases | Server lights and request stages |
-| Cinema | Three editable sample projects | Camera pushes toward the selected screen. Closing returns focus to its trigger |
+| Cinema | Six illustrated projects in two sets of three | More work switches sets. Each poster opens a case study and closing it returns focus to its trigger |
 | Station | Technosistem internship and contributions | Train and platform lights |
 | Education | Degree details | Train crosses the bridge |
 | Doorway | Email, copy address, GitHub, LinkedIn and résumé | Courier hands off the letter and a paper plane flies away |
@@ -23,7 +23,7 @@ The sky, clouds, repeated skyline, train, architectural surfaces, portrait, cour
 
 The order demo runs entirely in the browser. Edit src/orderDemo.js for its scenarios and tests/orderDemo.test.js for the corresponding expected results. The delivery animation is decorative. The email link opens a mail client.
 
-Edit src/projects.js to replace sample copy, set sample to false, and supply optional demo and code URLs. The flow array supplies the architecture diagram. Optional screenshots use an array of objects with src and alt fields. Replace public/Rhutik-Bhoir.pdf when updating the résumé. Before publishing, verify links, contact details and the final project descriptions.
+Edit src/projects.js to reorder projects, update case studies and set repository links. The art key selects a drawing from posterSubjects in src/Scenery.jsx. The flow array supplies the architecture diagram. Set restricted to true for private repositories. Optional screenshots use an array of objects with src and alt fields. Replace public/Rhutik-Bhoir.pdf when updating the résumé. Before publishing, verify links, contact details and the final project descriptions.
 
 ## Review
 
