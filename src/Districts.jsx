@@ -61,7 +61,9 @@ export function Lab() {
       </div>
       <div className="console">
         <small>API demo · Browser simulation</small>
-        <h2>Who can see this order?</h2>
+        <h2>
+          Who can see <em>this order?</em>
+        </h2>
         <div className="lab-grid">
           <div className="request">
             <code>GET /api/orders/{id}</code>
@@ -272,7 +274,9 @@ export function Education() {
   return (
     <div className="billboard">
       <small>City line　 /　 Education</small>
-      <h2>Along the way.</h2>
+      <h2>
+        Along the <em>way.</em>
+      </h2>
       <div>
         <article>
           <b>2024　·　CGPA 8.15</b>

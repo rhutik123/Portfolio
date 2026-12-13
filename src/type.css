@@ -1,0 +1,208 @@
+@font-face {
+  font-family: Anybody;
+  src: url('@fontsource-variable/anybody/files/anybody-latin-standard-normal.woff2')
+    format('woff2');
+  font-weight: 100 900;
+  font-stretch: 50% 150%;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Space Grotesk';
+  src: url('@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2')
+    format('woff2');
+  font-weight: 300 700;
+  font-display: swap;
+}
+:root {
+  --sun: #ff963e;
+  --mono: 'Cascadia Mono', Consolas, monospace;
+}
+body {
+  font-synthesis: none;
+}
+.brand,
+h1,
+h2 {
+  font-variation-settings: 'wdth' 76;
+  letter-spacing: 0.013em;
+  text-transform: uppercase;
+}
+.brand {
+  font-variation-settings: 'wdth' 62;
+  line-height: 1;
+  padding-top: 0.15em;
+}
+.hero .copy h1 {
+  width: max-content;
+  font-size: min(18.6vh, max(9.5vw, 22vw - 16.5vh));
+  line-height: 0.84;
+  letter-spacing: 0.016em;
+  font-variation-settings: 'wdth' 84;
+  margin: 0.12em 0 0.23em;
+  transform: rotate(-3deg) skew(-8deg);
+  transform-origin: 0 100%;
+  text-shadow:
+    -0.018em 0.025em var(--ink),
+    -0.032em 0.05em var(--ink),
+    -0.045em 0.072em #8660d5;
+  -webkit-text-stroke: 0.035em var(--ink);
+  paint-order: stroke fill;
+}
+h1 span {
+  display: block;
+  width: max-content;
+  position: relative;
+}
+h1 span:last-child {
+  color: var(--sun);
+  font-variation-settings: 'wdth' 90;
+}
+h1 svg {
+  position: absolute;
+  width: 0.55em;
+  left: 103%;
+  top: 0.05em;
+  color: var(--cream);
+  filter: drop-shadow(-0.02em 0.03em var(--ink));
+}
+.hero .copy p {
+  font-size: min(2.03vw, 3.6vh);
+  letter-spacing: -0.032em;
+  line-height: 1.18;
+}
+.hero .copy p em {
+  font-style: normal;
+  color: #ffcc75;
+  white-space: nowrap;
+}
+.hero .copy > span {
+  font-weight: 500;
+  max-width: 23em;
+  letter-spacing: -0.015em;
+  text-shadow: 0 1px 4px #171448;
+}
+nav,
+.social,
+.hero-actions {
+  letter-spacing: -0.025em;
+}
+h2 em {
+  color: var(--sun);
+  font-style: normal;
+}
+:is(.intro, .contact) .copy h2,
+.skills h2,
+.cinema h2,
+.experience h2 {
+  transform: skew(-6deg);
+  transform-origin: left bottom;
+  text-shadow:
+    -0.025em 0.04em var(--ink),
+    -0.04em 0.065em #8964cc;
+  line-height: 1;
+}
+.intro .copy h2 {
+  font-size: min(8vw, 14vh);
+}
+.world .experience h2 {
+  font-size: min(6.3vw, 10vh);
+  font-variation-settings: 'wdth' 63;
+}
+.world .contact .copy h2 {
+  font-size: min(9vw, 14vh);
+}
+h3,
+h4,
+.poster b {
+  font-family: Anybody, sans-serif;
+  font-weight: 800;
+  font-variation-settings: 'wdth' 90;
+  letter-spacing: 0;
+}
+h4 {
+  font-size: 1.19em;
+}
+.skills h3,
+.poster b {
+  text-transform: uppercase;
+  font-variation-settings: 'wdth' 78;
+}
+.intro .copy p {
+  font-weight: 500;
+  line-height: 1.38;
+}
+:is(.console, .billboard, .city-map, .poster) small,
+.casebar span,
+.billboard b,
+.bench b,
+.explore {
+  font-family: var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  font-weight: 700;
+}
+.console code,
+.console pre,
+.nodes,
+.readout table {
+  font-family: var(--mono);
+}
+.experience > h3 {
+  font-weight: 700;
+}
+.route h4 {
+  color: #ffd38a;
+}
+.casebar span {
+  font-size: 0.85em;
+}
+dialog h2 {
+  letter-spacing: 0;
+}
+@media (max-width: 800px) and (orientation: portrait) {
+  .hero .copy h1 {
+    font-size: min(20.6vw, 10.8svh);
+  }
+  .hero .copy p {
+    font-size: min(4.45vw, 2.6svh);
+  }
+  .intro .copy h2,
+  .world .experience h2,
+  .world .cinema h2 {
+    font-size: min(9.9vw, 8svh);
+  }
+  .world .contact .copy h2 {
+    font-size: min(13.8vw, 8.6svh);
+  }
+  .lab .console h2 {
+    font-size: 5.75vw;
+  }
+  .poster small {
+    font-size: clamp(10px, 2.65vw, 14px);
+    letter-spacing: 0.035em;
+  }
+}
+@media (max-height: 580px) and (orientation: landscape) {
+  .hero .copy h1 {
+    font-size: 15vh;
+  }
+  .hero .copy p {
+    font-size: 4vh;
+  }
+  .world .experience h2,
+  .intro .copy h2 {
+    font-size: 9vh;
+  }
+}
+
+@media (max-height: 450px) and (orientation: landscape) {
+  .world .lab {
+    padding-block: 72px 64px;
+  }
+  .lab .console h2 {
+    font-size: 20px;
+  }
+  .lab .console small {
+    margin-bottom: 0.2em;
+  }
+}

@@ -1,12 +1,11 @@
 import { Courier } from './Courier'
 import React, { useLayoutEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import '@fontsource/anton/latin-400.css'
-import '@fontsource-variable/dm-sans'
 import './style.css'
 import './city.css'
 import './districts.css'
 import './journey.css'
+import './type.css'
 import { Lab, Education, CityMap, HouseDetails, Roof } from './Districts'
 import { Metro, Rooftop, Street, Machine, PosterArt, Seats } from './Scenery'
 import { projects } from './projects'
@@ -264,7 +263,9 @@ function Cinema() {
   }
   return (
     <>
-      <h2>Selected work</h2>
+      <h2>
+        Selected <em>work</em>
+      </h2>
       <div className="posters">
         {projects.map((project, index) => (
           <button
@@ -382,15 +383,20 @@ function App() {
             <Architecture city={city} />
             <section className="hero" aria-label="Home">
               <div className="copy">
-                <h1>
-                  Rhutik
-                  <br />
-                  Bhoir
+                <h1 aria-label="Rhutik Bhoir">
+                  <span>Rhutik</span>{' '}
+                  <span>
+                    Bhoir
+                    <svg aria-hidden="true" viewBox="0 0 100 90">
+                      <path
+                        fill="currentColor"
+                        d="M6 48 19 0 32 4 14 50ZM27 56 73 12 84 25 33 64ZM40 76 96 63 98 78 41 84Z"
+                      />
+                    </svg>
+                  </span>
                 </h1>
                 <p>
-                  Full-stack web developer
-                  <br />
-                  with a backend focus.
+                  Full-stack developer <em>· Backend focused</em>
                 </p>
                 <span>
                   I build APIs and automation tools with Python, Django and
@@ -499,7 +505,9 @@ function App() {
               <Art name="garden" />
               <Art name="tank" />
               <div className="copy">
-                <h2>Hi, I’m Rhutik.</h2>
+                <h2>
+                  Hi, I’m <em>Rhutik.</em>
+                </h2>
                 <p>
                   I like figuring out what happens behind a click. How does the
                   data get there? Who can change it? What happens if the request
@@ -562,7 +570,7 @@ function App() {
                 <h2>
                   Let’s get
                   <br />
-                  in touch.
+                  in <em>touch.</em>
                 </h2>
                 <a className="cta" href="mailto:rhutikbhoir@gmail.com">
                   Email me ↗
