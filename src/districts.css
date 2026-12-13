@@ -1,8 +1,8 @@
 /* Shared wayfinding and controls */
 .map-button {
   margin: 0 auto 0 2vw;
-  border: 1px solid #e1deff80;
-  background: #1714488c;
+  border: 1px solid #cfedd480;
+  background: #0728318c;
   padding: 0.36em 0.85em;
   border-radius: 2em;
   font-size: 0.85em;
@@ -28,8 +28,8 @@
 }
 .choices :is(button, a),
 .dismiss {
-  background: #171448d9;
-  border: 2px solid #af9df0;
+  background: #072831d9;
+  border: 2px solid #75baa4;
   border-radius: 30px;
   padding: 0.58em 1.12em;
   color: var(--cream);
@@ -87,11 +87,11 @@
   height: 78%;
   display: flex;
   gap: 1vw;
-  background: #1b1543;
+  background: #072830;
   border: solid var(--ink);
   border-width: 1em 0.5em;
   box-shadow:
-    0 -7px #a18ce3,
+    0 -7px #56a695,
     0 -15px var(--ink);
 }
 .rackbank > div {
@@ -99,12 +99,12 @@
   display: grid;
   gap: 6%;
   padding: 1.5% 0.45%;
-  background: #332668;
-  border: 4px solid #755ac4;
+  background: #0b393f;
+  border: 4px solid #1e7775;
 }
 .rackbank i {
-  background: repeating-linear-gradient(90deg, #271658 0 6px, #141044 6px 10px);
-  border: 2px solid #160f41;
+  background: repeating-linear-gradient(90deg, #082c34 0 6px, #07262f 6px 10px);
+  border: 2px solid #07252e;
   border-radius: 3px;
   position: relative;
 }
@@ -125,10 +125,10 @@
 }
 .console {
   position: relative;
-  background: linear-gradient(135deg, #302371, #14133e 70%);
-  border: 5px solid #201044;
-  outline: 5px solid #ad8bec;
-  box-shadow: 0 12px 0 7px #171448;
+  background: linear-gradient(135deg, #0b3a40, #07262f 70%);
+  border: 5px solid #07262f;
+  outline: 5px solid #5aa997;
+  box-shadow: 0 12px 0 7px #072831;
   border-radius: 20px;
   width: min(84%, 1080px);
   padding: clamp(20px, 3vw, 54px);
@@ -151,7 +151,7 @@
 .nodes:before {
   content: '';
   height: 3px;
-  background: #987fdf;
+  background: #439b8f;
   position: absolute;
   top: 50%;
   left: 0;
@@ -159,11 +159,11 @@
 }
 .nodes li {
   position: relative;
-  background: #392974;
-  color: #eee3ff;
+  background: #0c3e44;
+  color: #d4efd6;
   font-weight: 800;
   font-size: 0.88em;
-  border: 2px solid #8567cd;
+  border: 2px solid #26837f;
   padding: 0.5em 0.85em;
   border-radius: 6px;
 }
@@ -176,7 +176,7 @@
   background: #ff8767;
 }
 .receipt {
-  border-top: 1px solid #bba7ff66;
+  border-top: 1px solid #8dcab066;
   padding-top: 0.84em;
   min-height: 3.6em;
 }
@@ -197,11 +197,11 @@
 }
 .billboard {
   width: min(87%, 1100px);
-  background: #271958;
-  border: 6px solid #181043;
+  background: #092d35;
+  border: 6px solid #07262f;
   border-radius: 12px;
-  outline: 6px solid #9777dd;
-  box-shadow: 0 13px 0 5px #171448;
+  outline: 6px solid #39958b;
+  box-shadow: 0 13px 0 5px #072831;
   padding: clamp(18px, 2.5vw, 50px);
   position: relative;
 }
@@ -212,7 +212,7 @@
   position: absolute;
   top: 100%;
   left: 12%;
-  border-inline: 14px solid #33236c;
+  border-inline: 14px solid #0b383f;
   z-index: -1;
 }
 .billboard h2 {
@@ -222,7 +222,7 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 1em;
-  border-top: 2px dashed #b9a1ed;
+  border-top: 2px dashed #78bca5;
   padding-top: 1em;
 }
 .billboard h3 {
@@ -260,7 +260,7 @@
 }
 .city-map {
   width: min(780px, 91vw);
-  background: #171448;
+  background: #072831;
   color: var(--cream);
   transform-origin: center;
   border: 0;
@@ -268,7 +268,7 @@
 .city-map > div {
   padding: clamp(20px, 4vw, 55px);
   background:
-    linear-gradient(#17144888, #171448ed),
+    linear-gradient(#07283188, #072831ed),
     url(/sky.webp) bottom/auto 55% repeat-x;
 }
 .city-map h2 {
@@ -294,8 +294,8 @@
 }
 .lines span {
   position: relative;
-  background: #352979;
-  border: 2px solid #a489e0;
+  background: #0d3f45;
+  border: 2px solid #50a393;
   border-radius: 50%;
   width: 2.4em;
   height: 2.4em;
@@ -310,7 +310,7 @@
   left: 0.94em;
   top: 50%;
   height: 100%;
-  background: #9277c9;
+  background: #318d85;
 }
 .lines .visited span {
   background: #ffad54;
@@ -403,7 +403,7 @@
   }
   .lab,
   .education {
-    background: linear-gradient(#1b2394, #171448);
+    background: linear-gradient(#0e444a, #072831);
   }
   .education .landing {
     display: none;
@@ -426,9 +426,9 @@
   inset: -120px;
   transform: skewX(-12deg);
   background:
-    radial-gradient(ellipse 1px 10px at 8px 50px, #ceceff77, transparent) 0
+    radial-gradient(ellipse 1px 10px at 8px 50px, #bee5cc77, transparent) 0
       0/47px 106px,
-    radial-gradient(ellipse 1px 7px at 17px 20px, #ceceff88, transparent) 0
+    radial-gradient(ellipse 1px 7px at 17px 20px, #bee5cc88, transparent) 0
       0/29px 53px;
   animation: shower 0.45s linear infinite;
 }
@@ -505,11 +505,11 @@ main[data-light='Night'] {
   overflow: hidden;
 }
 .billboard {
-  background: linear-gradient(120deg, #321f69, #1a1845);
+  background: linear-gradient(120deg, #0a353c, #082932);
 }
 .billboard b {
   display: inline-block;
-  background: #151339;
+  background: #06252e;
   padding: 0.3em 0.65em;
   margin-bottom: 0.25em;
   border-radius: 5px;
@@ -737,28 +737,28 @@ main[data-light='Night'] {
 .room-shell {
   position: absolute;
   inset: 6% 0 8%;
-  background: linear-gradient(#352771, #161335);
-  border-inline: clamp(9px, 1.5vw, 32px) solid #46358b;
+  background: linear-gradient(#0c3c42, #06242d);
+  border-inline: clamp(9px, 1.5vw, 32px) solid #104c52;
   box-shadow:
-    inset 0 0 0 6px #181439,
-    0 0 0 4px #181439;
+    inset 0 0 0 6px #07252e,
+    0 0 0 4px #07252e;
 }
 .ceiling {
   position: absolute;
   inset: 0 0 auto;
   height: 9%;
-  border-block: 6px solid #18143d;
+  border-block: 6px solid #07262f;
   background: repeating-linear-gradient(
     115deg,
-    #5e45a6 0 18px,
-    #513996 18px 24px
+    #155e62 0 18px,
+    #115258 18px 24px
   );
   display: flex;
   justify-content: space-around;
   align-items: center;
   box-shadow:
-    0 -6px #ab86f2,
-    0 9px #221651;
+    0 -6px #58a796,
+    0 9px #082b33;
 }
 .ceiling i {
   width: 18%;
@@ -767,14 +767,14 @@ main[data-light='Night'] {
   border-radius: 6px;
   box-shadow:
     0 0 14px #f3af4e,
-    0 0 0 4px #241954;
+    0 0 0 4px #082d35;
 }
 .room-shell .rackbank {
   inset: 13% 2% 16%;
   width: auto;
   height: auto;
   gap: 1.2%;
-  background: #181435;
+  background: #06242d;
   border-width: 4px;
   box-shadow: none;
 }
@@ -789,8 +789,8 @@ main[data-light='Night'] {
   aspect-ratio: 1;
   justify-self: center;
   border-radius: 50%;
-  background: repeating-conic-gradient(#181436 0deg 30deg, #8270c4 30deg 60deg);
-  box-shadow: 0 0 0 4px #110e38;
+  background: repeating-conic-gradient(#06252e 0deg 30deg, #298681 30deg 60deg);
+  box-shadow: 0 0 0 4px #06232c;
   animation: vent 6s infinite linear;
 }
 @keyframes vent {
@@ -803,10 +803,10 @@ main[data-light='Night'] {
   inset: auto 0 0;
   height: 16%;
   background:
-    linear-gradient(#25165588, #845ec388),
-    repeating-linear-gradient(0deg, #5b48a3 0 3px, transparent 3px 32%),
-    repeating-linear-gradient(90deg, #503783 0 2px, #372468 2px 8%);
-  border-top: 6px solid #171448;
+    linear-gradient(#082c3488, #1f797788),
+    repeating-linear-gradient(0deg, #155f63 0 3px, transparent 3px 32%),
+    repeating-linear-gradient(90deg, #104b51 0 2px, #0b373e 2px 8%);
+  border-top: 6px solid #072831;
 }
 .lab .console {
   width: min(82%, 1080px);
@@ -838,10 +838,10 @@ main[data-light='Night'] {
   padding: 0.58em 0.3em;
 }
 .readout {
-  background: #100f33;
+  background: #06232c;
   padding: 1em 1.2em;
   border-radius: 10px;
-  border: 2px solid #594594;
+  border: 2px solid #13585e;
   font-size: 0.96em;
 }
 .readout b {
@@ -853,7 +853,7 @@ main[data-light='Night'] {
   font-size: 0.9em;
 }
 .readout th {
-  color: #b4a2f3;
+  color: #7dc0a8;
 }
 .readout pre {
   white-space: pre-wrap;
@@ -926,7 +926,7 @@ main[data-light='Night'] {
 }
 .world .house:before {
   inset: 0 -2% 0;
-  background: #42266f;
+  background: #0c3b41;
   border-top: 0;
 }
 .gable {
@@ -940,16 +940,16 @@ main[data-light='Night'] {
   position: absolute;
   top: 47%;
   right: 9%;
-  background: #382869;
+  background: #0b3a41;
   color: #ffdf83;
-  border: 2px solid #1a1240;
+  border: 2px solid #07262f;
   padding: 0 0.42em;
   font-size: clamp(10px, 1vw, 18px);
   font-weight: 900;
   border-radius: 0.3em;
 }
 .world .house .door {
-  filter: drop-shadow(0 3px 3px #17103d);
+  filter: drop-shadow(0 3px 3px #06252d);
 }
 .world .house .landing {
   width: 28%;
@@ -980,7 +980,7 @@ main[data-light='Night'] {
 .post-flight svg {
   display: block;
   width: 100%;
-  filter: drop-shadow(0 3px 4px #12113888);
+  filter: drop-shadow(0 3px 4px #06242d88);
 }
 .arrived .post-flight {
   animation: airmail 5.4s 1.45s linear both;
@@ -1101,7 +1101,7 @@ main[data-light='Night'] {
   position: absolute;
   inset: 0;
   padding: 0.65em 0.9em;
-  background: #100f33;
+  background: #06232c;
   border-radius: 9px;
   overflow: auto;
 }

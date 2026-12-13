@@ -44,7 +44,7 @@ h2 {
   text-shadow:
     -0.018em 0.025em var(--ink),
     -0.032em 0.05em var(--ink),
-    -0.045em 0.072em #8660d5;
+    -0.045em 0.072em #24817d;
   -webkit-text-stroke: 0.035em var(--ink);
   paint-order: stroke fill;
 }
@@ -79,7 +79,7 @@ h1 svg {
   font-weight: 500;
   max-width: 23em;
   letter-spacing: -0.015em;
-  text-shadow: 0 1px 4px #171448;
+  text-shadow: 0 1px 4px #072831;
 }
 nav,
 .social,
@@ -98,7 +98,7 @@ h2 em {
   transform-origin: left bottom;
   text-shadow:
     -0.025em 0.04em var(--ink),
-    -0.04em 0.065em #8964cc;
+    -0.04em 0.065em #24817d;
   line-height: 1;
 }
 .intro .copy h2 {

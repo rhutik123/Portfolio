@@ -8,7 +8,7 @@
   background: radial-gradient(
     ellipse at 50% 95%,
     #ff9767,
-    #a153be 36%,
+    #1b7070 36%,
     transparent 73%
   );
   opacity: calc(0.63 * var(--dusk, 0));
@@ -54,8 +54,8 @@
   margin-top: 0.7em;
   padding: 3px 8px;
   border-radius: 5px;
-  background: #17144888;
-  text-shadow: 0 2px 4px #171448;
+  background: #07283188;
+  text-shadow: 0 2px 4px #072831;
   font-size: 0.87em;
 }
 .explore:hover {
@@ -174,10 +174,10 @@
 .shelves > div {
   background-image:
     linear-gradient(125deg, #ffc55244, transparent 62%),
-    repeating-linear-gradient(0deg, #5b419408 0 2px, transparent 2px 28px);
+    repeating-linear-gradient(0deg, #12565c08 0 2px, transparent 2px 28px);
 }
 .shelves > div:first-child {
-  background-color: #d0b7ff;
+  background-color: #a1d6bc;
 }
 .shelves .machine {
   width: 25%;
@@ -185,7 +185,7 @@
 .bench {
   background: var(--ink);
   color: var(--cream);
-  border-top: 3px solid #946dce;
+  border-top: 3px solid #2b8882;
 }
 .bench b {
   color: #ffbb50;
@@ -197,16 +197,16 @@
   left: 0;
   right: 0;
   height: 4px;
-  background: #c79aff;
+  background: #7bbea7;
 }
 .backend > div {
-  border-top: 2px dashed #5b419452;
+  border-top: 2px dashed #12565c52;
 }
 .skills .workshop {
   box-shadow:
-    0 9px #8968cd,
+    0 9px #27847f,
     0 14px var(--ink),
-    0 20px 30px #100f482b;
+    0 20px 30px #07262f2b;
 }
 /* Cinema */
 .poster-art {
@@ -229,7 +229,7 @@
   background: #ffda83;
 }
 .poster:first-child .symbol {
-  background: linear-gradient(#8459d8, #c09afa);
+  background: linear-gradient(#217d7b, #78bca5);
 }
 .poster span:last-child {
   white-space: nowrap;
@@ -237,7 +237,7 @@
 .cinema .posters:before {
   bottom: 0;
   background: linear-gradient(var(--ink) 0 6px, transparent 6px);
-  border-color: #211853;
+  border-color: #082c34;
 }
 .cinema .posters:after {
   content: '';
@@ -268,11 +268,11 @@
 }
 .details aside {
   border: 2px solid var(--ink);
-  box-shadow: 0 5px #a88ae4;
+  box-shadow: 0 5px #54a595;
 }
 .casebar {
   padding-bottom: 0.8em;
-  border-bottom: 2px dashed #39236966;
+  border-bottom: 2px dashed #0b373e66;
 }
 /* Trackside scenery and sliding glass doors */
 .station .train {
@@ -285,11 +285,11 @@
   top: 8%;
   width: 10%;
   height: 85%;
-  background: #312554;
+  background: #0a323a;
   overflow: hidden;
   border: 2px solid var(--ink);
   border-radius: 7%;
-  box-shadow: 0 0 0 1px #a978e9;
+  box-shadow: 0 0 0 1px #419a8e;
 }
 .carriage i {
   position: absolute;
@@ -320,7 +320,7 @@
     #fff3cd66 45% 54%,
     #ffe99144 55%
   );
-  box-shadow: 0 0 0 100px #bd87e9;
+  box-shadow: 0 0 0 100px #54a595;
 }
 .glass {
   inset: 18% 0 38%;
@@ -341,16 +341,16 @@
   left: 4%;
   width: 92%;
   height: calc(10vw + 60px);
-  border: solid #302160;
+  border: solid #0a333b;
   border-width: 10px 10px 0;
   background:
-    linear-gradient(#a16ee1 5px, #352677 5px 10px, transparent 10px),
+    linear-gradient(#349087 5px, #0c3d43 5px 10px, transparent 10px),
     repeating-linear-gradient(
       90deg,
       transparent 0 calc(25% - 8px),
-      #33266e calc(25% - 8px) 25%
+      #0c3a41 calc(25% - 8px) 25%
     );
-  box-shadow: 0 -4px #ad84dc;
+  box-shadow: 0 -4px #479e90;
   z-index: -1;
 }
 .canopy b {
@@ -362,7 +362,7 @@
   padding: 4px 16px;
   letter-spacing: 0.13em;
   font-size: clamp(11px, 1vw, 18px);
-  border: 2px solid #a784d9;
+  border: 2px solid #469c90;
   border-radius: 4px;
 }
 .canopy i {
@@ -569,7 +569,7 @@
 @media (max-height: 580px) and (orientation: landscape) {
   header {
     padding-block: 7px;
-    background: linear-gradient(#111353eb, transparent);
+    background: linear-gradient(#082a32eb, transparent);
   }
   .brand {
     font-size: 25px;
@@ -699,7 +699,7 @@
   right: 6%;
   top: calc(max(11vh, 78px) + min(8vw, 12vh) * 1.3 + 4vh);
   bottom: 8%;
-  border-inline: 10px solid #211853;
+  border-inline: 10px solid #082c34;
   z-index: -1;
 }
 .projection i:after {
@@ -721,12 +721,12 @@
   left: 45%;
   height: 28vh;
   width: 3vh;
-  border-inline: 3px solid #372782;
+  border-inline: 3px solid #0d4147;
   transform: skew(-4deg);
   background: repeating-linear-gradient(
     45deg,
     transparent 0 12px,
-    #372782 12px 15px
+    #0d4147 12px 15px
   );
   z-index: -1;
 }
@@ -737,9 +737,9 @@
   left: -60%;
   width: 220%;
   height: 4px;
-  background: #372782;
+  background: #0d4147;
   top: 0;
-  box-shadow: 0 16px #372782;
+  box-shadow: 0 16px #0d4147;
 }
 .antenna:after {
   left: 50%;

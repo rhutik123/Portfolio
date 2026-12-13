@@ -4,8 +4,8 @@
 :root {
   --cream: #fff1ce;
   --orange: #ff842d;
-  --ink: #171448;
-  --lilac: #ba99fd;
+  --ink: #072831;
+  --seafoam: #79bda6;
   --pad: 5vw;
   font:
     500 clamp(16px, 1.25vw, 22px)/1.4 'Space Grotesk',
@@ -86,7 +86,7 @@ header {
   justify-content: space-between;
   padding: 2.4vh var(--pad);
   z-index: 5;
-  background: linear-gradient(#11135338, transparent);
+  background: linear-gradient(#082a3238, transparent);
 }
 .brand {
   font-size: clamp(30px, 3vw, 54px);
@@ -115,13 +115,13 @@ main,
 }
 main {
   isolation: isolate;
-  background: linear-gradient(155deg, #1638ef, #1928bc 80%);
+  background: linear-gradient(155deg, #1638ef, #12545a 80%);
 }
 main:before {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(#090e39, #171653);
+  background: linear-gradient(#06232c, #082b34);
   opacity: var(--night);
 }
 .world {
@@ -155,7 +155,7 @@ section[inert] {
 }
 .clouds i {
   position: absolute;
-  background: #bd99fb;
+  background: #77bca5;
   width: 14vw;
   height: 2.2vw;
   top: 14%;
@@ -319,7 +319,7 @@ section[inert] {
   left: 0;
   width: 100%;
   height: 8%;
-  background: linear-gradient(#b893fe 0 16%, #342175 16%);
+  background: linear-gradient(#71b8a2 0 16%, #0b3a40 16%);
   border-top: 5px solid var(--ink);
   z-index: -1;
 }
@@ -346,7 +346,7 @@ section[inert] {
   top: 0;
   left: 0;
   will-change: transform;
-  filter: drop-shadow(0 5px 2px #17134540);
+  filter: drop-shadow(0 5px 2px #07273040);
 }
 .traveler {
   aspect-ratio: 100/145;
@@ -407,7 +407,7 @@ section[inert] {
   border: 7px solid var(--ink);
   border-radius: 10px;
   box-shadow:
-    0 12px #8762db,
+    0 12px #288580,
     0 18px var(--ink);
   font-size: clamp(15px, 1.15vw, 22px);
 }
@@ -428,7 +428,7 @@ section[inert] {
 .backend > div {
   margin-top: 0.8em;
   padding-top: 0.8em;
-  border-top: 2px solid #21174669;
+  border-top: 2px solid #07293169;
 }
 .backend strong,
 .shelves strong {
@@ -462,10 +462,10 @@ section[inert] {
   flex-direction: column;
   gap: 6px;
   position: relative;
-  background: #ac8aee;
+  background: #5aa997;
 }
 .shelves > div {
-  background: #d0b7ff;
+  background: #a1d6bc;
   flex: 1;
 }
 .shelves > div + div {
@@ -481,7 +481,7 @@ section[inert] {
 }
 .bench {
   grid-column: 1/-1;
-  background: var(--lilac);
+  background: var(--seafoam);
   padding: 0.8em 2em;
 }
 .bench b {
@@ -507,7 +507,7 @@ section[inert] {
   align-items: start;
   border: 5px solid var(--ink);
   padding: 1em;
-  box-shadow: 0 7px 0 #14134380;
+  box-shadow: 0 7px 0 #07273080;
   border-radius: 15px;
   transition: translate 0.2s;
   text-align: left;
@@ -547,7 +547,7 @@ section[inert] {
   margin-bottom: 10px;
 }
 .poster:first-child .symbol {
-  background: #a783fe;
+  background: #5caa98;
   border-radius: 6px;
   font-size: min(13vh, 12vw);
 }
@@ -589,7 +589,7 @@ dialog {
   max-height: 88dvh;
   border-radius: 18px;
   transform-origin: var(--origin);
-  box-shadow: 0 0 0 9px #9772ee;
+  box-shadow: 0 0 0 9px #3d988d;
   animation: zoom 0.45s both;
 }
 dialog.leaving {
@@ -608,7 +608,7 @@ dialog.leaving {
   }
 }
 dialog::backdrop {
-  background: #0e084ac9;
+  background: #06242dc9;
   backdrop-filter: blur(6px);
 }
 article {
@@ -637,7 +637,7 @@ article h2 {
   margin-bottom: 1em;
 }
 aside {
-  background: #e1caff;
+  background: #b9e3ca;
   align-self: center;
   padding: 1em;
   border-radius: 10px;
@@ -667,7 +667,7 @@ aside {
   right: 0;
   top: 35%;
   width: 42%;
-  border-top: 1.4em solid #a685f1;
+  border-top: 1.4em solid #56a696;
   box-shadow: 0 6px var(--ink);
 }
 .station img.train {
@@ -775,7 +775,7 @@ aside {
   }
   header {
     padding: 16px var(--pad);
-    background: linear-gradient(#102196ed, transparent);
+    background: linear-gradient(#0e444aed, transparent);
   }
   .menu {
     display: block;
@@ -1052,13 +1052,13 @@ main[data-stop='experience'] .leaves {
   font-size: clamp(16px, 1.4vw, 25px);
 }
 .experience .route p {
-  text-shadow: 0 1px 5px #121640;
+  text-shadow: 0 1px 5px #072730;
 }
 .station .train {
-  filter: drop-shadow(0 4px 2px #13123855);
+  filter: drop-shadow(0 4px 2px #06242d55);
 }
 header {
-  background: linear-gradient(#10145f95, transparent);
+  background: linear-gradient(#082d3595, transparent);
 }
 dialog {
   pointer-events: auto;
@@ -1139,7 +1139,7 @@ dialog {
   .menu {
     padding: 5px 8px;
     border-radius: 8px;
-    background: #19144ba6;
+    background: #072931a6;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1147,11 +1147,11 @@ dialog {
     scale: 1;
   }
   .world {
-    background: linear-gradient(transparent 50%, #100f48);
+    background: linear-gradient(transparent 50%, #07262f);
   }
   .contact,
   .experience {
-    background: #151554;
+    background: #082b33;
   }
   .world .hero,
   .world .contact {
@@ -1252,9 +1252,9 @@ main[data-stop='experience'] .skyline {
   .cinema:after {
     height: 8%;
     background: linear-gradient(
-      #b99afc 0 16%,
-      #342175 16% 45%,
-      #201850 45% 55%,
+      #79bda6 0 16%,
+      #0b3a40 16% 45%,
+      #082b34 45% 55%,
       transparent 55%
     );
   }
@@ -1301,7 +1301,7 @@ main[data-stop='experience'] .skyline {
     left: 0;
     right: 0;
     height: 80vh;
-    background: linear-gradient(#241868, #131452);
+    background: linear-gradient(#093139, #082a33);
   }
   .skyline {
     transition: none;
@@ -1311,10 +1311,10 @@ main[data-stop='experience'] .skyline {
     position: absolute;
     inset: -12px 1% -9vh;
     z-index: -1;
-    border: solid #1c1654;
+    border: solid #082b34;
     border-width: 10px 12px 0;
     border-radius: 9px;
-    box-shadow: inset 0 4px #a881ed;
+    box-shadow: inset 0 4px #4fa293;
   }
   .cinema .poster {
     position: relative;
@@ -1329,9 +1329,9 @@ main[data-stop='experience'] .skyline {
     border-radius: 5px;
     background: linear-gradient(
       90deg,
-      #191849 6%,
+      #082a32 6%,
       transparent 6% 94%,
-      #191849 94%
+      #082a32 94%
     );
   }
   .cinema .poster:first-child:before {
@@ -1340,24 +1340,24 @@ main[data-stop='experience'] .skyline {
     box-shadow: 0 0 12px #ffa545;
   }
   .experience .route {
-    background: linear-gradient(90deg, #16154b59, transparent);
+    background: linear-gradient(90deg, #08293259, transparent);
   }
   .experience .route p {
     text-shadow:
-      0 1px 4px #101142,
-      0 1px 9px #101142;
+      0 1px 4px #07262f,
+      0 1px 9px #07262f;
   }
   .house:before {
     content: '';
     position: absolute;
     inset: -9px -4% 0;
     z-index: -1;
-    background: #6041b4;
+    background: #156164;
     border-radius: 6px 6px 0 0;
-    border-top: 8px solid #caa7ff;
+    border-top: 8px solid #8dcab0;
   }
   .social {
-    background: #100f4870;
+    background: #07262f70;
     border-radius: 0.4em;
     padding: 0.35em;
   }
@@ -1386,9 +1386,9 @@ main[data-stop='experience'] .skyline {
   position: absolute;
   background: repeating-linear-gradient(
     90deg,
-    #30276c 0 20%,
-    #8875d5 20% 23%,
-    #251857 23% 25%
+    #0c3a41 0 20%,
+    #349088 20% 23%,
+    #082d35 23% 25%
   );
   border-inline: 8px solid var(--ink);
   pointer-events: none;
@@ -1399,8 +1399,8 @@ main[data-stop='experience'] .skyline {
   width: 100%;
   aspect-ratio: 1/1.22;
   transform: translateY(var(--lift-y));
-  background: linear-gradient(115deg, #8064c3, #332974);
-  border: 9px solid #a48bef;
+  background: linear-gradient(115deg, #217d7a, #0c3e44);
+  border: 9px solid #5caa98;
   outline: 5px solid var(--ink);
   border-radius: 7px;
   box-shadow:
@@ -1425,7 +1425,7 @@ main[data-stop='experience'] .skyline {
   background: linear-gradient(
     112deg,
     transparent 40%,
-    #c9afff40 40% 55%,
+    #97d0b640 40% 55%,
     transparent 55%
   );
 }
@@ -1494,11 +1494,11 @@ main[data-stop='experience'] .skyline {
   }
 
   .world .cinema:after {
-    background: #6851b5;
+    background: #186b6c;
     height: 8%;
     box-shadow:
-      inset 0 10px #c4a5ff,
-      inset 0 -10px #302066;
+      inset 0 10px #8ac8ae,
+      inset 0 -10px #0a353c;
   }
   .skyline {
     width: 240%;
@@ -1544,14 +1544,14 @@ main[data-stop='experience'] .skyline {
     transform: none !important;
   }
   .station {
-    border-bottom: 8px solid var(--lilac);
+    border-bottom: 8px solid var(--seafoam);
   }
 }
 
 .experience .station img.train {
   bottom: 7px;
   animation: none;
-  filter: drop-shadow(0 2px 3px #151139);
+  filter: drop-shadow(0 2px 3px #06242d);
 }
 @media (prefers-reduced-motion: no-preference) {
   .station .landing {

@@ -14,15 +14,15 @@ function Flight({ from: [x, y], to: [endX, endY] }) {
   ).join('')
   const posts = Math.max(1, Math.round(Math.abs(dx) / 45))
   return (
-    <g stroke="#171448" strokeWidth="3" strokeLinejoin="round">
+    <g stroke="#072831" strokeWidth="3" strokeLinejoin="round">
       <path
         d={'M' + x + ' ' + y + edge + ' v24 L' + x + ' ' + (y + 24) + ' Z'}
-        fill="#7453be"
+        fill="#1b7070"
       />
       <path
         d={'M' + x + ' ' + y + edge}
         fill="none"
-        stroke="#d7b4ff"
+        stroke="#9dd4ba"
         strokeWidth="5"
       />
       {Array.from({ length: posts + 1 }, (_, i) => {
@@ -77,11 +77,11 @@ export function Architecture({ city }) {
             height="135"
             patternUnits="userSpaceOnUse"
           >
-            <rect width="144" height="135" fill="#5338a5" />
-            <path d="M0 4H144" stroke="#402f8a" strokeWidth="6" />
-            <rect x="47" y="32" width="49" height="70" fill="#261d68" rx="3" />
+            <rect width="144" height="135" fill="#13565c" />
+            <path d="M0 4H144" stroke="#0f484e" strokeWidth="6" />
+            <rect x="47" y="32" width="49" height="70" fill="#0a343b" rx="3" />
             <path d="M52 37h17v36H52zM74 37h17v36H74z" fill="#ffca68" />
-            <path d="M41 102h61" stroke="#ae87f5" strokeWidth="6" />
+            <path d="M41 102h61" stroke="#5ba997" strokeWidth="6" />
           </pattern>
         </defs>
         <rect
@@ -89,8 +89,8 @@ export function Architecture({ city }) {
           y={top - 55}
           width={city.stairWidth}
           height={deck - top + 55}
-          fill="#342771"
-          stroke="#171448"
+          fill="#0c3c42"
+          stroke="#072831"
           strokeWidth="6"
         />
         {city.flights
@@ -105,8 +105,8 @@ export function Architecture({ city }) {
                 y="0"
                 width="72"
                 height="80"
-                fill="#231957"
-                stroke="#171448"
+                fill="#092d35"
+                stroke="#072831"
                 strokeWidth="5"
               />
               <path
@@ -120,7 +120,7 @@ export function Architecture({ city }) {
             <g
               key={x}
               transform={`translate(${x} 0)`}
-              stroke="#171448"
+              stroke="#072831"
               strokeWidth="4"
             >
               <rect
@@ -128,19 +128,19 @@ export function Architecture({ city }) {
                 y={-city.rise - 14}
                 width="14"
                 height={city.rise + 14}
-                fill="#8964ca"
+                fill="#23807c"
               />
-              <rect x="-15" y="-25" width="30" height="25" fill="#5f43aa" />
+              <rect x="-15" y="-25" width="30" height="25" fill="#155f62" />
               <circle cy={-city.rise} r="10" fill="#ffa630" />
             </g>
           ))}
           <path
             d={`M0 ${-city.rise} q${(city.cableEnd - city.cableStart) / 2} 72 ${city.cableEnd - city.cableStart} 0`}
-            stroke="#171448"
+            stroke="#072831"
             strokeWidth="6"
             fill="none"
           />
-          <g className="pulley" stroke="#171448" strokeWidth="4" fill="#ffad32">
+          <g className="pulley" stroke="#072831" strokeWidth="4" fill="#ffad32">
             <rect x="-18" y="-12" width="36" height="23" rx="7" />
             <circle cx="-8" r="4" />
             <circle cx="8" r="4" />
@@ -166,7 +166,7 @@ export function Architecture({ city }) {
               y={top}
               width={right - left}
               height={bottom - top}
-              fill="#19144c"
+              fill="#082932"
               opacity={i === 3 ? 0.67 : 0.26}
             />
             <rect
@@ -174,28 +174,28 @@ export function Architecture({ city }) {
               y={top}
               width={right - left}
               height="24"
-              fill="#b699fa"
-              stroke="#201850"
+              fill="#76bba4"
+              stroke="#082b34"
               strokeWidth="5"
             />
             <path
               d={'M' + left + ' ' + (top + 28) + ' H' + right}
-              stroke="#352877"
+              stroke="#0c3e44"
               strokeWidth="8"
             />
           </g>
         ))}
         <g
           transform={`translate(${liftX} ${platform})`}
-          stroke="#191643"
+          stroke="#072831"
           strokeWidth="4"
         >
           <path
             d={`M0 -13H${exit - liftX}`}
-            stroke="#433979"
+            stroke="#0f494f"
             strokeWidth="16"
           />
-          <path d={`M0 -20H${exit - liftX}`} stroke="#c29eff" />
+          <path d={`M0 -20H${exit - liftX}`} stroke="#81c2aa" />
           {[1.16, 2.86].map((offset, index) => {
             const w = (exit - city.stationX) / 4.25
             const h = Math.min(410, w * 0.56)
@@ -209,14 +209,14 @@ export function Architecture({ city }) {
                   y="22"
                   width={w}
                   height="435"
-                  fill="#292472"
+                  fill="#0c3a41"
                   stroke="none"
                 />
                 {Array.from({ length: 27 }, (_, i) => (
                   <path
                     key={i}
                     d={`M${(((i * 127) % 600) / 1000) * w} ${46 + ((i * 47) % 345)}h${w * 0.07}`}
-                    stroke={i % 3 ? '#5947a2' : '#bd8dcd'}
+                    stroke={i % 3 ? '#155e62' : '#499e91'}
                     strokeWidth="3"
                   />
                 ))}
@@ -224,14 +224,14 @@ export function Architecture({ city }) {
                   <path
                     d="M-140 0 70-940Q360 460 650-940L870 0"
                     fill="none"
-                    stroke="#846acf"
+                    stroke="#298681"
                     strokeWidth="11"
                   />
                   {[70, 650].map((x) => (
                     <g key={x} transform={`translate(${x} 0)`}>
                       <path
                         d="M-20 0V-957H20V0"
-                        fill="#6754af"
+                        fill="#186b6c"
                         strokeWidth="7"
                       />
                       <path d="M-30-905H30M-30-832H30" strokeWidth="19" />
@@ -249,7 +249,7 @@ export function Architecture({ city }) {
                       <path
                         key={i}
                         d={`M${70 + t * 580} 0V${-940 + 2800 * t * (1 - t)}`}
-                        stroke="#8c7bd3"
+                        stroke="#38948a"
                         strokeWidth="4"
                       />
                     )
@@ -270,7 +270,7 @@ export function Architecture({ city }) {
                   <path
                     d="M0 0V-218q0 -18 18 -18h34"
                     fill="none"
-                    stroke="#a68cee"
+                    stroke="#5daa98"
                     strokeWidth="3"
                   />
                   <rect
@@ -285,9 +285,9 @@ export function Architecture({ city }) {
               )}
               <path
                 d={`M0 0v460h18V130 Q18 48 ${span / 2} 48 T${span - 18} 130 V460h18V0Z`}
-                fill="#5942a4"
+                fill="#145c60"
               />
-              <path d={`M0 0h${span}v30H0Z`} fill="#8b6fd2" />
+              <path d={`M0 0h${span}v30H0Z`} fill="#2e8b84" />
               <path d={`M0 -3h${span}`} stroke="#ffbf55" strokeWidth="6" />
               <path
                 d={`M${span * 0.39} 14h${span * 0.22}`}
@@ -301,12 +301,12 @@ export function Architecture({ city }) {
           <path
             d={`M-20 0v-${city.trainHeight + 84}h-306v${city.trainHeight + 84}`}
             fill="none"
-            stroke="#382573"
+            stroke="#0c3b42"
             strokeWidth="10"
           />
           <path
             d={`M-350 -${city.trainHeight + 84}h350`}
-            stroke="#a985e7"
+            stroke="#50a293"
             strokeWidth="6"
           />
           <g transform={`translate(-290 -${city.trainHeight + 76})`}>
@@ -314,8 +314,8 @@ export function Architecture({ city }) {
               width="236"
               height="45"
               rx="5"
-              fill="#191442"
-              stroke="#9674d2"
+              fill="#072730"
+              stroke="#328e86"
               strokeWidth="3"
             />
             <text
@@ -338,7 +338,7 @@ export function Architecture({ city }) {
               cy={from[1] - 41}
               r="5"
               fill="#ffd77e"
-              stroke="#381c58"
+              stroke="#092e36"
               strokeWidth="2"
             />
           </g>

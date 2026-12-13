@@ -1,0 +1,229 @@
+/* Pacific Sunset — ochre paper, vermilion and sea-green ink. */
+:root {
+  --cream: #fff5d7;
+  --ink: #082f37;
+  --sun: #ffba52;
+  --orange: #ff9d41;
+  --coral: #ed482d;
+}
+main {
+  background: linear-gradient(165deg, #ffdb83 8%, #ffbe67 51%, #fa8051 90%);
+}
+main::before {
+  background: linear-gradient(#05212f 5%, #0b4146 68%, #26635b);
+  opacity: clamp(0, (var(--night, 0) - 0.1) * 1.6, 1);
+}
+.distance {
+  background: linear-gradient(
+    175deg,
+    #481e37 4%,
+    #952e3c 38%,
+    #eb5940 66%,
+    #ffad4e 90%
+  );
+  opacity: calc(clamp(0, (var(--night, 0) - 0.14) * 4, 1) * var(--dusk, 0));
+}
+.clouds i {
+  background: #fff2ba;
+}
+.skyline {
+  filter: url(#coastline);
+}
+main[data-stop] .skyline {
+  opacity: calc(0.62 - var(--night, 0) * 0.35 + var(--ride, 0) * 0.55);
+}
+.breathing,
+.garden,
+.tank,
+.tools,
+.projector,
+.train > img,
+.leaves img,
+.world .house .door {
+  filter: url(#sea-ink);
+}
+/* A screen-printed sun travels out with the rooftop. */
+.portrait::before {
+  content: '';
+  position: absolute;
+  width: 91%;
+  aspect-ratio: 1;
+  top: -3%;
+  right: -2%;
+  border-radius: 50%;
+  background: linear-gradient(#fff7bd 40%, #ffde82);
+  opacity: calc(1 - var(--night, 0));
+  mask-image:
+    linear-gradient(black 55%, transparent 90%),
+    repeating-linear-gradient(black 0 3.5%, transparent 3.5% 4.6%);
+}
+header {
+  color: var(--ink);
+  background: linear-gradient(#ffda86ec, transparent);
+  transition:
+    color 0.3s,
+    background-color 0.3s;
+}
+header .map-button,
+header .menu {
+  color: var(--cream);
+  background: var(--ink);
+}
+
+header:has(
+  ~ main:is(
+      [data-stop='lab'],
+      [data-stop='work'],
+      [data-stop='experience'],
+      [data-stop='education'],
+      [data-stop='contact']
+    ):not([data-light='Day'])
+),
+header:has(~ main[data-light='Night']) {
+  color: var(--cream);
+  background: linear-gradient(#062832dc, transparent);
+}
+header a:is(:hover, [aria-current]) {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--coral);
+  text-underline-offset: 6px;
+}
+nav.open {
+  color: var(--cream);
+}
+main:not([data-light='Night']) :is(.hero, .intro, .skills) {
+  color: var(--ink);
+}
+main:not([data-light='Night']) :is(.intro, .skills) h2 {
+  text-shadow:
+    -0.026em 0.04em var(--cream),
+    -0.04em 0.065em var(--coral);
+}
+main:not([data-light='Night']) .hero .copy h1 {
+  text-shadow:
+    -0.02em 0.025em var(--cream),
+    -0.036em 0.045em var(--cream),
+    -0.05em 0.065em var(--coral);
+  -webkit-text-stroke: 0;
+}
+main:not([data-light='Night']) .hero h1 span:last-child,
+main:not([data-light='Night']) .intro h2 em {
+  color: var(--coral);
+  text-shadow:
+    -0.02em 0.025em var(--cream),
+    -0.036em 0.045em var(--cream),
+    -0.05em 0.065em var(--ink);
+}
+main:not([data-light='Night']) h1 svg {
+  color: var(--ink);
+  filter: none;
+}
+main:not([data-light='Night']) .hero .copy p em {
+  color: #932d1c;
+}
+main:not([data-light='Night']) .hero .copy > span {
+  text-shadow: none;
+}
+.hero .cta {
+  background: var(--ink);
+  color: var(--cream);
+  box-shadow: 0 4px var(--coral);
+}
+.hero .cta span {
+  color: var(--sun);
+}
+.hero .try {
+  background: var(--cream);
+  color: var(--ink);
+  box-shadow: 0 3px var(--ink);
+}
+.hero .explore {
+  background: var(--ink);
+  color: var(--cream);
+}
+.hero-actions a:hover {
+  translate: 0 -3px;
+}
+.hero .antenna {
+  opacity: 0.8;
+}
+.shelves > div:first-child {
+  background: #b6e5ca;
+}
+.poster:nth-child(2) {
+  background: #ff7950;
+}
+.poster:last-child {
+  background: #93ddc1;
+}
+.poster:first-child .symbol {
+  background: #8ed4b3;
+}
+main[data-light='Day'] :is(.experience, .cinema, .contact) {
+  color: var(--ink);
+}
+main[data-light='Day'] :is(.experience, .cinema, .contact) h2 {
+  text-shadow: -0.03em 0.05em var(--cream);
+}
+main[data-light='Day'] :is(.experience, .cinema, .contact) :is(h2 em, h4) {
+  color: #9c3220;
+}
+main[data-light='Day'] .route p {
+  text-shadow: none;
+}
+main[data-light='Night'] .hero .cta {
+  background: var(--orange);
+  color: var(--ink);
+}
+main[data-light='Night'] .hero .cta span {
+  color: inherit;
+}
+@media (prefers-reduced-motion: reduce) {
+  /* The linear layout can be enabled mid-ride, with night still set inline. */
+  main[data-light='Auto'] {
+    --night: 0 !important;
+    --dusk: 0 !important;
+    --ride: 0 !important;
+  }
+  main[data-light='Auto'] .world {
+    background: linear-gradient(transparent 30%, #632438 48%, #09303a 75%);
+  }
+  main:not([data-light='Night']) .world .skills {
+    background: #ffc96c;
+  }
+}
+
+@media (max-aspect-ratio: 1/1) {
+  .portrait::before {
+    right: 1%;
+    width: 86%;
+  }
+}
+main[data-light='Day'] .social a,
+main[data-light='Day'] .contact .back {
+  color: var(--cream);
+  background: var(--ink);
+}
+main[data-light='Night'] .hero .copy p em {
+  color: #ffca71;
+}
+main[data-light='Night'] .hero .explore {
+  background: var(--ink);
+}
+main[data-light='Night'] .skyline {
+  opacity: 0.35;
+}
+main[data-light='Night'] .clouds {
+  opacity: 0.18;
+}
+@media (prefers-reduced-motion: reduce) {
+  main[data-light='Day'] .world,
+  main[data-light='Day'] .experience,
+  main[data-light='Day'] .contact {
+    background: transparent;
+  }
+  main[data-light='Night']::before {
+    opacity: 1;
+  }
+}

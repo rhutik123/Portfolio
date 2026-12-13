@@ -6,6 +6,7 @@ import './city.css'
 import './districts.css'
 import './journey.css'
 import './type.css'
+import './pacific.css'
 import { Lab, Education, CityMap, HouseDetails, Roof } from './Districts'
 import { Metro, Rooftop, Street, Machine, PosterArt, Seats } from './Scenery'
 import { projects } from './projects'
@@ -349,6 +350,48 @@ function App() {
   useLayoutEffect(() => () => audio.current?.close(), [])
   return (
     <>
+      <svg
+        width="0"
+        height="0"
+        aria-hidden="true"
+        style={{ position: 'absolute' }}
+      >
+        <defs>
+          <filter id="coastline" colorInterpolationFilters="sRGB">
+            <feColorMatrix
+              type="matrix"
+              values="
+              .9 .88 -1.01 0 .03
+              0 .68 .33 0 0
+              0 .38 .44 0 0
+              0 0 0 1 0"
+            />
+          </filter>
+          {/* Only tint cool pigments. Keep warm skin, lit windows and gold details. */}
+          <filter id="sea-ink" colorInterpolationFilters="sRGB">
+            <feColorMatrix
+              type="matrix"
+              result="cool"
+              values="
+              0 0 0 0 0
+              0 0 0 0 0
+              0 0 0 0 0
+              0 -5 5 0 0"
+            />
+            <feColorMatrix
+              in="SourceGraphic"
+              type="matrix"
+              values="
+              .85 .7 -.65 0 0
+              0 .26 .68 0 0
+              0 .54 .32 0 .04
+              0 0 0 1 0"
+            />
+            <feComposite in2="cool" operator="in" />
+            <feComposite in2="SourceGraphic" operator="atop" />
+          </filter>
+        </defs>
+      </svg>
       <Header current={current} showMap={showMap} />
       {map && (
         <CityMap
@@ -420,16 +463,16 @@ function App() {
               <Rooftop />
               <div className="portrait">
                 <svg className="seat" viewBox="0 0 553 606" aria-hidden="true">
-                  <g stroke="#201748" strokeWidth="4" strokeLinejoin="round">
-                    <path fill="#6242a2" d="M49 535H476V606H49Z" />
-                    <path fill="#422879" d="M476 535L506 508V581L476 606Z" />
-                    <path fill="#bd99ef" d="M33 536L81 500H519L480 536Z" />
-                    <path fill="#9166d5" d="M33 536H480V551H33Z" />
-                    <path fill="#ae89ed" d="M89 583L132 551H535L501 583Z" />
-                    <path fill="#7753bd" d="M89 583H501V606H89Z" />
-                    <path fill="#50318b" d="M501 583L535 551V579L501 606Z" />
+                  <g stroke="#082932" strokeWidth="4" strokeLinejoin="round">
+                    <path fill="#145b60" d="M49 535H476V606H49Z" />
+                    <path fill="#0c3f45" d="M476 535L506 508V581L476 606Z" />
+                    <path fill="#6fb6a0" d="M33 536L81 500H519L480 536Z" />
+                    <path fill="#298680" d="M33 536H480V551H33Z" />
+                    <path fill="#59a896" d="M89 583L132 551H535L501 583Z" />
+                    <path fill="#1a6f70" d="M89 583H501V606H89Z" />
+                    <path fill="#0f4a50" d="M501 583L535 551V579L501 606Z" />
                     <path
-                      stroke="#dab5ff"
+                      stroke="#9fd4bb"
                       strokeWidth="3"
                       d="M36 538H99M92 585H196M451 585H498"
                     />
@@ -438,7 +481,7 @@ function App() {
                       d="M68 551v45m87-11v18m-47-40h12m-44 8h9"
                     />
                   </g>
-                  <g fill="#1d124c" opacity=".65">
+                  <g fill="#072831" opacity=".65">
                     <ellipse cx="167" cy="532" rx="109" ry="7" />
                     <ellipse cx="274" cy="579" rx="76" ry="6" />
                     <ellipse cx="476" cy="580" rx="39" ry="5" />
@@ -475,7 +518,7 @@ function App() {
             <section className="intro" aria-label="About">
               <Rooftop garden />
               <svg className="vent" viewBox="0 0 200 110" aria-hidden="true">
-                <g stroke="#191541" strokeWidth="5" strokeLinejoin="round">
+                <g stroke="#072730" strokeWidth="5" strokeLinejoin="round">
                   <path
                     d="M5 108V79q0-15 15-15h155q16 0 16 15v29"
                     strokeWidth="13"
@@ -483,13 +526,13 @@ function App() {
                   />
                   <path
                     d="M5 108V79q0-15 15-15h155q16 0 16 15v29"
-                    stroke="#aa84e8"
+                    stroke="#4fa293"
                     fill="none"
                   />
-                  <path fill="#5846a6" d="M38 108V19L52 9H157L168 22V108Z" />
-                  <path fill="#9372d5" d="M30 18H153V108H30Z" />
-                  <circle cx="76" cy="63" r="37" fill="#262054" />
-                  <g className="impeller" fill="#af92f5" strokeWidth="2">
+                  <path fill="#155f63" d="M38 108V19L52 9H157L168 22V108Z" />
+                  <path fill="#328e86" d="M30 18H153V108H30Z" />
+                  <circle cx="76" cy="63" r="37" fill="#092f37" />
+                  <g className="impeller" fill="#6ab29e" strokeWidth="2">
                     {[0, 90, 180, 270].map((a) => (
                       <path
                         key={a}

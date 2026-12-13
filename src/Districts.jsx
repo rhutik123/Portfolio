@@ -6,9 +6,9 @@ const repeat = (count, fn) =>
   Array.from({ length: count }, (_, i) => (
     <React.Fragment key={i}>{fn(i)}</React.Fragment>
   ))
-const ink = '#17143e',
+const ink = '#07262f',
   gold = '#ffb447',
-  lilac = '#ba99ff'
+  seafoam = '#7abea6'
 
 export function Lab() {
   const [choice, set] = useState(0)
@@ -218,26 +218,26 @@ export function Roof() {
       className="gable"
       viewBox="0 0 400 149"
       aria-hidden="true"
-      stroke="#19143e"
+      stroke="#07262f"
       strokeWidth="5"
       strokeLinejoin="round"
     >
-      <path fill="#6646b1" d="M292 95V20h38v102Z" />
-      <rect x="285" y="10" width="52" height="17" rx="3" fill="#b68deb" />
-      <path fill="#9160cd" d="M25 127 200 17 375 127v22H25Z" />
+      <path fill="#166366" d="M292 95V20h38v102Z" />
+      <rect x="285" y="10" width="52" height="17" rx="3" fill="#5caa98" />
+      <path fill="#217e7b" d="M25 127 200 17 375 127v22H25Z" />
       <path
-        stroke="#bc8cee"
+        stroke="#5daa98"
         strokeWidth="3"
         d="M82 108h235M113 87h168M49 129h303"
       />
-      <path fill="#432682" d="M6 125 200 3 394 125l-9 18L200 30 15 143Z" />
+      <path fill="#0d4046" d="M6 125 200 3 394 125l-9 18L200 30 15 143Z" />
       <path
         stroke="#f5b29a"
         strokeWidth="5"
         d="m10 125 190-119 190 119"
         fill="none"
       />
-      <circle cx="200" cy="95" r="34" fill="#503192" />
+      <circle cx="200" cy="95" r="34" fill="#104c52" />
       <circle cx="200" cy="95" r="25" fill="#ffd46b" />
       <path d="M175 95h50m-25-25v50" />
     </svg>
@@ -249,7 +249,7 @@ export function HouseDetails() {
       <div className="post-flight" aria-hidden="true">
         <svg
           viewBox="0 0 180 82"
-          stroke="#17143e"
+          stroke="#07262f"
           strokeWidth="4"
           strokeLinejoin="round"
         >
@@ -260,9 +260,9 @@ export function HouseDetails() {
           />
           <path d="M10 12h16l20 20H13Z" fill="#ff9141" />
           <path d="M15 41q11 15 53 15h98" fill="none" stroke="#f67e38" />
-          <path d="M138 35h11l11 7h-22Z" fill="#9e85dc" />
+          <path d="M138 35h11l11 7h-22Z" fill="#499e91" />
           {repeat(6, (i) => (
-            <circle cx={57 + i * 13} cy="41" r="3" fill="#17143e" />
+            <circle cx={57 + i * 13} cy="41" r="3" fill="#07262f" />
           ))}
           <path d="M94 48 55 78h28l51-30" fill="#ff9b3d" />
         </svg>
@@ -317,7 +317,7 @@ export function Panorama({ current, onClose }) {
           <rect
             width="33"
             height={162 - ((i * 73) % 112)}
-            fill={i % 2 ? '#423389' : '#503787'}
+            fill={i % 2 ? '#0f4a50' : '#104c52'}
           />
           {repeat(6, (j) => (
             <rect
@@ -325,19 +325,19 @@ export function Panorama({ current, onClose }) {
               y={8 + 17 * Math.floor(j / 2)}
               width="7"
               height="10"
-              fill={i % 3 === j % 3 ? '#ffc268' : '#805eb2'}
+              fill={i % 3 === j % 3 ? '#ffc268' : '#1c7372'}
             />
           ))}
         </g>
       ))}
       <path
         d="M0 92h184v160H0zM248 92h32v57h158v103H248zM430 197h204l36 23h130v32H430z"
-        fill="#2b1a5b"
+        fill="#092e36"
       />
       <path
         d="M22 88V57l18-16 18 16v31M140 92V30h52v62M256 89V51h38v61M332 154V89h90v65M694 220v-46l55-38 37 38v46"
-        fill="#9771d7"
-        stroke="#171448"
+        fill="#328e86"
+        stroke="#072831"
         strokeWidth="4"
       />
       <path
@@ -345,7 +345,7 @@ export function Panorama({ current, onClose }) {
         fill="#ffce83"
       />
       <image href="/train.webp" x="455" y="175" width="160" height="18" />
-      <path d={path} stroke="#8369cc" strokeWidth="6" fill="none" />
+      <path d={path} stroke="#27847f" strokeWidth="6" fill="none" />
       <path
         d={path}
         className="lit-line"
@@ -367,7 +367,7 @@ export function Panorama({ current, onClose }) {
             cx={x}
             cy={y}
             r="15"
-            fill={i <= current ? gold : lilac}
+            fill={i <= current ? gold : seafoam}
             stroke={ink}
             strokeWidth="4"
           />

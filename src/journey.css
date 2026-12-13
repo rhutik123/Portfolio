@@ -140,7 +140,7 @@
   display: none;
 }
 header {
-  background: linear-gradient(#10134fb8, #10134f66 64%, transparent);
+  background: linear-gradient(#082932b8, #08293266 64%, transparent);
   padding-block: min(2.1vh, 22px);
 }
 .hero .copy > span {
@@ -155,7 +155,7 @@ header {
   gap: 1.25em;
 }
 .try {
-  background: #18144aa1;
+  background: #072931a1;
   padding: 0.6em 0.8em;
   border-radius: 0.5em;
 }
@@ -258,7 +258,7 @@ header {
   top: max(76px, 11vh);
 }
 .identity {
-  color: #e1d8ff;
+  color: #c8ead1;
   font-size: 0.92em;
 }
 .request .choices:first-of-type {
@@ -274,7 +274,7 @@ header {
   color: #ffa081;
 }
 .lab .nodes::before {
-  background: #8269ca;
+  background: #27837f;
 }
 .lab .nodes[data-live='true']::after {
   content: '';
