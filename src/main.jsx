@@ -5,6 +5,8 @@ import '@fontsource/anton/latin-400.css'
 import '@fontsource-variable/dm-sans'
 import './style.css'
 import './city.css'
+import './districts.css'
+import { Lab, Education, CityMap, HouseDetails, Roof } from './Districts'
 import { Metro, Rooftop, Street, Machine, PosterArt, Seats } from './Scenery'
 import { projects } from './projects'
 import { useCamera, stops } from './camera'
@@ -58,7 +60,7 @@ function Landing({ className = '' }) {
     </span>
   )
 }
-function Header({ current }) {
+function Header({ current, showMap }) {
   const [open, setOpen] = useState(false)
   return (
     <header
@@ -75,6 +77,15 @@ function Header({ current }) {
         RB
       </a>
       <button
+        className="map-button"
+        onClick={() => {
+          setOpen(false)
+          showMap()
+        }}
+      >
+        City map <span>↗</span>
+      </button>
+      <button
         className="menu"
         aria-expanded={open}
         onClick={() => setOpen(!open)}
@@ -82,15 +93,26 @@ function Header({ current }) {
         {open ? 'Close ×' : 'Menu +'}
       </button>
       <nav className={open ? 'open' : ''} onClick={() => setOpen(false)}>
-        {stops.slice(1).map(({ id, label }, i) => (
-          <a
-            key={id}
-            href={'#' + id}
-            aria-current={i + 1 === current ? 'location' : undefined}
-          >
-            {label}
-          </a>
-        ))}
+        {stops
+          .filter((s) =>
+            [
+              'intro',
+              'skills',
+              'lab',
+              'work',
+              'experience',
+              'contact',
+            ].includes(s.id),
+          )
+          .map(({ id, label }) => (
+            <a
+              key={id}
+              href={'#' + id}
+              aria-current={id === stops[current].id ? 'location' : undefined}
+            >
+              {label}
+            </a>
+          ))}
         <a href="/Rhutik-Bhoir.pdf" target="_blank" rel="noreferrer">
           Résumé ↗
         </a>
@@ -246,17 +268,62 @@ import { Architecture } from './Architecture'
 
 function App() {
   const { active: current, city } = useCamera()
+  const [map, setMap] = useState(false)
+  const showMap = () => setMap(true)
+  const [lighting, setLighting] = useState('Auto')
+  const [rain, toggleRain] = useState(false)
+  const [sound, setSound] = useState(false)
+  const audio = useRef(null)
+  function toggleSound() {
+    if (!sound) {
+      audio.current ??= new AudioContext()
+      audio.current.resume()
+    }
+    setSound(!sound)
+  }
+  useLayoutEffect(() => {
+    if (!sound) return
+    const ctx = audio.current
+    const gain = ctx.createGain()
+    gain.connect(ctx.destination)
+    gain.gain.setValueAtTime(0.035, ctx.currentTime)
+    gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.72)
+    for (const hz of [330, 495, 660]) {
+      const note = ctx.createOscillator()
+      note.frequency.value = hz * (current % 2 ? 1.125 : 1)
+      note.connect(gain)
+      note.start()
+      note.stop(ctx.currentTime + 0.75)
+    }
+    return () => gain.disconnect()
+  }, [current, sound])
+  useLayoutEffect(() => () => audio.current?.close(), [])
   return (
     <>
-      <Header current={current} />
+      <Header current={current} showMap={showMap} />
+      {map && (
+        <CityMap
+          lighting={lighting}
+          switchLight={() =>
+            setLighting({ Auto: 'Day', Day: 'Night', Night: 'Auto' }[lighting])
+          }
+          rain={rain}
+          toggleRain={() => toggleRain(!rain)}
+          sound={sound}
+          toggleSound={toggleSound}
+          current={current}
+          onClose={() => setMap(false)}
+        />
+      )}
       <div className="timeline" aria-hidden="true">
         {stops.map((s) => (
           <div key={s.id} id={s.id} />
         ))}
       </div>
-      <main data-stop={stops[current].id}>
+      <main data-light={lighting} data-stop={stops[current].id}>
         <div className="distance" aria-hidden="true" />
         <div className="skyline" />
+        {rain && <div className="rain" aria-hidden="true" />}
         <div className="clouds">
           <i />
           <i />
@@ -317,6 +384,10 @@ function App() {
           <section className="skills" aria-label="Skills">
             <Skills />
           </section>
+          <section className="lab" aria-label="Server room">
+            <Lab />
+            <Landing />
+          </section>
           <section className="cinema" aria-label="Selected work">
             <Cinema />
           </section>
@@ -340,10 +411,17 @@ function App() {
               ))}
             </div>
           </section>
+          <section className="education" aria-label="Education">
+            <Education />
+            <Landing />
+          </section>
           <section className="contact" aria-label="Contact">
             <Street />
+            <HouseDetails />
             <div className="house">
               <Art name="door" />
+              <Roof />
+              <span className="number-plate">42</span>
               <Landing />
               <i className="letter" />
               <i className="glow" />
@@ -371,6 +449,7 @@ function App() {
           </section>
         </div>
         <Courier />
+        <div className="progress-track" aria-hidden="true" />
         <div className="leaves">
           <Art name="plants" />
           <Art name="plants" />

@@ -46,7 +46,7 @@ function Flight({ from: [x, y], to: [endX, endY] }) {
 export function Architecture({ city }) {
   if (!city) return null
   const { liftX, liftWidth, deck, platform, exit } = city
-  const corner = city.roofs[0][2]
+  const corner = city.roofs[1][2]
   const top = city.roofs[0][1]
   const bays = Math.ceil((exit - liftX) / 220)
   const span = (exit - liftX) / bays
@@ -115,6 +115,17 @@ export function Architecture({ city }) {
               />
             </g>
           ))}
+        <g transform={`translate(${city.cableStart} ${top})`}>
+          {[0, 17, 31].map((offset, i) => (
+            <path
+              key={i}
+              d={`M0 ${offset}q${(city.cableEnd - city.cableStart) / 2} ${72 + offset} ${city.cableEnd - city.cableStart} 0`}
+              stroke={i === 0 ? '#ffac45' : '#331f6b'}
+              strokeWidth={i === 0 ? 7 : 10}
+              fill="none"
+            />
+          ))}
+        </g>
         {city.roofs.map(([left, top, right, bottom], i) => (
           <g key={i}>
             <rect
@@ -130,7 +141,7 @@ export function Architecture({ city }) {
               width={right - left}
               height={bottom - top}
               fill="#19144c"
-              opacity={i === 2 ? 0.67 : 0.26}
+              opacity={i === 3 ? 0.67 : 0.26}
             />
             <rect
               x={left}
@@ -159,6 +170,68 @@ export function Architecture({ city }) {
             strokeWidth="16"
           />
           <path d={`M0 -20H${exit - liftX}`} stroke="#c29eff" />
+          {[1.16, 2.86].map((offset, index) => {
+            const w = (exit - city.stationX) / 4.25
+            const h = Math.min(410, w * 0.56)
+            return (
+              <g
+                key={offset}
+                transform={`translate(${city.stationX - liftX + offset * w} 0)`}
+              >
+                <rect
+                  x={-w * 0.16}
+                  y="22"
+                  width={w}
+                  height="435"
+                  fill="#292472"
+                  stroke="none"
+                />
+                {Array.from({ length: 27 }, (_, i) => (
+                  <path
+                    key={i}
+                    d={`M${(((i * 127) % 600) / 1000) * w} ${46 + ((i * 47) % 345)}h${w * 0.07}`}
+                    stroke={i % 3 ? '#5947a2' : '#bd8dcd'}
+                    strokeWidth="3"
+                  />
+                ))}
+                <g transform={`scale(${w * 0.001} ${h * 0.001})`}>
+                  <path
+                    d="M-140 0 70-940Q360 460 650-940L870 0"
+                    fill="none"
+                    stroke="#846acf"
+                    strokeWidth="11"
+                  />
+                  {[70, 650].map((x) => (
+                    <g key={x} transform={`translate(${x} 0)`}>
+                      <path
+                        d="M-20 0V-957H20V0"
+                        fill="#6754af"
+                        strokeWidth="7"
+                      />
+                      <path d="M-30-905H30M-30-832H30" strokeWidth="19" />
+                      <circle
+                        className="bulb"
+                        r="10"
+                        cy="-967"
+                        fill="#ffb25b"
+                      />
+                    </g>
+                  ))}
+                  {Array.from({ length: 13 }, (_, i) => {
+                    const t = (i + 1) / 14
+                    return (
+                      <path
+                        key={i}
+                        d={`M${70 + t * 580} 0V${-940 + 2800 * t * (1 - t)}`}
+                        stroke="#8c7bd3"
+                        strokeWidth="4"
+                      />
+                    )
+                  })}
+                </g>
+              </g>
+            )
+          })}
           {Array.from({ length: bays }, (_, i) => (
             <g key={i} transform={`translate(${span * i} 0)`}>
               {i > 0 && i % 2 === 1 && (

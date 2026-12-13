@@ -28,7 +28,26 @@ function Arm({ side }) {
 }
 export function Courier() {
   return (
-    <div className="traveler" aria-hidden="true">
+    <button
+      type="button"
+      className="traveler"
+      aria-label="Wave to the courier"
+      onClick={(event) => {
+        const arm = event.currentTarget.querySelector('[data-arm=near]')
+        if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
+          arm.animate(
+            [
+              { rotate: '0deg' },
+              { rotate: '115deg' },
+              { rotate: '145deg' },
+              { rotate: '100deg' },
+              { rotate: '145deg' },
+              { rotate: '0deg' },
+            ],
+            { duration: 1100, easing: 'ease-in-out' },
+          )
+      }}
+    >
       <svg
         viewBox="-50 -145 100 145"
         stroke="#100c2b"
@@ -99,7 +118,7 @@ export function Courier() {
           </g>
         </g>
       </svg>
-    </div>
+    </button>
   )
 }
 

@@ -2,14 +2,17 @@ import { bindCourier } from './Courier'
 import { planStride } from './stride'
 import { useLayoutEffect, useState } from 'react'
 
+// Each stop owns the scroll budget for its outgoing journey.
 export const stops = [
-  { id: 'hero', label: 'Home' },
-  { id: 'intro', label: 'About' },
-  { id: 'skills', label: 'Skills' },
-  { id: 'work', label: 'Work' },
-  { id: 'experience', label: 'Experience' },
-  { id: 'contact', label: 'Contact' },
-]
+  ['hero', 'Home', 1.32, 0.8],
+  ['intro', 'About', 1.38, 0.55],
+  ['skills', 'Skills', 2.35],
+  ['lab', 'Server room', 1.45],
+  ['work', 'Work', 1.9],
+  ['experience', 'Experience', 2.45],
+  ['education', 'Education', 3.1],
+  ['contact', 'Contact', 1, 0.25],
+].map(([id, label, travel, foliage = 0]) => ({ id, label, travel, foliage }))
 const clamp = (n) => Math.max(0, Math.min(1, n))
 const mix = (a, b, t) => a + (b - a) * t
 const ease = (t) => t * t * (3 - 2 * t)
@@ -27,7 +30,7 @@ function walkingPace(view, start = 0, factor = 1.85) {
 const translate = (x, y) => 'translate3d(' + x + 'px,' + y + 'px,0)'
 
 function planCity(views, w, h) {
-  const [hero, intro, skills, work, station, contact] = views
+  const [hero, intro, skills, lab, work, station, education, contact] = views
   const roof = hero.height - h * 0.09
   const gap = Math.max(165, Math.min(w * 0.14, h * 0.19))
   const liftWidth = Math.max(130, w * 0.13)
@@ -35,30 +38,39 @@ function planCity(views, w, h) {
   hero.x = hero.y = 0
   intro.x = w
   intro.y = roof - intro.feet
-  skills.x = 2 * w + gap
+  const cableStart = 2 * w
+  skills.x = cableStart + Math.max(gap, w * 0.49)
   skills.y = roof - skills.feet
-  work.x = skills.x + w + gap * 2
+  lab.x = skills.x + w + gap * 2
+  work.x = lab.x + w
   const deck = skills.y + skills.height - h * 0.07
+  lab.y = deck - lab.feet
   work.y = deck - work.feet
   const liftX = work.x + w + liftWidth / 2
   station.x = work.x + w + liftWidth
   const platform = deck + Math.max(h * 0.53, 300)
   station.y = platform - station.feet
-  const exit = station.x + w * 2.05
+  const exit = station.x + w * 4.25
   const rideLength = exit - station.x - station.trainEnd - 22
   const street = platform + drop
+  education.x = station.x + rideLength / 2 + station.center - education.center
+  education.y = platform - education.feet
   contact.x = exit + drop * 1.65 + 48
   contact.y = street - contact.feet
   for (const v of views) v.anchor = [v.x + v.center, v.y + v.feet]
   const bottom = Math.max(street, platform, deck) + h
   const corner = skills.x + w * 0.94
   const city = {
-    width: contact.x + w + 300,
+    width: contact.x + w * 2,
     height: bottom,
+    cableStart,
+    cableEnd: skills.x,
+    stationX: station.x,
     roofs: [
-      [0, roof, corner, deck + 36],
+      [0, roof, cableStart, deck + 36],
+      [skills.x, roof, corner, deck + 36],
       [skills.x, deck, liftX, bottom],
-      [exit + drop * 1.65, street, contact.x + w + 300, bottom],
+      [exit + drop * 1.65, street, contact.x + w * 2, bottom],
     ],
     liftX,
     liftWidth,
@@ -69,8 +81,9 @@ function planCity(views, w, h) {
     rideLength,
     rideEnd:
       rideLength /
+      2 /
       (exit -
-        station.anchor[0] +
+        education.anchor[0] +
         Math.hypot(drop * 1.65, drop) +
         48 +
         contact.center),
@@ -78,7 +91,7 @@ function planCity(views, w, h) {
     flights: [],
   }
   // Flat turnarounds keep the rail ends and the courier on the same floor.
-  const stairWidth = work.x - corner
+  const stairWidth = lab.x - corner
   city.stairWidth = stairWidth
   const count = Math.max(
     3,
@@ -87,8 +100,8 @@ function planCity(views, w, h) {
   const workshopSteps = []
   for (let i = 0; i < count; i++) {
     const goingRight = i % 2 === 0
-    const start = [goingRight ? corner : work.x, mix(roof, deck, i / count)]
-    const end = [goingRight ? work.x : corner, mix(roof, deck, (i + 1) / count)]
+    const start = [goingRight ? corner : lab.x, mix(roof, deck, i / count)]
+    const end = [goingRight ? lab.x : corner, mix(roof, deck, (i + 1) / count)]
     const landing = goingRight ? 48 : -48
     const foot = [start[0] + landing, start[1]]
     const base = [end[0] - landing, end[1]]
@@ -117,9 +130,20 @@ function planCity(views, w, h) {
   walkingPace(intro)
   walkingPace(skills, 0, 2.2)
   walkingPace(work, 0, 1.65)
-  walkingPace(station, 0.71)
-  route(intro, skills)
-  route(skills, work, workshopSteps)
+  walkingPace(lab)
+  walkingPace(station, 0, 1)
+  walkingPace(education, 0.71)
+  route(
+    intro,
+    skills,
+    [
+      [cableStart, roof],
+      [skills.x, roof],
+    ],
+    { 1: 'cable' },
+  )
+  route(skills, lab, workshopSteps)
+  route(lab, work)
   route(
     work,
     station,
@@ -129,13 +153,14 @@ function planCity(views, w, h) {
     ],
     { 1: 'lift' },
   )
+  route(station, education, [], { 0: 'ride' })
   route(
-    station,
+    education,
     contact,
     [[station.anchor[0] + rideLength, platform], ...exitSteps],
     { 0: 'ride' },
   )
-  contact.path = () => station.path(1)
+  contact.path = () => education.path(1)
   return city
 }
 
@@ -143,8 +168,10 @@ export function useCamera() {
   const [active, setActive] = useState(0)
   const [city, setCity] = useState(null)
   useLayoutEffect(() => {
+    const workIndex = stops.findIndex((s) => s.id === 'work')
     const main = document.querySelector('main')
     const world = main.querySelector('.world')
+    const skills = main.querySelector('.skills')
     const scenes = [...world.querySelectorAll('section')]
     const markers = stops.map((s) => document.getElementById(s.id))
     const traveler = main.querySelector('.traveler')
@@ -195,20 +222,25 @@ export function useCamera() {
       // back to the waiting courier before the first step of the descent.
       const reading =
         Math.min(a.extra, Math.max(0, scroll - a.start)) *
-        (index === 2 ? 1 - ease(clamp(elapsedTravel / 0.1)) : 1)
+        (a.id === 'skills' ? 1 - ease(clamp(elapsedTravel / 0.1)) : 1)
       const progress = a === b ? 0 : a.progress(distance)
       // The train stays parked while the doors open, the courier steps
       // inside and the doors close. The same sequence unwinds on return.
-      const trainTime = index === 4 ? progress : 0
-      const dwell =
-        trainTime < 0.2 ? trainTime / 0.2 : (0.71 - trainTime) / 0.16
+      const leaving = a.id === 'experience',
+        arriving = a.id === 'education'
+      const dwell = leaving
+        ? progress / 0.28
+        : arriving
+          ? (0.71 - progress) / 0.2
+          : 0
       const door = ease(clamp(Math.min(dwell, 1 - dwell) * 4))
       const boarding = ease(clamp((dwell - 0.25) * 2))
-      const t =
-        index !== 4
-          ? ease(progress)
-          : progress < 0.71
-            ? layout.rideEnd * ease(clamp((progress - 0.2) / 0.35))
+      let t = ease(progress)
+      if (leaving) t = ease(clamp((progress - 0.28) / 0.72))
+      if (arriving)
+        t =
+          progress < 0.71
+            ? layout.rideEnd * ease(clamp(progress / 0.51))
             : mix(layout.rideEnd, 1, ease((progress - 0.71) / 0.29))
       const current = t < 0.5 ? index : index + 1
       if (previous !== current) {
@@ -220,8 +252,14 @@ export function useCamera() {
       }
 
       const wave = Math.sin(Math.PI * t)
+      main.style.setProperty('--journey', (index + t) / (stops.length - 1))
       const zoom = 1 - wave * wave * (width < 700 ? 0.12 : 0.19)
       const { x: cx, y: cy, size: worldSize, pose } = a.path(t)
+      if (cx > layout.cableStart && cx < layout.cableEnd) {
+        const phase =
+          (cx - layout.cableStart) / (layout.cableEnd - layout.cableStart)
+        pose.bend = 0.55 * Math.sin(phase * Math.PI)
+      }
       if (boarding > 0 && boarding < 1) {
         const step = Math.sin(Math.PI * boarding)
         pose.feet[1].y = -step * 16
@@ -245,7 +283,11 @@ export function useCamera() {
       const x = Math.max(centered - range, Math.min(centered + range, cameraX))
       const y = mix(mix(a.y + reading, b.y, t), followY - desiredY, wave * 0.85)
       const offsetX = (width * (1 - zoom)) / 2 - x * zoom
-      const ground = cy * zoom - pose.air * height * 0.14
+      const cable = clamp(
+        (cx - layout.cableStart) / (layout.cableEnd - layout.cableStart),
+      )
+      const ground =
+        (cy + 4 * 36 * cable * (1 - cable)) * zoom - pose.air * height * 0.14
       const ideal = (height * (1 - zoom)) / 2 - y * zoom
       const offsetY = Math.max(
         size * 1.52 + 6 - ground - reading * (1 - t),
@@ -257,31 +299,34 @@ export function useCamera() {
       world.style.transform =
         translate(offsetX, offsetY) + ' scale(' + zoom + ')'
       // The car waits at each floor until the courier is inside.
+
       const liftY =
-        index < 3
+        index < workIndex
           ? 0
-          : index > 3
+          : index > workIndex
             ? layout.platform - layout.deck
             : cy - layout.deck
       world.style.setProperty('--lift-y', liftY + 'px')
-      const departure = positions[4].anchor[0]
+      const departure = positions[workIndex + 1].anchor[0]
       const ride = clamp((cx - departure) / layout.rideLength)
       const arrival =
-        index === 3
+        index === workIndex
           ? (1 - ease(clamp((progress - 0.25) / 0.66))) * width
-          : index < 3
+          : index < workIndex
             ? width
             : 0
       train.style.transform = translate(ride * layout.rideLength + arrival, 0)
       train.style.setProperty('--open', door)
       train.style.setProperty('--inside', ease(clamp((boarding - 0.65) / 0.35)))
       traveler.style.opacity = 1 - ease(clamp((boarding - 0.65) / 0.35))
+      traveler.inert = boarding > 0.5
+      traveler.style.pointerEvents = traveler.inert ? 'none' : 'auto'
       main.style.setProperty(
         '--ride',
         ease(clamp(Math.min(ride, 1 - ride) * 4)),
       )
       traveler.style.setProperty('--boarding', boarding)
-      const level = clamp((index + t - 1.6) / 3.4)
+      const level = clamp((index + t - 1.35) / 5.65)
       main.style.setProperty('--dusk', Math.sin(level * Math.PI))
       main.style.setProperty('--pan', -x * 0.055 + 'px')
       skyline.style.transform =
@@ -294,9 +339,9 @@ export function useCamera() {
         level * 35,
       )
       leaves.style.opacity = String(mix(a.foliage, b.foliage, t))
-      scenes[2].style.setProperty(
+      skills.style.setProperty(
         '--heading',
-        index === 1 ? ease(clamp((progress - 0.67) / 0.24)) : 1,
+        a.id === 'intro' ? ease(clamp((progress - 0.67) / 0.24)) : 1,
       )
       const footY = ground + offsetY - boarding * (trainHeight * 0.3 + 7) * zoom
       traveler.style.width = size + 'px'
@@ -308,7 +353,8 @@ export function useCamera() {
         ) + ' translate(-50%,-100%)'
       main.classList.toggle(
         'arrived',
-        current === 5 && (index === 5 || progress > 0.98),
+        stops[current].id === 'contact' &&
+          (a.id === 'contact' || progress > 0.98),
       )
     }
     function requestPaint() {
@@ -325,6 +371,7 @@ export function useCamera() {
       previous = -1
       cancelAnimationFrame(frame)
       if (motion.matches) {
+        traveler.style.pointerEvents = 'none'
         paint(performance.now())
         return
       }
@@ -338,18 +385,22 @@ export function useCamera() {
         const box = scene.getBoundingClientRect()
         const target = scene.querySelector('.landing').getBoundingClientRect()
         const extra = Math.max(0, Math.ceil(box.height - height))
-        const travel = Math.round(height * [1.32, 1.38, 2.35, 1.9, 3.1, 1][i])
+        const travel = Math.round(height * stops[i].travel)
         const view = {
+          id: stops[i].id,
           originalTravel: travel,
           extra,
           travel,
           height: box.height,
           size: target.width,
           center: target.left - box.left + target.width / 2,
-          feet: target.bottom - box.top,
+          feet:
+            (scene === skills
+              ? scene.querySelector('.workshop').getBoundingClientRect().top
+              : target.bottom) - box.top,
           trainEnd: trainRect.right - box.left,
           trainHeight,
-          foliage: [0.8, 0.55, 0, 0, 0, 0.25][i],
+          foliage: stops[i].foliage,
         }
         return view
       })
@@ -359,7 +410,8 @@ export function useCamera() {
       positions.forEach((p, i) => {
         p.start = start
         start += p.extra + p.travel
-        markers[i].style.height = p.extra + p.travel + 'px'
+        markers[i].style.height =
+          p.extra + (i === positions.length - 1 ? height : p.travel) + 'px'
         scenes[i].style.left = p.x + 'px'
         scenes[i].style.top = p.y + 'px'
       })
