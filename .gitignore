@@ -1,13 +1,3 @@
 node_modules/
 dist/
-.env
-.env.*
-!.env.example
-.venv/
-__pycache__/
-*.py[cod]
-*.sqlite3
-private-media/
-staticfiles/
-.pytest_cache/
-
+.checks/

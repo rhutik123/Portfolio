@@ -1,0 +1,323 @@
+import { treadCount } from './stride'
+import React from 'react'
+
+// Each flight uses the same endpoints as the courier. Landings and rails
+// therefore stay connected as the workshop and platform change size.
+function Flight({ from: [x, y], to: [endX, endY] }) {
+  const dx = endX - x
+  const dy = endY - y
+  const count = treadCount(dx, dy)
+  const edge = Array.from(
+    { length: count },
+    (_, i) =>
+      ' H' + (x + (dx * (i + 1)) / count) + ' V' + (y + (dy * (i + 1)) / count),
+  ).join('')
+  const posts = Math.max(1, Math.round(Math.abs(dx) / 45))
+  return (
+    <g stroke="#171448" strokeWidth="3" strokeLinejoin="round">
+      <path
+        d={'M' + x + ' ' + y + edge + ' v24 L' + x + ' ' + (y + 24) + ' Z'}
+        fill="#7453be"
+      />
+      <path
+        d={'M' + x + ' ' + y + edge}
+        fill="none"
+        stroke="#d7b4ff"
+        strokeWidth="5"
+      />
+      {Array.from({ length: posts + 1 }, (_, i) => {
+        const t = i / posts
+        return (
+          <path key={i} d={'M' + (x + t * dx) + ' ' + (y + t * dy) + ' v-41'} />
+        )
+      })}
+      <path
+        d={'M' + x + ' ' + (y - 41) + ' l' + dx + ' ' + dy}
+        strokeWidth="7"
+      />
+      <path
+        d={'M' + x + ' ' + (y - 42) + ' l' + dx + ' ' + dy}
+        stroke="#ffc666"
+      />
+    </g>
+  )
+}
+
+export function Architecture({ city }) {
+  if (!city) return null
+  const { liftX, liftWidth, deck, platform, exit } = city
+  const corner = city.roofs[1][2]
+  const top = city.roofs[0][1]
+  const bays = Math.ceil((exit - liftX) / 220)
+  const span = (exit - liftX) / bays
+  return (
+    <>
+      <div
+        className="lift"
+        aria-hidden="true"
+        style={{
+          left: liftX - liftWidth / 2,
+          top: deck,
+          width: liftWidth,
+          height: platform - deck,
+        }}
+      >
+        <div className="lift-car" />
+      </div>
+      <svg
+        className="architecture"
+        aria-hidden="true"
+        width={city.width}
+        height={city.height}
+      >
+        <defs>
+          <pattern
+            id="windows"
+            width="144"
+            height="135"
+            patternUnits="userSpaceOnUse"
+          >
+            <rect width="144" height="135" fill="#5338a5" />
+            <path d="M0 4H144" stroke="#402f8a" strokeWidth="6" />
+            <rect x="47" y="32" width="49" height="70" fill="#261d68" rx="3" />
+            <path d="M52 37h17v36H52zM74 37h17v36H74z" fill="#ffca68" />
+            <path d="M41 102h61" stroke="#ae87f5" strokeWidth="6" />
+          </pattern>
+        </defs>
+        <rect
+          x={corner}
+          y={top - 55}
+          width={city.stairWidth}
+          height={deck - top + 55}
+          fill="#342771"
+          stroke="#171448"
+          strokeWidth="6"
+        />
+        {city.flights
+          .filter(([a, b]) => a[1] === b[1] && a[0] === corner)
+          .map(([[x, y]]) => (
+            <g
+              key={y}
+              transform={`translate(${x + city.stairWidth * 0.5} ${y + 20})`}
+            >
+              <rect
+                x="-36"
+                y="0"
+                width="72"
+                height="80"
+                fill="#231957"
+                stroke="#171448"
+                strokeWidth="5"
+              />
+              <path
+                d="M-30 6 h26v28h-26z M4 6h26v28H4z M-30 40h26v29h-26z M4 40h26v29H4z"
+                fill="#ed9970"
+              />
+            </g>
+          ))}
+        <g transform={`translate(${city.cableStart} ${top})`}>
+          {[0, 17, 31].map((offset, i) => (
+            <path
+              key={i}
+              d={`M0 ${offset}q${(city.cableEnd - city.cableStart) / 2} ${72 + offset} ${city.cableEnd - city.cableStart} 0`}
+              stroke={i === 0 ? '#ffac45' : '#331f6b'}
+              strokeWidth={i === 0 ? 7 : 10}
+              fill="none"
+            />
+          ))}
+        </g>
+        {city.roofs.map(([left, top, right, bottom], i) => (
+          <g key={i}>
+            <rect
+              x={left}
+              y={top}
+              width={right - left}
+              height={bottom - top}
+              fill="url(#windows)"
+            />
+            <rect
+              x={left}
+              y={top}
+              width={right - left}
+              height={bottom - top}
+              fill="#19144c"
+              opacity={i === 3 ? 0.67 : 0.26}
+            />
+            <rect
+              x={left}
+              y={top}
+              width={right - left}
+              height="24"
+              fill="#b699fa"
+              stroke="#201850"
+              strokeWidth="5"
+            />
+            <path
+              d={'M' + left + ' ' + (top + 28) + ' H' + right}
+              stroke="#352877"
+              strokeWidth="8"
+            />
+          </g>
+        ))}
+        <g
+          transform={`translate(${liftX} ${platform})`}
+          stroke="#191643"
+          strokeWidth="4"
+        >
+          <path
+            d={`M0 -13H${exit - liftX}`}
+            stroke="#433979"
+            strokeWidth="16"
+          />
+          <path d={`M0 -20H${exit - liftX}`} stroke="#c29eff" />
+          {[1.16, 2.86].map((offset, index) => {
+            const w = (exit - city.stationX) / 4.25
+            const h = Math.min(410, w * 0.56)
+            return (
+              <g
+                key={offset}
+                transform={`translate(${city.stationX - liftX + offset * w} 0)`}
+              >
+                <rect
+                  x={-w * 0.16}
+                  y="22"
+                  width={w}
+                  height="435"
+                  fill="#292472"
+                  stroke="none"
+                />
+                {Array.from({ length: 27 }, (_, i) => (
+                  <path
+                    key={i}
+                    d={`M${(((i * 127) % 600) / 1000) * w} ${46 + ((i * 47) % 345)}h${w * 0.07}`}
+                    stroke={i % 3 ? '#5947a2' : '#bd8dcd'}
+                    strokeWidth="3"
+                  />
+                ))}
+                <g transform={`scale(${w * 0.001} ${h * 0.001})`}>
+                  <path
+                    d="M-140 0 70-940Q360 460 650-940L870 0"
+                    fill="none"
+                    stroke="#846acf"
+                    strokeWidth="11"
+                  />
+                  {[70, 650].map((x) => (
+                    <g key={x} transform={`translate(${x} 0)`}>
+                      <path
+                        d="M-20 0V-957H20V0"
+                        fill="#6754af"
+                        strokeWidth="7"
+                      />
+                      <path d="M-30-905H30M-30-832H30" strokeWidth="19" />
+                      <circle
+                        className="bulb"
+                        r="10"
+                        cy="-967"
+                        fill="#ffb25b"
+                      />
+                    </g>
+                  ))}
+                  {Array.from({ length: 13 }, (_, i) => {
+                    const t = (i + 1) / 14
+                    return (
+                      <path
+                        key={i}
+                        d={`M${70 + t * 580} 0V${-940 + 2800 * t * (1 - t)}`}
+                        stroke="#8c7bd3"
+                        strokeWidth="4"
+                      />
+                    )
+                  })}
+                </g>
+              </g>
+            )
+          })}
+          {Array.from({ length: bays }, (_, i) => (
+            <g key={i} transform={`translate(${span * i} 0)`}>
+              {i > 0 && i % 2 === 1 && (
+                <g transform={`scale(${city.lampScale})`}>
+                  <path
+                    d="M0 0V-218q0 -18 18 -18h34"
+                    fill="none"
+                    strokeWidth="8"
+                  />
+                  <path
+                    d="M0 0V-218q0 -18 18 -18h34"
+                    fill="none"
+                    stroke="#a68cee"
+                    strokeWidth="3"
+                  />
+                  <rect
+                    x="25"
+                    y="-241"
+                    width="50"
+                    height="13"
+                    rx="6"
+                    fill="#ffda79"
+                  />
+                </g>
+              )}
+              <path
+                d={`M0 0v460h18V130 Q18 48 ${span / 2} 48 T${span - 18} 130 V460h18V0Z`}
+                fill="#5942a4"
+              />
+              <path d={`M0 0h${span}v30H0Z`} fill="#8b6fd2" />
+              <path d={`M0 -3h${span}`} stroke="#ffbf55" strokeWidth="6" />
+              <path
+                d={`M${span * 0.39} 14h${span * 0.22}`}
+                stroke="#ffedb6"
+                strokeWidth="6"
+              />
+            </g>
+          ))}
+        </g>
+        <g transform={`translate(${exit - 14} ${platform})`}>
+          <path
+            d={`M-20 0v-${city.trainHeight + 84}h-306v${city.trainHeight + 84}`}
+            fill="none"
+            stroke="#382573"
+            strokeWidth="10"
+          />
+          <path
+            d={`M-350 -${city.trainHeight + 84}h350`}
+            stroke="#a985e7"
+            strokeWidth="6"
+          />
+          <g transform={`translate(-290 -${city.trainHeight + 76})`}>
+            <rect
+              width="236"
+              height="45"
+              rx="5"
+              fill="#191442"
+              stroke="#9674d2"
+              strokeWidth="3"
+            />
+            <text
+              x="16"
+              y="29"
+              fontSize="17"
+              letterSpacing="2"
+              fontWeight="900"
+              fill="#ffcb60"
+            >
+              02　 /　 EXIT　 →
+            </text>
+          </g>
+        </g>
+        {city.flights.map(([from, to], i) => (
+          <g key={i}>
+            <Flight from={from} to={to} />
+            <circle
+              cx={from[0]}
+              cy={from[1] - 41}
+              r="5"
+              fill="#ffd77e"
+              stroke="#381c58"
+              strokeWidth="2"
+            />
+          </g>
+        ))}
+      </svg>
+    </>
+  )
+}

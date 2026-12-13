@@ -1,25 +1,19 @@
 {
-  "name": "rhutik-bhoir-portfolio",
-  "version": "1.0.0",
-  "description": "",
+  "name": "rhutik-city",
+  "private": true,
+  "type": "module",
   "scripts": {
-    "pretest": "npm run build",
-    "test": "node tests/frontend.js",
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "type": "module",
-  "devDependencies": {
-    "playwright-core": "1.66.0",
-    "vite": "^8.4.2"
-  },
   "dependencies": {
-    "@fontsource/barlow-condensed": "^5.3.1",
-    "@fontsource/dm-sans": "^5.3.1",
-    "@fontsource/ibm-plex-mono": "^5.3.2"
+    "@fontsource/anton": "^5.2.0",
+    "@fontsource-variable/dm-sans": "^5.2.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "vite": "^8.0.0"
   }
 }
