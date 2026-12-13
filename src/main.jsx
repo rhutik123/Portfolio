@@ -1,8 +1,11 @@
+import { Courier } from './Courier'
 import React, { useLayoutEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import '@fontsource/anton/latin-400.css'
 import '@fontsource-variable/dm-sans'
 import './style.css'
+import './city.css'
+import { Metro, Rooftop, Street, Machine, PosterArt, Seats } from './Scenery'
 import { projects } from './projects'
 import { useCamera, stops } from './camera'
 
@@ -104,8 +107,9 @@ function Skills() {
         <div className="backend">
           <i className="lamp" />
           <h3>Backend</h3>
-          {skills.map(([name, stack, detail]) => (
+          {skills.map(([name, stack, detail], i) => (
             <div key={name}>
+              <Machine type={i} />
               <h4>{name}</h4>
               <strong>{stack}</strong>
               <p>{detail}</p>
@@ -114,6 +118,7 @@ function Skills() {
         </div>
         <div className="shelves">
           <div>
+            <Machine type={3} />
             <h3>Frontend</h3>
             <strong>React · Next.js · JavaScript</strong>
             <p>HTML, CSS and API integration</p>
@@ -176,6 +181,7 @@ function CaseStudy({ project, onClose }) {
             <p>{project.decision}</p>
           </div>
           <aside>
+            <PosterArt index={projects.indexOf(project)} />
             <h3>Architecture</h3>
             <div className="flow">
               {project.flow.map((step) => (
@@ -215,7 +221,7 @@ function Cinema() {
             onClick={(e) => openProject(e, project)}
           >
             <span className="symbol" aria-hidden="true">
-              {['⌘', '▦', '⟳'][index]}
+              <PosterArt index={index} />
             </span>
             {project.sample && <small>Sample project</small>}
             <b>{project.title}</b>
@@ -223,6 +229,8 @@ function Cinema() {
           </button>
         ))}
       </div>
+      <div className="supports" aria-hidden="true" />
+      <Seats />
       <div className="projection">
         <i />
         <Art name="projector" />
@@ -234,8 +242,10 @@ function Cinema() {
     </>
   )
 }
+import { Architecture } from './Architecture'
+
 function App() {
-  const current = useCamera()
+  const { active: current, city } = useCamera()
   return (
     <>
       <Header current={current} />
@@ -245,16 +255,15 @@ function App() {
         ))}
       </div>
       <main data-stop={stops[current].id}>
+        <div className="distance" aria-hidden="true" />
         <div className="skyline" />
         <div className="clouds">
           <i />
           <i />
           <i />
         </div>
-        <div className="distant">
-          <Art name="train" />
-        </div>
         <div className="world">
+          <Architecture city={city} />
           <section className="hero" aria-label="Home">
             <div className="copy">
               <h1>
@@ -271,7 +280,14 @@ function App() {
               <a className="cta" href="#work">
                 View my work <span>↗</span>
               </a>
+              <a className="explore" href="#intro">
+                Scroll to explore ↓
+              </a>
             </div>
+            <div className="antenna" aria-hidden="true">
+              <i />
+            </div>
+            <Rooftop />
             <div className="portrait">
               <div className="breathing">
                 <Art name="hero" className="person" />
@@ -281,6 +297,9 @@ function App() {
             </div>
           </section>
           <section className="intro" aria-label="About">
+            <Rooftop garden />
+            <Art name="garden" />
+            <Art name="tank" />
             <div className="copy">
               <h2>Hi, I’m Rhutik.</h2>
               <p>
@@ -302,9 +321,8 @@ function App() {
             <Cinema />
           </section>
           <section className="experience" aria-label="Experience">
-            <Art name="stairs" />
             <div className="station">
-              <Art name="train" />
+              <Metro />
               <Landing />
             </div>
             <h2>Experience</h2>
@@ -323,7 +341,7 @@ function App() {
             </div>
           </section>
           <section className="contact" aria-label="Contact">
-            <Art name="stairs" />
+            <Street />
             <div className="house">
               <Art name="door" />
               <Landing />
@@ -352,9 +370,7 @@ function App() {
             </a>
           </section>
         </div>
-        <div className="traveler">
-          <Art name="courier" />
-        </div>
+        <Courier />
         <div className="leaves">
           <Art name="plants" />
           <Art name="plants" />

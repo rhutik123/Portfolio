@@ -1,59 +1,215 @@
+import { bindCourier } from './Courier'
+import { planStride } from './stride'
 import { useLayoutEffect, useState } from 'react'
 
 export const stops = [
-  { id: 'hero', label: 'Home', x: 0, y: 0 },
-  { id: 'intro', label: 'About', x: 1, y: 0 },
-  { id: 'skills', label: 'Skills', x: 2, y: 0.13 },
-  { id: 'work', label: 'Work', x: 3, y: 0 },
-  { id: 'experience', label: 'Experience', x: 3, y: 1 },
-  { id: 'contact', label: 'Contact', x: 3, y: 2 },
+  { id: 'hero', label: 'Home' },
+  { id: 'intro', label: 'About' },
+  { id: 'skills', label: 'Skills' },
+  { id: 'work', label: 'Work' },
+  { id: 'experience', label: 'Experience' },
+  { id: 'contact', label: 'Contact' },
 ]
 const clamp = (n) => Math.max(0, Math.min(1, n))
 const mix = (a, b, t) => a + (b - a) * t
 const ease = (t) => t * t * (3 - 2 * t)
+// Keep the original scroll distance up to touchdown or train exit.
+// Only stretch the walking part, so reversing the scroll retraces each step.
+function walkingPace(view, start = 0, factor = 1.85) {
+  const original = view.travel
+  const walkStart = original * (0.1 + 0.9 * start)
+  view.travel = Math.round(walkStart + (original - walkStart) * factor)
+  view.progress = (distance) =>
+    distance <= walkStart
+      ? clamp((distance / original - 0.1) / 0.9)
+      : mix(start, 1, clamp((distance - walkStart) / (view.travel - walkStart)))
+}
 const translate = (x, y) => 'translate3d(' + x + 'px,' + y + 'px,0)'
+
+function planCity(views, w, h) {
+  const [hero, intro, skills, work, station, contact] = views
+  const roof = hero.height - h * 0.09
+  const gap = Math.max(165, Math.min(w * 0.14, h * 0.19))
+  const liftWidth = Math.max(130, w * 0.13)
+  const drop = Math.min(175, h * 0.19)
+  hero.x = hero.y = 0
+  intro.x = w
+  intro.y = roof - intro.feet
+  skills.x = 2 * w + gap
+  skills.y = roof - skills.feet
+  work.x = skills.x + w + gap * 2
+  const deck = skills.y + skills.height - h * 0.07
+  work.y = deck - work.feet
+  const liftX = work.x + w + liftWidth / 2
+  station.x = work.x + w + liftWidth
+  const platform = deck + Math.max(h * 0.53, 300)
+  station.y = platform - station.feet
+  const exit = station.x + w * 2.05
+  const rideLength = exit - station.x - station.trainEnd - 22
+  const street = platform + drop
+  contact.x = exit + drop * 1.65 + 48
+  contact.y = street - contact.feet
+  for (const v of views) v.anchor = [v.x + v.center, v.y + v.feet]
+  const bottom = Math.max(street, platform, deck) + h
+  const corner = skills.x + w * 0.94
+  const city = {
+    width: contact.x + w + 300,
+    height: bottom,
+    roofs: [
+      [0, roof, corner, deck + 36],
+      [skills.x, deck, liftX, bottom],
+      [exit + drop * 1.65, street, contact.x + w + 300, bottom],
+    ],
+    liftX,
+    liftWidth,
+    deck,
+    platform,
+    exit,
+    trainHeight: station.trainHeight,
+    rideLength,
+    rideEnd:
+      rideLength /
+      (exit -
+        station.anchor[0] +
+        Math.hypot(drop * 1.65, drop) +
+        48 +
+        contact.center),
+    lampScale: Math.max(0.44, Math.min(1, station.trainHeight / 180)),
+    flights: [],
+  }
+  // Flat turnarounds keep the rail ends and the courier on the same floor.
+  const stairWidth = work.x - corner
+  city.stairWidth = stairWidth
+  const count = Math.max(
+    3,
+    2 * Math.ceil(((deck - roof) / ((stairWidth - 96) * 0.82) - 1) / 2) + 1,
+  )
+  const workshopSteps = []
+  for (let i = 0; i < count; i++) {
+    const goingRight = i % 2 === 0
+    const start = [goingRight ? corner : work.x, mix(roof, deck, i / count)]
+    const end = [goingRight ? work.x : corner, mix(roof, deck, (i + 1) / count)]
+    const landing = goingRight ? 48 : -48
+    const foot = [start[0] + landing, start[1]]
+    const base = [end[0] - landing, end[1]]
+    city.flights.push([start, foot], [foot, base], [base, end])
+    workshopSteps.push(foot, base)
+    if (i < count - 1) workshopSteps.push([end[0] - landing * 0.42, end[1]])
+  }
+  const exitSteps = [
+    [exit, platform],
+    [exit + drop * 1.65, street],
+  ]
+  city.flights.push(exitSteps)
+  function route(from, to, via = [], modes = {}) {
+    from.path = planStride(
+      [from.anchor, ...via, to.anchor],
+      from.size,
+      to.size,
+      modes,
+    )
+  }
+  route(hero, intro, [[w * 0.99, roof]], { 0: 'jump' })
+  const jumpLength = Math.hypot(w * 0.99 - hero.center, roof - hero.feet)
+  const landing = jumpLength / (jumpLength + intro.anchor[0] - w * 0.99)
+  // Inverse of smoothstep gives the scroll position at the landing.
+  walkingPace(hero, 0.5 - Math.sin(Math.asin(1 - 2 * landing) / 3))
+  walkingPace(intro)
+  walkingPace(skills, 0, 2.2)
+  walkingPace(work, 0, 1.65)
+  walkingPace(station, 0.71)
+  route(intro, skills)
+  route(skills, work, workshopSteps)
+  route(
+    work,
+    station,
+    [
+      [liftX, deck],
+      [liftX, platform],
+    ],
+    { 1: 'lift' },
+  )
+  route(
+    station,
+    contact,
+    [[station.anchor[0] + rideLength, platform], ...exitSteps],
+    { 0: 'ride' },
+  )
+  contact.path = () => station.path(1)
+  return city
+}
 
 export function useCamera() {
   const [active, setActive] = useState(0)
+  const [city, setCity] = useState(null)
   useLayoutEffect(() => {
     const main = document.querySelector('main')
     const world = main.querySelector('.world')
     const scenes = [...world.querySelectorAll('section')]
     const markers = stops.map((s) => document.getElementById(s.id))
     const traveler = main.querySelector('.traveler')
+    const poseCourier = bindCourier(traveler)
+    const train = main.querySelector('.station .train')
     const leaves = main.querySelector('.leaves')
     const skyline = main.querySelector('.skyline')
     const motion = matchMedia('(prefers-reduced-motion: reduce)')
-    let positions = [],
+    let trainHeight,
+      layout,
+      positions = [],
       width,
       height,
       frame,
       previous = -1
+    let scroll = window.scrollY,
+      lastTime = 0
 
-    function paint() {
+    function paint(now) {
       frame = 0
       if (motion.matches) {
-        const visible = scenes.findLastIndex(
-          (s) => s.getBoundingClientRect().top <= innerHeight * 0.4,
+        setActive(
+          Math.max(
+            0,
+            scenes.findLastIndex(
+              (s) => s.getBoundingClientRect().top <= innerHeight * 0.4,
+            ),
+          ),
         )
-        setActive(Math.max(0, visible))
         return
       }
-      if (!positions.length) return
-      const scroll = Math.max(0, window.scrollY)
+      const target = Math.max(0, window.scrollY)
+      const elapsed = Math.min(50, now - lastTime)
+      lastTime = now
+      scroll = mix(scroll, target, 1 - Math.exp(-elapsed / 68))
+      if (Math.abs(target - scroll) < 0.25) scroll = target
+      else requestPaint()
+
       const index = Math.max(
         0,
-        positions.findLastIndex((p) => p.start <= scroll + 0.1),
+        positions.findLastIndex((p) => p.start <= scroll),
       )
       const a = positions[index],
         b = positions[index + 1] || a
-      const reading = Math.min(a.extra, scroll - a.start)
-      const progress = clamp(
-        ((scroll - a.start - a.extra) / a.travel - 0.14) / 0.86,
-      )
-      const t = ease(progress)
-      const x = mix(a.x, b.x, t)
-      const y = mix(a.y + reading, b.y, t)
+      const distance = scroll - a.start - a.extra
+      const elapsedTravel = distance / a.originalTravel
+      // On short screens the Skills list extends below its rooftop. Pan
+      // back to the waiting courier before the first step of the descent.
+      const reading =
+        Math.min(a.extra, Math.max(0, scroll - a.start)) *
+        (index === 2 ? 1 - ease(clamp(elapsedTravel / 0.1)) : 1)
+      const progress = a === b ? 0 : a.progress(distance)
+      // The train stays parked while the doors open, the courier steps
+      // inside and the doors close. The same sequence unwinds on return.
+      const trainTime = index === 4 ? progress : 0
+      const dwell =
+        trainTime < 0.2 ? trainTime / 0.2 : (0.71 - trainTime) / 0.16
+      const door = ease(clamp(Math.min(dwell, 1 - dwell) * 4))
+      const boarding = ease(clamp((dwell - 0.25) * 2))
+      const t =
+        index !== 4
+          ? ease(progress)
+          : progress < 0.71
+            ? layout.rideEnd * ease(clamp((progress - 0.2) / 0.35))
+            : mix(layout.rideEnd, 1, ease((progress - 0.71) / 0.29))
       const current = t < 0.5 ? index : index + 1
       if (previous !== current) {
         scenes.forEach((scene, i) => {
@@ -62,29 +218,97 @@ export function useCamera() {
         setActive(current)
         previous = current
       }
-      world.style.transform = translate(-x, -y)
-      const level = clamp(y / height / 2)
-      skyline.style.backgroundPosition = -x * 0.24 + 'px bottom'
+
+      const wave = Math.sin(Math.PI * t)
+      const zoom = 1 - wave * wave * (width < 700 ? 0.12 : 0.19)
+      const { x: cx, y: cy, size: worldSize, pose } = a.path(t)
+      if (boarding > 0 && boarding < 1) {
+        const step = Math.sin(Math.PI * boarding)
+        pose.feet[1].y = -step * 16
+        pose.feet[1].x += step * 14
+        pose.bounce = step
+      }
+      poseCourier(pose)
+      // Smooth out the switchbacks for the camera only. Keep the feet on
+      // the actual path, and frame both landmarks during each crossing.
+      const { x: beforeX, y: beforeY } = a.path(t - 0.11)
+      const { x: afterX, y: afterY } = a.path(t + 0.07)
+      const followX = (beforeX + 2 * cx + afterX) / 4
+      const followY = (beforeY + 2 * cy + afterY) / 4
+      const desiredX = mix(a.center, b.center, t)
+      const desiredY = mix(a.feet - reading, b.feet, t)
+      const size = worldSize * zoom
+      const cameraX = mix(mix(a.x, b.x, t), followX - desiredX, wave * 0.72)
+      // Constrain the lens rather than sliding the courier off its stair.
+      const range = (width / 2 - size * 0.64 - 6) / zoom
+      const centered = cx - width / 2
+      const x = Math.max(centered - range, Math.min(centered + range, cameraX))
+      const y = mix(mix(a.y + reading, b.y, t), followY - desiredY, wave * 0.85)
+      const offsetX = (width * (1 - zoom)) / 2 - x * zoom
+      const ground = cy * zoom - pose.air * height * 0.14
+      const ideal = (height * (1 - zoom)) / 2 - y * zoom
+      const offsetY = Math.max(
+        size * 1.52 + 6 - ground - reading * (1 - t),
+        Math.min(
+          height - 7 - ground + (a.extra - reading) * (1 - t) + b.extra * t,
+          ideal,
+        ),
+      )
+      world.style.transform =
+        translate(offsetX, offsetY) + ' scale(' + zoom + ')'
+      // The car waits at each floor until the courier is inside.
+      const liftY =
+        index < 3
+          ? 0
+          : index > 3
+            ? layout.platform - layout.deck
+            : cy - layout.deck
+      world.style.setProperty('--lift-y', liftY + 'px')
+      const departure = positions[4].anchor[0]
+      const ride = clamp((cx - departure) / layout.rideLength)
+      const arrival =
+        index === 3
+          ? (1 - ease(clamp((progress - 0.25) / 0.66))) * width
+          : index < 3
+            ? width
+            : 0
+      train.style.transform = translate(ride * layout.rideLength + arrival, 0)
+      train.style.setProperty('--open', door)
+      train.style.setProperty('--inside', ease(clamp((boarding - 0.65) / 0.35)))
+      traveler.style.opacity = 1 - ease(clamp((boarding - 0.65) / 0.35))
+      main.style.setProperty(
+        '--ride',
+        ease(clamp(Math.min(ride, 1 - ride) * 4)),
+      )
+      traveler.style.setProperty('--boarding', boarding)
+      const level = clamp((index + t - 1.6) / 3.4)
+      main.style.setProperty('--dusk', Math.sin(level * Math.PI))
+      main.style.setProperty('--pan', -x * 0.055 + 'px')
+      skyline.style.transform =
+        translate(-x * 0.16, -y * 0.032) + ' scale(' + (1 + wave * 0.035) + ')'
       main.style.setProperty('--night', level)
-      main.style.setProperty('--drift', -x * 0.13 + 'px')
+      main.style.setProperty('--drift', -x * 0.105 + 'px')
+      main.style.setProperty('--horizon', -y * 0.105 + 'px')
       leaves.style.transform = translate(
-        Math.sin((x / width) * 3.1) * width * 0.14,
+        Math.sin((x / width) * 3.1) * width * 0.115,
         level * 35,
       )
-      const hop = Math.sin(Math.PI * t)
-      const turn = index >= 3 ? Math.sin(2 * Math.PI * t) * width * 0.055 : 0
-      const px = mix(a.palmX, b.palmX, t) - x + turn
-      const py = mix(a.palmY, b.palmY, t) - y
-      traveler.style.width = mix(a.size, b.size, t) + 'px'
+      leaves.style.opacity = String(mix(a.foliage, b.foliage, t))
+      scenes[2].style.setProperty(
+        '--heading',
+        index === 1 ? ease(clamp((progress - 0.67) / 0.24)) : 1,
+      )
+      const footY = ground + offsetY - boarding * (trainHeight * 0.3 + 7) * zoom
+      traveler.style.width = size + 'px'
       main.style.setProperty('--tilt', index === 0 ? t * 3 + 'deg' : '3deg')
       traveler.style.transform =
-        translate(px, py - hop * Math.min(105, height * 0.12)) +
-        ' translate(-50%,-100%) rotate(' +
-        -hop * 14 +
-        'deg)'
+        translate(
+          cx * zoom + offsetX + boarding * trainHeight * 0.2 * zoom,
+          footY,
+        ) + ' translate(-50%,-100%)'
       main.classList.toggle(
         'arrived',
-        index === 5 || (index === 4 && progress > 0.98),
+        current === 5 && (index === 5 || progress > 0.98),
       )
     }
     function requestPaint() {
@@ -99,52 +323,60 @@ export function useCamera() {
         scenes[i].inert = false
       })
       previous = -1
+      cancelAnimationFrame(frame)
       if (motion.matches) {
-        paint()
+        paint(performance.now())
         return
       }
       width = main.clientWidth
       height = main.clientHeight
-      let start = 0,
-        descent = 0
+      world.style.transform = 'none'
+      train.style.transform = 'none'
+      const trainRect = train.getBoundingClientRect()
+      trainHeight = trainRect.height
       positions = scenes.map((scene, i) => {
-        const stop = stops[i]
-        const x = stop.x * width,
-          y = stop.y * height + descent
-        scene.style.left = x + 'px'
-        scene.style.top = y + 'px'
         const box = scene.getBoundingClientRect()
         const target = scene.querySelector('.landing').getBoundingClientRect()
         const extra = Math.max(0, Math.ceil(box.height - height))
-        if (i >= 3) descent += extra
-        const travel =
-          i === scenes.length - 1 ? height : Math.round(height * 1.28)
-        markers[i].style.height = extra + travel + 'px'
-        const point = {
-          start,
+        const travel = Math.round(height * [1.32, 1.38, 2.35, 1.9, 3.1, 1][i])
+        const view = {
+          originalTravel: travel,
           extra,
           travel,
-          x,
-          y,
+          height: box.height,
           size: target.width,
-          palmX: x + target.left - box.left + target.width / 2,
-          palmY: y + target.bottom - box.top,
+          center: target.left - box.left + target.width / 2,
+          feet: target.bottom - box.top,
+          trainEnd: trainRect.right - box.left,
+          trainHeight,
+          foliage: [0.8, 0.55, 0, 0, 0, 0.25][i],
         }
-        start += extra + travel
-        return point
+        return view
       })
-      paint()
+      layout = planCity(positions, width, height)
+      setCity(layout)
+      let start = 0
+      positions.forEach((p, i) => {
+        p.start = start
+        start += p.extra + p.travel
+        markers[i].style.height = p.extra + p.travel + 'px'
+        scenes[i].style.left = p.x + 'px'
+        scenes[i].style.top = p.y + 'px'
+      })
+      scroll = window.scrollY
+      paint(performance.now())
     }
     const resize = new ResizeObserver(measure)
     resize.observe(main)
-    scenes.forEach((scene) => resize.observe(scene))
+    resize.observe(train)
+    scenes.forEach((s) => resize.observe(s))
     measure()
-    function restoreHash() {
-      const marker = markers.find((m) => '#' + m.id === location.hash)
-      if (marker && !motion.matches)
-        window.scrollTo({ top: marker.offsetTop, behavior: 'instant' })
+    const marker = markers.find((m) => '#' + m.id === location.hash)
+    if (marker && !motion.matches) {
+      window.scrollTo({ top: marker.offsetTop, behavior: 'instant' })
+      scroll = window.scrollY
+      requestPaint()
     }
-    if (location.hash) restoreHash()
     window.addEventListener('scroll', requestPaint, { passive: true })
     motion.addEventListener('change', measure)
     return () => {
@@ -154,5 +386,5 @@ export function useCamera() {
       motion.removeEventListener('change', measure)
     }
   }, [])
-  return active
+  return { active, city }
 }
