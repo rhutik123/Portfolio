@@ -1,6 +1,6 @@
 # Rhutik’s rooftop portfolio
 
-Run `npm install` and `npm run dev`. Use `npm run build` for the static dist folder.
+Run `npm ci` and `npm run dev`. Run `node --test` for the API and courier tests. Use `npm run build` for the static dist folder.
 
 ## Camera and interaction
 
@@ -10,16 +10,20 @@ The page uses native vertical scrolling as a timeline. Each section owns a physi
 | --- | --- | --- |
 | Rooftop | Name, backend focus, work link | Portrait breathes, courier balances on palm |
 | Intro | Development interests | Courier hops along the parapet |
-| Skills | APIs, data, tests, frontend, AI and workflow | Lamp and workshop props |
+| Skills | APIs, data, tests, frontend, AI and workflow | Cable trolley and workshop props |
+| API Demo | Simulated order request, five test cases | Server lights and request stages |
 | Cinema | Three editable sample projects | Camera pushes toward the selected screen. Closing returns focus to its trigger |
 | Station | Technosistem internship and contributions | Train and platform lights |
-| Doorway | Email, GitHub, LinkedIn and résumé | Courier delivers the letter, porch light glows |
+| Education | Degree details | Train crosses the bridge |
+| Doorway | Email, copy address, GitHub, LinkedIn and résumé | Courier hands off the letter and a paper plane flies away |
 
 ## Art and content
 
-The sky, clouds, repeated skyline, train, architectural surfaces, portrait, courier, props and foreground foliage are independent layers. Transparent WebP files live in public. Keep transparent padding tight when replacing a sprite. The courier follows anchors measured in the rendered layout. Its poses use whole-sprite movement. The portrait is one illustrated layer.
+The sky, clouds, repeated skyline, train, architectural surfaces, portrait, courier, props and foreground foliage are independent layers. Transparent WebP files live in public. Keep transparent padding tight when replacing a sprite. The courier follows anchors measured in the rendered layout. The courier uses an articulated SVG rig. The stair geometry and foot placements share the tread calculations in src/stride.js. The portrait uses clipped copies of hero.webp with separate hair, shirt, palm and eyelid layers. Keep the seating ledge and blink overlay aligned with the portrait’s 553 × 606 reference frame. See src/journey.css for the responsive adjustments.
 
-Edit src/projects.js to replace sample copy, set sample to false, and supply optional demo and code URLs. The flow array supplies the architecture diagram. Replace public/Rhutik-Bhoir.pdf when updating the résumé. Before publishing, verify links, contact details and the final project descriptions.
+The order demo runs entirely in the browser. Edit src/orderDemo.js for its scenarios and tests/orderDemo.test.js for the corresponding expected results. The delivery animation is decorative. The email link opens a mail client.
+
+Edit src/projects.js to replace sample copy, set sample to false, and supply optional demo and code URLs. The flow array supplies the architecture diagram. Optional screenshots use an array of objects with src and alt fields. Replace public/Rhutik-Bhoir.pdf when updating the résumé. Before publishing, verify links, contact details and the final project descriptions.
 
 ## Review
 

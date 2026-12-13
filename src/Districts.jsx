@@ -18,7 +18,7 @@ export function Lab() {
   useEffect(() => () => clearInterval(timer.current), [])
   const { user, id } = scenarios[choice]
   const result = getOrder(user, id)
-  const end = { 401: 1, 404: 2, 403: 3, 200: 4 }[result.status]
+  const end = { 401: 1, 400: 2, 404: 3, 403: 4, 200: 5 }[result.status]
   const running = stage >= 0 && stage < end
   function run() {
     clearInterval(timer.current)
@@ -32,7 +32,7 @@ export function Lab() {
     timer.current = setInterval(() => {
       advance(++i)
       if (i === end) clearInterval(timer.current)
-    }, 320)
+    }, 520)
   }
   function testAll() {
     clearInterval(timer.current)
@@ -49,7 +49,7 @@ export function Lab() {
         </div>
         <div className="rackbank">
           {repeat(8, (i) => (
-            <div>
+            <div className={running && i % 4 === stage % 4 ? 'busy' : ''}>
               <b />
               {repeat(7, (j) => (
                 <i style={{ animationDelay: -(i + j) * 0.31 + 's' }} />
@@ -60,16 +60,19 @@ export function Lab() {
         <div className="raised-floor" />
       </div>
       <div className="console">
-        <small>Server room · API simulator</small>
+        <small>API demo · Browser simulation</small>
         <h2>Who can see this order?</h2>
         <div className="lab-grid">
           <div className="request">
             <code>GET /api/orders/{id}</code>
+            <p className="identity">
+              {user ? 'Signed in as user ' + user : 'Guest · no credentials'}
+            </p>
             <div className="choices">
               {scenarios.map(({ label }, i) => (
                 <button
                   key={label}
-                  aria-pressed={choice === i && !checks}
+                  aria-pressed={choice === i}
                   onClick={() => {
                     clearInterval(timer.current)
                     set(i)
@@ -81,14 +84,18 @@ export function Lab() {
                 </button>
               ))}
             </div>
-            <div className="choices commands">
+            <div className="choices commands" aria-busy={running}>
               <button className="send" onClick={run} disabled={running}>
                 Send request →
               </button>
               <button onClick={testAll}>Run all tests</button>
             </div>
           </div>
-          <div className="readout" role="status">
+          <div
+            className="readout"
+            role="status"
+            data-error={stage === end && result.status !== 200}
+          >
             {checks ? (
               <>
                 <b>
@@ -128,6 +135,7 @@ export function Lab() {
                         ' ' +
                         {
                           200: 'OK',
+                          400: 'Bad Request',
                           401: 'Unauthorized',
                           403: 'Forbidden',
                           404: 'Not Found',
@@ -136,15 +144,16 @@ export function Lab() {
                 {stage < 0 ? (
                   <p>
                     Only the owner can read an order. Try another account or run
-                    all four checks.
+                    all five checks.
                   </p>
                 ) : running ? (
                   <p>
                     {
                       [
                         'Sending request…',
-                        'Checking identity…',
-                        'Finding the order…',
+                        'Checking credentials…',
+                        'Validating the order ID…',
+                        'Looking up the order in the database…',
                         'Checking ownership…',
                       ][stage]
                     }
@@ -162,7 +171,7 @@ export function Lab() {
                   <summary>View pseudocode</summary>
                   <pre>
                     {
-                      'if not user: return 401\norder = find(order_id)\nif not order: return 404\nif user != order.owner: return 403\nreturn 200, order.status'
+                      'if not user: return 401\nif not valid(order_id): return 400\norder = find(order_id)\nif not order: return 404\nif user != order.owner: return 403\nreturn 200, order.status'
                     }
                   </pre>
                 </details>
@@ -170,13 +179,17 @@ export function Lab() {
             )}
           </div>
         </div>
-        <ol className="nodes">
-          {['Client', 'Sign in', 'Lookup', 'Owner?', 'Response'].map(
+        <ol
+          className="nodes"
+          data-live={stage >= 0}
+          style={{ '--progress': Math.max(0, stage) * 20 + '%' }}
+        >
+          {['Send', 'Auth', 'ID', 'Database', 'Owner?', 'Reply'].map(
             (label, i) => (
               <li
                 key={label}
                 className={stage >= i ? 'lit' : ''}
-                data-denied={end !== 4 && stage === end && i === end}
+                data-denied={end !== 5 && stage === end && i === end}
               >
                 {label}
               </li>
@@ -184,6 +197,15 @@ export function Lab() {
           )}
         </ol>
       </div>
+      {stage >= 0 && (
+        <div
+          key={running ? 'out' : 'return'}
+          aria-hidden="true"
+          className={'packet ' + (running ? 'outbound' : 'returning')}
+        >
+          {running ? 'GET' : result.status}
+        </div>
+      )}
     </>
   )
 }

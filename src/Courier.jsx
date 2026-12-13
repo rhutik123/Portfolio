@@ -137,7 +137,7 @@ export function bindCourier(element) {
       arm: joint('arm'),
     }
   })
-  return ({ feet, facing, air, bend, bounce }) => {
+  return ({ feet, facing, air, bend, bounce, grip = 0 }) => {
     const dip =
       bend * 10 -
       bounce * 3 +
@@ -163,9 +163,10 @@ export function bindCourier(element) {
         'transform',
         `translate(${x} ${y}) rotate(${foot.angle})`,
       )
+      const angle = side * (swing * 0.72 - air * 111) + bend * 21
       arm.setAttribute(
         'transform',
-        `translate(${side * 25} -69) rotate(${side * (swing * 0.72 - air * 111) + bend * 21})`,
+        `translate(${side * 25} -69) rotate(${angle * (1 - grip) - side * grip * 123})`,
       )
     })
   }

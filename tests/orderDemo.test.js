@@ -15,6 +15,10 @@ test('rejects a guest before lookup, separates missing and forbidden orders', ()
     [null, 99, 401],
     [8, 42, 403],
     [7, 99, 404],
+    [null, 0, 401],
+    [7, -1, 400],
+    [7, 1.5, 400],
+    [7, '42', 400],
   ]) {
     const response = getOrder(account, id)
     assert.equal(response.status, status)
@@ -22,13 +26,14 @@ test('rejects a guest before lookup, separates missing and forbidden orders', ()
   }
 })
 
-test('the test panel reports the results for all four examples', () => {
+test('the test panel reports the results for all five examples', () => {
   assert.deepEqual(
     runChecks().map((c) => [c.actual, c.pass]),
     [
       [200, true],
       [401, true],
       [403, true],
+      [400, true],
       [404, true],
     ],
   )

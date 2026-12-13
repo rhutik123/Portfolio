@@ -7,7 +7,7 @@ export const stops = [
   ['hero', 'Home', 1.32, 0.8],
   ['intro', 'About', 1.38, 0.55],
   ['skills', 'Skills', 2.35],
-  ['lab', 'Server room', 1.45],
+  ['lab', 'API Demo', 1.45],
   ['work', 'Work', 1.9],
   ['experience', 'Experience', 2.45],
   ['education', 'Education', 3.1],
@@ -32,7 +32,7 @@ const translate = (x, y) => 'translate3d(' + x + 'px,' + y + 'px,0)'
 function planCity(views, w, h) {
   const [hero, intro, skills, lab, work, station, education, contact] = views
   const roof = hero.height - h * 0.09
-  const gap = Math.max(165, Math.min(w * 0.14, h * 0.19))
+  const gap = Math.max(165, h * 0.2)
   const liftWidth = Math.max(130, w * 0.13)
   const drop = Math.min(175, h * 0.19)
   hero.x = hero.y = 0
@@ -63,6 +63,7 @@ function planCity(views, w, h) {
   const city = {
     width: contact.x + w * 2,
     height: bottom,
+    rise: Math.max(intro.size, skills.size) * 1.85,
     cableStart,
     cableEnd: skills.x,
     stationX: station.x,
@@ -94,7 +95,7 @@ function planCity(views, w, h) {
   const stairWidth = lab.x - corner
   city.stairWidth = stairWidth
   const count = Math.max(
-    3,
+    1,
     2 * Math.ceil(((deck - roof) / ((stairWidth - 96) * 0.82) - 1) / 2) + 1,
   )
   const workshopSteps = []
@@ -122,9 +123,11 @@ function planCity(views, w, h) {
       modes,
     )
   }
-  route(hero, intro, [[w * 0.99, roof]], { 0: 'jump' })
-  const jumpLength = Math.hypot(w * 0.99 - hero.center, roof - hero.feet)
-  const landing = jumpLength / (jumpLength + intro.anchor[0] - w * 0.99)
+  // Land on the near edge, below the palm, before walking past the seat.
+  const touchdown = hero.center + hero.size * 1.24
+  route(hero, intro, [[touchdown, roof]], { 0: 'jump' })
+  const jumpLength = Math.hypot(touchdown - hero.center, roof - hero.feet)
+  const landing = jumpLength / (jumpLength + intro.anchor[0] - touchdown)
   // Inverse of smoothstep gives the scroll position at the landing.
   walkingPace(hero, 0.5 - Math.sin(Math.asin(1 - 2 * landing) / 3))
   walkingPace(intro)
@@ -178,6 +181,8 @@ export function useCamera() {
     const poseCourier = bindCourier(traveler)
     const train = main.querySelector('.station .train')
     const leaves = main.querySelector('.leaves')
+    let pulley, sling, lastCable
+
     const skyline = main.querySelector('.skyline')
     const motion = matchMedia('(prefers-reduced-motion: reduce)')
     let trainHeight,
@@ -206,7 +211,7 @@ export function useCamera() {
       const target = Math.max(0, window.scrollY)
       const elapsed = Math.min(50, now - lastTime)
       lastTime = now
-      scroll = mix(scroll, target, 1 - Math.exp(-elapsed / 68))
+      scroll = mix(scroll, target, 1 - Math.exp(-elapsed / 49))
       if (Math.abs(target - scroll) < 0.25) scroll = target
       else requestPaint()
 
@@ -253,12 +258,44 @@ export function useCamera() {
 
       const wave = Math.sin(Math.PI * t)
       main.style.setProperty('--journey', (index + t) / (stops.length - 1))
-      const zoom = 1 - wave * wave * (width < 700 ? 0.12 : 0.19)
+      const zoom =
+        1 -
+        wave * wave * (leaving || arriving ? 0.035 : width < 700 ? 0.1 : 0.15)
       const { x: cx, y: cy, size: worldSize, pose } = a.path(t)
-      if (cx > layout.cableStart && cx < layout.cableEnd) {
-        const phase =
-          (cx - layout.cableStart) / (layout.cableEnd - layout.cableStart)
-        pose.bend = 0.55 * Math.sin(phase * Math.PI)
+      // The pulley and the passenger use the same quadratic sag as the cable.
+      const span = layout.cableEnd - layout.cableStart
+      const cable = clamp((cx - layout.cableStart) / span)
+      const sag = 144 * cable * (1 - cable)
+      const grip = ease(clamp(Math.min(cable, 1 - cable) * 10))
+      const lift = grip * worldSize * 0.32
+      if (!pulley?.isConnected) {
+        pulley = world.querySelector('.pulley')
+        sling = pulley?.querySelector('.sling')
+      }
+      if (pulley && lastCable !== cable) {
+        lastCable = cable
+        pulley.setAttribute(
+          'transform',
+          `translate(${cable * span} ${sag - layout.rise})`,
+        )
+        // Route the straps outside the visor, with grips at the wrists.
+        const unit = worldSize / 100
+        const hand = mix(35, layout.rise - lift - unit * 84, grip)
+        const half = mix(15, unit * 56, grip)
+        const bar = mix(21, layout.rise - lift - unit * 152, grip)
+        sling.setAttribute(
+          'd',
+          `M0 10 L${-half} ${bar} V${hand} h${half * 0.42}
+          M0 10 L${half} ${bar} V${hand} h${-half * 0.42}`,
+        )
+      }
+      if (grip) {
+        pose.grip = grip
+        pose.feet.forEach((foot, i) => {
+          foot.x -= grip * (13 + 7 * Math.cos(cable * Math.PI * 2))
+          foot.y = -grip * (i ? 9 : 3)
+          foot.angle = grip * (i ? 28 : 14)
+        })
       }
       if (boarding > 0 && boarding < 1) {
         const step = Math.sin(Math.PI * boarding)
@@ -281,13 +318,20 @@ export function useCamera() {
       const range = (width / 2 - size * 0.64 - 6) / zoom
       const centered = cx - width / 2
       const x = Math.max(centered - range, Math.min(centered + range, cameraX))
-      const y = mix(mix(a.y + reading, b.y, t), followY - desiredY, wave * 0.85)
-      const offsetX = (width * (1 - zoom)) / 2 - x * zoom
-      const cable = clamp(
-        (cx - layout.cableStart) / (layout.cableEnd - layout.cableStart),
+      const tracking = mix(
+        mix(a.y + reading, b.y, t),
+        followY - desiredY,
+        wave * 0.85,
       )
+      // Hold the skyline while the courier leaves the hand.
+      const y =
+        index === 0
+          ? mix(reading, tracking, ease(clamp((t - 0.6) / 0.4)))
+          : tracking
+      const offsetX = (width * (1 - zoom)) / 2 - x * zoom
       const ground =
-        (cy + 4 * 36 * cable * (1 - cable)) * zoom - pose.air * height * 0.14
+        (cy + sag - lift) * zoom -
+        pose.air * Math.min(height * 0.14, worldSize * 0.91)
       const ideal = (height * (1 - zoom)) / 2 - y * zoom
       const offsetY = Math.max(
         size * 1.52 + 6 - ground - reading * (1 - t),
@@ -315,16 +359,20 @@ export function useCamera() {
           : index < workIndex
             ? width
             : 0
-      train.style.transform = translate(ride * layout.rideLength + arrival, 0)
+      const cruise = ease(clamp(Math.min(ride, 1 - ride) * 4))
+      const trainScale =
+        1 + cruise * Math.min(1.2, Math.max(0, 900 / width - 0.65))
+      train.style.transform =
+        translate(ride * layout.rideLength + arrival, 0) +
+        ' scale(' +
+        trainScale +
+        ')'
       train.style.setProperty('--open', door)
       train.style.setProperty('--inside', ease(clamp((boarding - 0.65) / 0.35)))
       traveler.style.opacity = 1 - ease(clamp((boarding - 0.65) / 0.35))
-      traveler.inert = boarding > 0.5
+      traveler.inert = boarding > 0.5 || grip > 0
       traveler.style.pointerEvents = traveler.inert ? 'none' : 'auto'
-      main.style.setProperty(
-        '--ride',
-        ease(clamp(Math.min(ride, 1 - ride) * 4)),
-      )
+      main.style.setProperty('--ride', cruise)
       traveler.style.setProperty('--boarding', boarding)
       const level = clamp((index + t - 1.35) / 5.65)
       main.style.setProperty('--dusk', Math.sin(level * Math.PI))
@@ -341,11 +389,12 @@ export function useCamera() {
       leaves.style.opacity = String(mix(a.foliage, b.foliage, t))
       skills.style.setProperty(
         '--heading',
-        a.id === 'intro' ? ease(clamp((progress - 0.67) / 0.24)) : 1,
+        a.id === 'intro' ? ease(clamp((t - 0.82) / 0.16)) : 1,
       )
       const footY = ground + offsetY - boarding * (trainHeight * 0.3 + 7) * zoom
       traveler.style.width = size + 'px'
-      main.style.setProperty('--tilt', index === 0 ? t * 3 + 'deg' : '3deg')
+      main.style.setProperty('--tilt', Math.min(1, (index + t) * 6) * 3 + 'deg')
+      main.classList.toggle('holding', index === 0 && t === 0)
       traveler.style.transform =
         translate(
           cx * zoom + offsetX + boarding * trainHeight * 0.2 * zoom,
@@ -361,6 +410,9 @@ export function useCamera() {
       if (!frame) frame = requestAnimationFrame(paint)
     }
     function measure() {
+      const old = positions.findLast((p) => p.start <= window.scrollY)
+      const fraction =
+        old && (window.scrollY - old.start) / (old.travel + old.extra)
       markers.forEach((marker, i) => {
         const target = motion.matches ? scenes[i] : marker
         const other = motion.matches ? marker : scenes[i]
@@ -371,6 +423,10 @@ export function useCamera() {
       previous = -1
       cancelAnimationFrame(frame)
       if (motion.matches) {
+        positions = []
+        main.classList.remove('holding', 'arrived')
+        skills.style.removeProperty('--heading')
+        frame = 0
         traveler.style.pointerEvents = 'none'
         paint(performance.now())
         return
@@ -404,6 +460,7 @@ export function useCamera() {
         }
         return view
       })
+      lastCable = undefined
       layout = planCity(positions, width, height)
       setCity(layout)
       let start = 0
@@ -415,9 +472,24 @@ export function useCamera() {
         scenes[i].style.left = p.x + 'px'
         scenes[i].style.top = p.y + 'px'
       })
+      if (old) {
+        const updated = positions.find((p) => p.id === old.id)
+        window.scrollTo({
+          top: updated.start + fraction * (updated.travel + updated.extra),
+          behavior: 'instant',
+        })
+      }
       scroll = window.scrollY
       paint(performance.now())
     }
+    const visibility = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries)
+          entry.target.classList.toggle('offstage', !entry.isIntersecting)
+      },
+      { rootMargin: '20%' },
+    )
+    scenes.forEach((scene) => visibility.observe(scene))
     const resize = new ResizeObserver(measure)
     resize.observe(main)
     resize.observe(train)
@@ -432,6 +504,7 @@ export function useCamera() {
     window.addEventListener('scroll', requestPaint, { passive: true })
     motion.addEventListener('change', measure)
     return () => {
+      visibility.disconnect()
       resize.disconnect()
       cancelAnimationFrame(frame)
       window.removeEventListener('scroll', requestPaint)

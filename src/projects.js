@@ -1,4 +1,5 @@
-// Replace each sample with a real case study. Add demo and code URLs when available.
+// Keep sample: true until the content is real. Optional fields:
+// screenshots: [{ src, alt }], code: GitHub URL, demo: live URL.
 export const projects = [
   {
     title: 'Inventory API',

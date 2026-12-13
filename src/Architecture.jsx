@@ -116,15 +116,41 @@ export function Architecture({ city }) {
             </g>
           ))}
         <g transform={`translate(${city.cableStart} ${top})`}>
-          {[0, 17, 31].map((offset, i) => (
-            <path
-              key={i}
-              d={`M0 ${offset}q${(city.cableEnd - city.cableStart) / 2} ${72 + offset} ${city.cableEnd - city.cableStart} 0`}
-              stroke={i === 0 ? '#ffac45' : '#331f6b'}
-              strokeWidth={i === 0 ? 7 : 10}
-              fill="none"
-            />
+          {[0, city.cableEnd - city.cableStart].map((x) => (
+            <g
+              key={x}
+              transform={`translate(${x} 0)`}
+              stroke="#171448"
+              strokeWidth="4"
+            >
+              <rect
+                x="-7"
+                y={-city.rise - 14}
+                width="14"
+                height={city.rise + 14}
+                fill="#8964ca"
+              />
+              <rect x="-15" y="-25" width="30" height="25" fill="#5f43aa" />
+              <circle cy={-city.rise} r="10" fill="#ffa630" />
+            </g>
           ))}
+          <path
+            d={`M0 ${-city.rise} q${(city.cableEnd - city.cableStart) / 2} 72 ${city.cableEnd - city.cableStart} 0`}
+            stroke="#171448"
+            strokeWidth="6"
+            fill="none"
+          />
+          <g className="pulley" stroke="#171448" strokeWidth="4" fill="#ffad32">
+            <rect x="-18" y="-12" width="36" height="23" rx="7" />
+            <circle cx="-8" r="4" />
+            <circle cx="8" r="4" />
+            <path
+              className="sling"
+              fill="none"
+              strokeLinejoin="round"
+              strokeLinecap="round"
+            />
+          </g>
         </g>
         {city.roofs.map(([left, top, right, bottom], i) => (
           <g key={i}>

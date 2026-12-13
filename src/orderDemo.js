@@ -3,6 +3,8 @@ const orders = [{ id: 42, owner: 7, status: 'In transit' }]
 
 export function getOrder(user, id) {
   if (user == null) return { status: 401, message: 'Sign in to view an order.' }
+  if (!Number.isSafeInteger(id) || id < 1)
+    return { status: 400, message: 'Use a positive integer for the order ID.' }
   const order = orders.find((item) => item.id === id)
   if (!order) return { status: 404, message: 'Order not found.' }
   if (user !== order.owner)
@@ -14,6 +16,7 @@ export const scenarios = [
   { label: 'Owner', user: 7, id: 42, expected: 200 },
   { label: 'Guest', user: null, id: 42, expected: 401 },
   { label: 'Other user', user: 8, id: 42, expected: 403 },
+  { label: 'Invalid ID', user: 7, id: 0, expected: 400 },
   { label: 'Missing order', user: 7, id: 99, expected: 404 },
 ]
 
