@@ -245,6 +245,7 @@ export function Rooftop({ garden = false }) {
       <Planter x={50} />
       <Planter x={277} />
       <path
+        className="terrace-cat"
         d="M121-4q-10-33 20-38l3-17 11 13h18l11-13v29q9 10 0 26Z"
         fill="#0a353c"
       />

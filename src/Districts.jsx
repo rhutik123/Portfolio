@@ -59,6 +59,24 @@ export function Lab() {
         </div>
         <div className="raised-floor" />
       </div>
+      <svg className="rack-reader" viewBox="0 0 56 100" aria-hidden="true">
+        <g stroke="#06242d" strokeWidth="4" strokeLinejoin="round">
+          <path fill="#397e80" d="M19 34H37V96H19Z" />
+          <path fill="#79bba8" d="M8 98V90H48V98Z" />
+          <rect x="3" y="8" width="50" height="43" rx="8" fill="#70b5a5" />
+          <rect x="10" y="15" width="36" height="28" rx="5" fill="#0a3944" />
+        </g>
+        <circle cx="28" cy="29" r="7" fill="#ffab54" />
+        <g className="reader-signal">
+          <rect x="11" y="16" width="34" height="26" rx="4" fill="#7fffd4" />
+          <path
+            d="M19 29l6 6 12-13"
+            stroke="#073b3e"
+            strokeWidth="4"
+            fill="none"
+          />
+        </g>
+      </svg>
       <div className="console">
         <small>API demo · Browser simulation</small>
         <h2>

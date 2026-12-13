@@ -180,6 +180,9 @@ export function useCamera() {
     const traveler = main.querySelector('.traveler')
     const poseCourier = bindCourier(traveler)
     const train = main.querySelector('.station .train')
+    const reader = main.querySelector('.rack-reader')
+    const cat = main.querySelector('.terrace-cat')
+    const projector = main.querySelector('.projector')
     const leaves = main.querySelector('.leaves')
     let pulley, sling, lastCable
 
@@ -194,6 +197,26 @@ export function useCamera() {
       previous = -1
     let scroll = window.scrollY,
       lastTime = 0
+
+    // Distance in courier widths keeps the gestures tied to the props in
+    // either scroll direction, even when the camera is zooming.
+    function reactToCity(x, size, pose) {
+      const proximity = (center, radius) =>
+        ease(clamp(1 - Math.abs(x - center) / (size * radius)))
+      const tap = layout.readerX - size * 0.51
+      pose.reach = proximity(tap, 0.95)
+      pose.look =
+        11 * proximity(layout.catX - size * 0.85, 1.25) -
+        9 * proximity(layout.projectorX - size * 1.8, 1.55) +
+        5 * pose.reach
+      const signal =
+        ease(clamp((x - tap + 0.08 * size) / (0.16 * size))) *
+        ease(clamp((tap + size * 2.4 - x) / size))
+      if (signal !== layout.signal) {
+        reader.style.setProperty('--signal', signal)
+        layout.signal = signal
+      }
+    }
 
     function paint(now) {
       frame = 0
@@ -303,6 +326,7 @@ export function useCamera() {
         pose.feet[1].x += step * 14
         pose.bounce = step
       }
+      reactToCity(cx, worldSize, pose)
       poseCourier(pose)
       // Smooth out the switchbacks for the camera only. Keep the feet on
       // the actual path, and frame both landmarks during each crossing.
@@ -444,6 +468,7 @@ export function useCamera() {
         const travel = Math.round(height * stops[i].travel)
         const view = {
           id: stops[i].id,
+          sceneLeft: box.left,
           originalTravel: travel,
           extra,
           travel,
@@ -462,6 +487,15 @@ export function useCamera() {
       })
       lastCable = undefined
       layout = planCity(positions, width, height)
+      const [, intro, , lab, cinema] = positions
+      const propCenter = (element, view) => {
+        const rect = element.getBoundingClientRect()
+        return view.x + rect.left + rect.width / 2 - view.sceneLeft
+      }
+      layout.readerX = propCenter(reader, lab)
+      layout.catX = propCenter(cat, intro)
+      layout.projectorX = propCenter(projector, cinema)
+      reader.style.height = lab.size + 'px'
       setCity(layout)
       let start = 0
       positions.forEach((p, i) => {

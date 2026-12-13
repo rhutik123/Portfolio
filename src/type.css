@@ -20,17 +20,11 @@
 body {
   font-synthesis: none;
 }
-.brand,
 h1,
 h2 {
   font-variation-settings: 'wdth' 76;
   letter-spacing: 0.013em;
   text-transform: uppercase;
-}
-.brand {
-  font-variation-settings: 'wdth' 62;
-  line-height: 1;
-  padding-top: 0.15em;
 }
 .hero .copy h1 {
   width: max-content;

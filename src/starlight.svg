@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="510" height="332" viewBox="0 0 510 332">
+ <defs>
+   <path id="spark" d="M0 -7Q.7 -.7 5 0Q.7 .7 0 7Q-.7 .7 -5 0Q-.7 -.7 0 -7"/>
+ </defs>
+ <g fill="#fff2bc">
+   <use href="#spark" x="83" y="122"/>
+   <use href="#spark" transform="translate(384 275) scale(.7)"/>
+   <use href="#spark" transform="translate(311 50) scale(.5)"/>
+ </g>
+ <path fill="none" stroke="#bee9fd" stroke-linecap="round" stroke-width="2" d="M27 84h.1M188 27h.1M355 203h.1M227 175h.1M427 67h.1M196 320h.1M15 283h.1M507 216h.1M285 225h.1M235 101h.1M105 143h.1M464 96h.1"/>
+ <path fill="none" stroke="#95bbdc" stroke-linecap="round" stroke-width="1.3" d="M44 21h.1M173 126h.1M301 181h.1M476 303h.1M390 43h.1M270 308h.1M123 222h.1M238 91h.1M331 89h.1M113 12h.1M305 220h.1M37 307h.1M343 239h.1M13 214h.1M404 214h.1M495 145h.1M257 50h.1M176 62h.1M49 189h.1M385 92h.1M89 298h.1M446 243h.1M152 269h.1M221 313h.1M332 328h.1M462 22h.1"/>
+</svg>

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="240" viewBox="0 0 840 240">
+  <defs>
+    <pattern id="lights" width="109" height="91" patternUnits="userSpaceOnUse">
+      <path fill="#0b2948" d="M0 0h109v91H0z"/>
+      <path fill="#174765" d="M4 7h6v8H4zM54 7h6v8h-6zM29 36h6v8h-6zM79 7h6v8h-6zM54 65h6v8h-6zM4 65h6v8H4z"/>
+      <path fill="#ff9961" d="M29 7h6v8h-6zM54 36h6v8h-6zM66 36h6v8h-6zM16 65h6v8h-6z"/>
+      <path fill="#ffe5a4" d="M41 7h6v8h-6zM79 65h6v8h-6zM91 65h6v8h-6zM4 36h6v8H4z"/>
+      <path fill="#5cbbca" d="M91 36h6v8h-6zM29 65h6v8h-6zM16 7h6v8h-6z"/>
+    </pattern>
+    <path id="blocks" d="M0 157H52V91H111V135H161V111H204V64H264V152H303V122H370V162H404V104H460V133H501V79H579V175H628V126H686V92H748V143H800V157H840"/>
+    <radialGradient id="beacon"><stop stop-color="#ffe6a9"/><stop offset=".22" stop-color="#ff7542"/><stop offset="1" stop-color="#ff4938" stop-opacity="0"/></radialGradient>
+  </defs>
+  <path fill="#0b2948" d="M62 93V82h21v11M213 66V54h39v12M513 81V63h44V81M702 94V84h35V94"/>
+  <path stroke="#0b2948" stroke-width="3" d="M74 89V60M227 61V20M238 64V38M543 70V26M728 92V55"/>
+  <circle cx="227" cy="20" r="8" fill="url(#beacon)"/>
+  <circle cx="543" cy="26" r="7" fill="url(#beacon)"/>
+  <use href="#blocks" fill="none" stroke="#79c2ce" stroke-width="3"/>
+  <path fill="url(#lights)" stroke="#0b2948" stroke-width="5" d="M-4 157H52V91H111V135H161V111H204V64H264V152H303V122H370V162H404V104H460V133H501V79H579V175H628V126H686V92H748V143H800V157H844V244H-4Z"/>
+  <path fill="#041932" d="M0 181H21V160H89V185H136V166H218V184H307V157H334V181H419V143H473V172H560V205H666V170H711V144H751V185H802V181H840V240H0Z"/>
+  <path stroke="#ffbb71" stroke-width="5" stroke-dasharray="7 5 5 16" d="M33 173h48M155 178h55M430 155h35M431 164h33M725 158h19"/>
+</svg>

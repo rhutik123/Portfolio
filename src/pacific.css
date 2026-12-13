@@ -10,7 +10,15 @@ main {
   background: linear-gradient(165deg, #ffdb83 8%, #ffbe67 51%, #fa8051 90%);
 }
 main::before {
-  background: linear-gradient(#05212f 5%, #0b4146 68%, #26635b);
+  background:
+    radial-gradient(ellipse 60% 32% at 68% 102%, #ff9755 2%, transparent 98%),
+    linear-gradient(
+      #030d26 1%,
+      #0b2449 40%,
+      #095272 64%,
+      #21848d 81%,
+      #ce6668 100%
+    );
   opacity: clamp(0, (var(--night, 0) - 0.1) * 1.6, 1);
 }
 .distance {
@@ -80,6 +88,8 @@ header:has(
     ):not([data-light='Day'])
 ),
 header:has(~ main[data-light='Night']) {
+  --day-mark: 0;
+  --night-mark: 1;
   color: var(--cream);
   background: linear-gradient(#062832dc, transparent);
 }
@@ -200,7 +210,6 @@ main[data-light='Night'] .hero .cta span {
     width: 86%;
   }
 }
-main[data-light='Day'] .social a,
 main[data-light='Day'] .contact .back {
   color: var(--cream);
   background: var(--ink);
@@ -212,11 +221,9 @@ main[data-light='Night'] .hero .explore {
   background: var(--ink);
 }
 main[data-light='Night'] .skyline {
-  opacity: 0.35;
+  opacity: calc(0.35 + var(--ride, 0) * 0.18);
 }
-main[data-light='Night'] .clouds {
-  opacity: 0.18;
-}
+
 @media (prefers-reduced-motion: reduce) {
   main[data-light='Day'] .world,
   main[data-light='Day'] .experience,
@@ -225,5 +232,272 @@ main[data-light='Night'] .clouds {
   }
   main[data-light='Night']::before {
     opacity: 1;
+  }
+}
+/* Stars and harbor lights come up after sunset or immediately in Night mode. */
+main {
+  --afterglow: clamp(0, (var(--night, 0) - 0.57) * 2.65, 1);
+}
+
+.night-sky,
+.harbor {
+  position: absolute;
+  inset: 0;
+  opacity: var(--afterglow);
+  pointer-events: none;
+}
+.night-sky {
+  background: url('./starlight.svg') repeat var(--pan, 0px) 0;
+  mask-image: linear-gradient(#000b, black 30%, transparent 76%);
+}
+
+.harbor {
+  top: auto;
+  height: clamp(125px, 29vh, 370px);
+  bottom: 3vh;
+  background: url('./harbor.svg') repeat-x bottom left/auto 100%;
+  background-position-x: var(--drift, 0px);
+}
+main[data-light='Night'] .clouds {
+  opacity: 0.13;
+}
+main[data-light='Night'] .clouds i {
+  background: #a1e6ea;
+  scale: 1 0.6;
+}
+main[data-light='Night'] .portrait::before,
+.contact::before {
+  content: '';
+  position: absolute;
+  width: 22%;
+  top: 0%;
+  left: 25%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: linear-gradient(140deg, #ffffe8, #ffdc8e);
+  mask-image: radial-gradient(circle at 76% 27%, transparent 47%, black 48%);
+  opacity: var(--afterglow);
+  z-index: -1;
+}
+.contact::before {
+  width: min(8vw, 13vh);
+  left: 41%;
+  top: 17%;
+}
+main[data-light='Night'] .portrait::after,
+.contact .house::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  z-index: -2;
+  width: 96%;
+  aspect-ratio: 1;
+  top: -30%;
+  left: -11%;
+  background: radial-gradient(#99eceb55, transparent 68%);
+  opacity: var(--afterglow);
+}
+.contact .house::after {
+  width: 160%;
+  left: -30%;
+  top: -16%;
+  background: radial-gradient(#ffb4524a, transparent 67%);
+}
+main[data-light='Night'] .breathing {
+  filter: url(#tide) drop-shadow(-2px -1px 1px #b5f8ed9c);
+}
+main[data-light='Night']
+  :is(.tank, .garden, .tools, .train > img, .projector, .leaves img),
+main:not([data-light='Day']) .world .house .door {
+  filter: url(#tide);
+}
+main[data-light='Night'] :is(.seat, .rooftop, .terrace, .vent, .antenna) {
+  filter: brightness(0.81) hue-rotate(10deg);
+}
+main[data-light='Night'] .traveler {
+  filter: drop-shadow(0 3px 3px #031025a6) drop-shadow(0 0 10px #ff9c352b);
+}
+main[data-light='Night'] .try {
+  background: #061931;
+  color: var(--cream);
+  box-shadow: inset 0 0 0 1px #62b5bb;
+}
+main[data-light='Night'] .hero .copy p em {
+  color: #ffd38b;
+}
+main[data-light='Night'] .hero .copy > span {
+  text-shadow: 0 2px 4px #041934;
+}
+main[data-light='Night'] .skills .workshop {
+  color: #fff7db;
+}
+main[data-light='Night'] .skills :is(.backend, .shelves > div) {
+  background: linear-gradient(140deg, #104555, #061e33);
+}
+main[data-light='Night'] .skills .backend {
+  background:
+    radial-gradient(ellipse at 90% 0, #ffb74942, transparent 39%),
+    linear-gradient(145deg, #103c4b, #061c31);
+}
+main[data-light='Night'] .skills .backend > div {
+  border-color: #5a999c;
+}
+main[data-light='Night'] .skills strong {
+  color: #8de3cb;
+}
+main[data-light='Night'] .skills h3 {
+  color: #ffbf72;
+}
+main[data-light='Night'] .poster {
+  color: var(--cream);
+  background: #092b40;
+  border-color: #396775;
+}
+main[data-light='Night'] .poster:first-child {
+  border-color: #ffb55a;
+}
+main[data-light='Night'] .poster span:last-child {
+  color: var(--ink);
+}
+main[data-light='Night'] .projection i {
+  background: linear-gradient(40deg, #ffe7ae44, #ffde8cbb);
+}
+@media (max-aspect-ratio: 1/1) {
+  .contact::before {
+    left: 70%;
+    top: 42%;
+    width: 18vw;
+  }
+  .harbor {
+    height: 20svh;
+    bottom: 4svh;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  main[data-light='Auto'] .contact {
+    --afterglow: 1;
+    background: linear-gradient(#030d26, #095272);
+  }
+  main[data-light='Night'] .world {
+    background: transparent;
+  }
+  main[data-light='Night'] :is(.experience, .contact) {
+    background: transparent;
+  }
+}
+
+main:not([data-light='Day']) .street circle[fill='#ffda82'],
+main:not([data-light='Day']) .gable circle[fill='#ffd46b'] {
+  filter: drop-shadow(0 0 12px #ffad39);
+}
+main:not([data-light='Day']) .house .glow {
+  width: 59%;
+  top: -3%;
+  left: 13%;
+  background: radial-gradient(#ffda7aaa, #ff944744 36%, transparent 68%);
+}
+main[data-light='Night'] dialog {
+  background: #0b2c3e;
+  color: var(--cream);
+  box-shadow: 0 0 0 5px #397d81;
+}
+main[data-light='Night'] dialog .casebar {
+  background: #0b2c3e;
+  border-color: #459797;
+}
+main[data-light='Night'] .casebar button {
+  background: var(--orange);
+  color: var(--ink);
+}
+main[data-light='Night'] .details aside {
+  background: #154554;
+  box-shadow: none;
+}
+main[data-light='Night'] .flow b {
+  color: var(--ink);
+}
+main[data-light='Night'] .flow b + b::before {
+  color: var(--cream);
+}
+main[data-light='Night'] .hero .try:hover {
+  color: #ffcd79;
+}
+@media (max-width: 365px) {
+  header {
+    padding-inline: 3vw;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+  header .brand {
+    width: 37px;
+  }
+  header :is(.map-button, .menu) {
+    padding-inline: 0.6em;
+  }
+}
+.brand svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+.mark-day {
+  opacity: var(--day-mark, 1);
+}
+.mark-night {
+  opacity: var(--night-mark, 0);
+}
+.mark-day,
+.mark-night {
+  transition: opacity 0.25s;
+}
+.rack-reader {
+  position: absolute;
+  left: 93%;
+  bottom: 8%;
+  width: auto;
+  height: min(6vw, 9vh);
+  aspect-ratio: 56 / 100;
+  translate: -50% 0;
+  pointer-events: none;
+}
+.reader-signal {
+  opacity: var(--signal, 0);
+  filter: drop-shadow(0 0 4px #4fffc2);
+}
+@media (prefers-reduced-motion: reduce) {
+  .rack-reader {
+    display: none;
+  }
+}
+.contact-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.65em 1.3em;
+  flex-wrap: wrap;
+  margin-top: 1.2em;
+}
+.contact-actions :is(.cta, .copy-email) {
+  margin: 0;
+}
+.contact .social {
+  margin-top: 1.15em;
+  width: fit-content;
+}
+.social a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+@media (orientation: landscape) {
+  .world .contact .copy {
+    padding-bottom: 17vh;
+  }
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  .world .contact .copy {
+    padding-bottom: 23vh;
+  }
+  .contact-actions,
+  .contact .social {
+    margin-top: 0.65em;
   }
 }

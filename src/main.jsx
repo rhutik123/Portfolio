@@ -61,6 +61,39 @@ function Landing({ className = '' }) {
     </span>
   )
 }
+function CourierMark() {
+  return (
+    <svg
+      viewBox="0 0 76 52"
+      aria-hidden="true"
+      fill="none"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <g className="mark-day" stroke="#bc411d" strokeWidth="3">
+        <circle cx="54" cy="21" r="12" fill="#ff6030" />
+        <path d="M54 2v3m13 3-3 3m9 10h-3m-3 13-3-3M41 8l3 3" />
+      </g>
+      <g className="mark-night" fill="#ffe899">
+        <path d="M56 3a17 17 0 1 0 17 24A19 19 0 0 1 56 3Z" />
+        <path d="M65 2q0 7 6 7-6 0-6 7 0-7-6-7 6 0 6-7M73 12l1 3 2 1-2 1-1 3-1-3-3-1 3-1Z" />
+      </g>
+      <path stroke="currentColor" strokeWidth="3.5" d="M4 27h8M1 35h8m-1 8h7" />
+      <g transform="rotate(-10 36 32)" stroke="#062b36" strokeWidth="3">
+        <rect x="27" y="10" width="19" height="10" rx="5" fill="#ffb443" />
+        <rect x="14" y="16" width="46" height="31" rx="13" fill="#ff8c22" />
+        <path d="M21 22q3-4 12-3" stroke="#ffdb7d" strokeWidth="2" />
+        <circle cx="19" cy="34" r="6.5" fill="#f06719" />
+        <rect x="28" y="21" width="31" height="21" rx="8" fill="#092939" />
+        <path
+          d="M34 34q3-10 6 0m7 0q3-10 6 0"
+          stroke="#fff5d7"
+          strokeWidth="2.6"
+        />
+      </g>
+    </svg>
+  )
+}
 function Header({ current, showMap }) {
   const [open, setOpen] = useState(false)
   return (
@@ -75,7 +108,7 @@ function Header({ current, showMap }) {
         aria-label="Rhutik Bhoir home"
         onClick={() => setOpen(false)}
       >
-        RB
+        <CourierMark />
       </a>
       <button
         className="map-button"
@@ -320,7 +353,11 @@ function App() {
   const { active: current, city } = useCamera()
   const [map, setMap] = useState(false)
   const showMap = () => setMap(true)
-  const [lighting, setLighting] = useState('Auto')
+  const [lighting, setLighting] = useState(() =>
+    new URLSearchParams(location.search).get('light') === 'night'
+      ? 'Night'
+      : 'Auto',
+  )
   const [rain, toggleRain] = useState(false)
   const [sound, setSound] = useState(false)
   const audio = useRef(null)
@@ -357,6 +394,29 @@ function App() {
         style={{ position: 'absolute' }}
       >
         <defs>
+          {/* Cool the blue pigments in the original artwork while preserving warm lights. */}
+          <filter id="tide" colorInterpolationFilters="sRGB">
+            <feColorMatrix
+              type="matrix"
+              result="cool"
+              values="
+              0 0 0 0 0
+              0 0 0 0 0
+              0 0 0 0 0
+              0 -5 5 0 0"
+            />
+            <feColorMatrix
+              in="SourceGraphic"
+              type="matrix"
+              values="
+              .80 .55 -.65 0 .01
+              .08 .29 .46 0 0
+              .04 .28 .53 0 .05
+              0 0 0 1 0"
+            />
+            <feComposite in2="cool" operator="in" />
+            <feComposite in2="SourceGraphic" operator="atop" />
+          </filter>
           <filter id="coastline" colorInterpolationFilters="sRGB">
             <feColorMatrix
               type="matrix"
@@ -414,7 +474,9 @@ function App() {
       </div>
       <main data-light={lighting} data-stop={stops[current].id}>
         <div className="distance" aria-hidden="true" />
+        <div className="night-sky" aria-hidden="true" />
         <div className="skyline" />
+        <div className="harbor" aria-hidden="true" />
         {rain && <div className="rain" aria-hidden="true" />}
         <div className="clouds">
           <i />
@@ -615,10 +677,12 @@ function App() {
                   <br />
                   in <em>touch.</em>
                 </h2>
-                <a className="cta" href="mailto:rhutikbhoir@gmail.com">
-                  Email me ↗
-                </a>
-                <CopyEmail />
+                <div className="contact-actions">
+                  <a className="cta" href="mailto:rhutikbhoir@gmail.com">
+                    Email me ↗
+                  </a>
+                  <CopyEmail />
+                </div>
                 <div className="social">
                   <a href="https://github.com/rhutik123">GitHub</a>
                   <a href="https://linkedin.com/in/rhutik-bhoir-b91442389">

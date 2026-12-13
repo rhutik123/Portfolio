@@ -24,8 +24,7 @@ p {
   margin: 0;
 }
 h1,
-h2,
-.brand {
+h2 {
   font:
     900 min(10vw, 15vh)/1.04 Anybody,
     sans-serif;
@@ -90,7 +89,9 @@ header {
 }
 .brand {
   font-size: clamp(30px, 3vw, 54px);
-  transform: skew(-9deg);
+  display: block;
+  flex: none;
+  width: 1.5em;
 }
 nav,
 .social {
@@ -1355,11 +1356,6 @@ main[data-stop='experience'] .skyline {
     background: #156164;
     border-radius: 6px 6px 0 0;
     border-top: 8px solid #8dcab0;
-  }
-  .social {
-    background: #07262f70;
-    border-radius: 0.4em;
-    padding: 0.35em;
   }
   .contact .back {
     background: var(--ink);

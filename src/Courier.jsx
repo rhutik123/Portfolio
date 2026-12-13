@@ -137,7 +137,16 @@ export function bindCourier(element) {
       arm: joint('arm'),
     }
   })
-  return ({ feet, facing, air, bend, bounce, grip = 0 }) => {
+  return ({
+    feet,
+    facing,
+    air,
+    bend,
+    bounce,
+    grip = 0,
+    reach = 0,
+    look = 0,
+  }) => {
     const dip =
       bend * 10 -
       bounce * 3 +
@@ -147,7 +156,10 @@ export function bindCourier(element) {
       'transform',
       `translate(0 ${dip}) rotate(${bend * 8 - air * 5} 0 -40)`,
     )
-    head.setAttribute('transform', `rotate(${air * 8 - bounce * 2} 0 -80)`)
+    head.setAttribute(
+      'transform',
+      `rotate(${air * 8 - bounce * 2 + look} 0 -80)`,
+    )
     const swing = (feet[0].x - feet[1].x) * facing
     limbs.forEach(({ boot, leg, shin, arm }, i) => {
       const foot = feet[i],
@@ -163,7 +175,9 @@ export function bindCourier(element) {
         'transform',
         `translate(${x} ${y}) rotate(${foot.angle})`,
       )
-      const angle = side * (swing * 0.72 - air * 111) + bend * 21
+      const swingAngle = side * (swing * 0.72 - air * 111) + bend * 21
+      const angle =
+        i === 0 ? swingAngle + (-76 - swingAngle) * reach : swingAngle
       arm.setAttribute(
         'transform',
         `translate(${side * 25} -69) rotate(${angle * (1 - grip) - side * grip * 123})`,
