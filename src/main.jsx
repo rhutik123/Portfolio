@@ -243,10 +243,10 @@ function CaseStudy({ project, onClose }) {
             Technical details ↓
           </button>
         </div>
-        <h2 id="case-title">{project.title}</h2>
-        <strong>{project.stack}</strong>
         <div className="details">
           <div>
+            <h2 id="case-title">{project.title}</h2>
+            <strong className="case-stack">{project.stack}</strong>
             <h3>Problem</h3>
             <p>{project.problem}</p>
             <h3>What I built</h3>
@@ -260,7 +260,7 @@ function CaseStudy({ project, onClose }) {
                 <img key={src} src={src} alt={alt} />
               ))
             ) : (
-              <PosterArt art={project.art} />
+              <PosterArt art={project.art} variant="modal" />
             )}
             <h3>How it works</h3>
             <div className="flow">
@@ -312,6 +312,7 @@ function Cinema() {
   }, [])
   const [selection, select] = useState(null)
   const [page, setPage] = useState(0)
+  const totalPages = Math.ceil(projects.length / 3)
   const start = page * 3
   const showing = projects.slice(start, start + 3)
   function openProject(e, project) {
@@ -336,15 +337,29 @@ function Cinema() {
           <span aria-live="polite">
             {start + 1}–{start + showing.length} of {projects.length}
           </span>
-          <button
-            aria-controls="project-posters"
-            onClick={() => setPage(page ? 0 : 1)}
-          >
-            {page ? '← Previous' : 'More work →'}
-          </button>
+          {page > 0 && (
+            <button
+              aria-controls="project-posters"
+              onClick={() => setPage((p) => Math.max(0, p - 1))}
+            >
+              ← Previous
+            </button>
+          )}
+          {page < totalPages - 1 && (
+            <button
+              aria-controls="project-posters"
+              onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
+            >
+              More work →
+            </button>
+          )}
         </div>
       </div>
-      <div className="posters" id="project-posters">
+      <div
+        className="posters"
+        id="project-posters"
+        data-count={showing.length}
+      >
         {showing.map((project) => (
           <button
             className="poster"

@@ -263,8 +263,17 @@
   display: block;
   position: static;
   width: 100%;
-  height: min(18vh, 12rem);
+  height: min(22vh, 14rem);
   margin-bottom: 1em;
+}
+.details aside .poster-art--modal {
+  height: auto;
+  aspect-ratio: 260 / 140;
+  padding: 0.45rem;
+  border-radius: 8px;
+  border: 2.5px solid var(--ink);
+  background: linear-gradient(155deg, #196b6c 0%, #5ca895 100%);
+  box-shadow: 0 4px 0 #07273024;
 }
 .details aside {
   border: 2px solid var(--ink);

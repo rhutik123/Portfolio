@@ -623,13 +623,17 @@ article {
 }
 article h2 {
   font-size: clamp(42px, 6vw, 86px);
-  margin-bottom: 0.22em;
+  margin: 0 0 0.22em;
 }
 .details {
   display: grid;
   grid-template-columns: 1fr 1fr;
+  align-items: start;
   gap: 2em;
-  margin-top: 2em;
+}
+.case-stack {
+  display: block;
+  margin-bottom: 1.6em;
 }
 .details h3 {
   font-size: 1.28em;
@@ -639,7 +643,7 @@ article h2 {
 }
 aside {
   background: #b9e3ca;
-  align-self: center;
+  align-self: start;
   padding: 1em;
   border-radius: 10px;
 }

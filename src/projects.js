@@ -1,34 +1,33 @@
 export const projects = [
   {
-    title: 'TestPilot',
-    art: 'tests',
-    summary: 'API test automation',
-    stack: 'Django · HTTPX · Celery · Redis · HTMX',
+    title: 'HomePilot',
+    art: 'bills',
+    summary: 'Shared household bills',
+    stack: 'Django · Django REST Framework · Celery · Redis',
     problem:
-      'Testing a multi-step API flow by hand means copying values between requests and checking every response.',
+      'When several people share bills, it’s easy to miss a due date or pay the same bill twice.',
     contribution:
-      'I built a request editor, chained collections, scheduled test runs and a dashboard for comparing results.',
+      'I built a shared workspace for assigning bills, tracking partial payments and scheduling reminders.',
     decision:
-      'Tests store checks as data. A runner evaluates the status, headers, JSON fields and timing without executing user-written Python.',
+      'Each recurring bill has a unique schedule and billing period. Retrying a background job can’t create a second bill for the same period.',
     example:
-      'A collection can create an order, extract its ID and use it in a second request to check the saved order.',
+      'Two people can pay different parts of one bill. The household sees how much each paid and the balance still due.',
     technical: [
       [
-        'Request chaining',
-        'The runner resolves environment variables before each HTTPX request. Extraction rules copy response values into later steps. Each collection can stop on failure or continue to collect more results.',
+        'Document intake',
+        'HomePilot reads embedded PDF text and uses Tesseract OCR for scans. A configurable extractor, including Gemini, proposes fields for review. Matching provider, amount and due date trigger a duplicate warning.',
       ],
       [
-        'Scheduled runs',
-        'Celery workers run collections in the background with Redis as the broker. A database lock on the schedule prevents two workers from dispatching the same run.',
+        'Payment ledger',
+        'The ledger derives the outstanding balance from individual payments and reversals. Transactions and row locks protect balance updates when two members record payments at the same time.',
       ],
       [
-        'Result inspection',
-        'Each run keeps its execution history. The dashboard compares pass rates and average response times, and a side-by-side view helps trace a regression to a specific request.',
+        'Reminder delivery',
+        'Celery handles scheduled work through Redis. Reminder milestones include seven, three and one day before the due date. Members choose which milestones and delivery channels they want.',
       ],
     ],
-    flow: ['Request', 'Checks', 'History'],
-    code: 'https://github.com/rhutik123/TestPilot',
-    restricted: true,
+    flow: ['Schedule', 'Worker', 'Bill'],
+    code: 'https://github.com/rhutik123/HomePilot',
   },
   {
     title: 'CoreCraftr',
@@ -61,94 +60,35 @@ export const projects = [
     code: 'https://github.com/rhutik123/CoreCraftr',
   },
   {
-    title: 'StudyBud',
-    art: 'rooms',
-    summary: 'Collaborative study rooms',
-    stack: 'Django · SQLite · Tailwind CSS · JavaScript',
+    title: 'TestPilot',
+    art: 'tests',
+    summary: 'API test automation',
+    stack: 'Django · HTTPX · Celery · Redis · HTMX',
     problem:
-      'In a busy study group, shared files and polls can get separated from the discussion that explains them.',
+      'Testing a multi-step API flow by hand means copying values between requests and checking every response.',
     contribution:
-      'I built topic-based rooms where learners can post questions, share resources and vote in polls.',
+      'I built a request editor, chained collections, scheduled test runs and a dashboard for comparing results.',
     decision:
-      'Text, files and polls share a common post model. Each room can show them in one chronological conversation.',
+      'Tests store checks as data. A runner evaluates the status, headers, JSON fields and timing without executing user-written Python.',
     example:
-      'A study group can post a voice note, vote on the next session and revisit the original discussion after the poll closes.',
+      'A collection can create an order, extract its ID and use it in a second request to check the saved order.',
     technical: [
       [
-        'Conversation history',
-        'Each timeline entry is a Post linked to a room. Attachments and polls belong to the post. Pagination loads older messages in batches so a long conversation stays manageable.',
+        'Request chaining',
+        'The runner resolves environment variables before each HTTPX request. Extraction rules copy response values into later steps. Each collection can stop on failure or continue to collect more results.',
       ],
       [
-        'Voting rules',
-        'A poll accepts two to six options. Members can change their vote while it’s open. Once the creator or a moderator closes the poll, further votes are blocked.',
+        'Scheduled runs',
+        'Celery workers run collections in the background with Redis as the broker. A database lock on the schedule prevents two workers from dispatching the same run.',
       ],
       [
-        'Browser interaction',
-        'Django templates render the room. JavaScript handles attachment previews and voice recording. Reactions use small JSON responses so the conversation stays in place.',
+        'Result inspection',
+        'Each run keeps its execution history. The dashboard compares pass rates and average response times, and a side-by-side view helps trace a regression to a specific request.',
       ],
     ],
-    flow: ['Room', 'Posts', 'Timeline'],
-    code: 'https://github.com/rhutik123/StudyBud',
-  },
-  {
-    title: 'HomePilot',
-    art: 'bills',
-    summary: 'Shared household bills',
-    stack: 'Django · Django REST Framework · Celery · Redis',
-    problem:
-      'When several people share bills, it’s easy to miss a due date or pay the same bill twice.',
-    contribution:
-      'I built a shared workspace for assigning bills, tracking partial payments and scheduling reminders.',
-    decision:
-      'Each recurring bill has a unique schedule and billing period. Retrying a background job can’t create a second bill for the same period.',
-    example:
-      'Two people can pay different parts of one bill. The household sees how much each paid and the balance still due.',
-    technical: [
-      [
-        'Document intake',
-        'HomePilot reads embedded PDF text and uses Tesseract OCR for scans. A configurable extractor, including Gemini, proposes fields for review. Matching provider, amount and due date trigger a duplicate warning.',
-      ],
-      [
-        'Payment ledger',
-        'The ledger derives the outstanding balance from individual payments and reversals. Transactions and row locks protect balance updates when two members record payments at the same time.',
-      ],
-      [
-        'Reminder delivery',
-        'Celery handles scheduled work through Redis. Reminder milestones include seven, three and one day before the due date. Members choose which milestones and delivery channels they want.',
-      ],
-    ],
-    flow: ['Schedule', 'Worker', 'Bill'],
-    code: 'https://github.com/rhutik123/HomePilot',
-  },
-  {
-    title: 'InsightLab',
-    art: 'forecast',
-    summary: 'Data exploration and forecasting',
-    stack: 'Django · Pandas · scikit-learn',
-    problem:
-      'Comparing forecasts is difficult when each model uses a different slice of historical data.',
-    contribution:
-      'I built a workspace to clean uploaded datasets, chart patterns, investigate anomalies and export PDF reports.',
-    decision:
-      'I split observations by date and evaluate each model on the same later period. This keeps future observations out of training.',
-    example:
-      'For a monthly sales forecast, the workspace can compare a trained model with the simple prediction that next month will match the last one.',
-    technical: [
-      [
-        'Data preparation',
-        'The workspace accepts CSV, Excel and JSON files. Users can inspect columns, clean records and review unusual observations against a rolling historical baseline.',
-      ],
-      [
-        'Forecast features',
-        'Linear regression and random forest models use prior observations and calendar features. For a multi-step forecast, each predicted value feeds into the next step.',
-      ],
-      [
-        'Model evaluation',
-        'A last-value forecast sets the baseline. Mean absolute error shows the typical miss in the original units. Root mean squared error gives larger misses more weight.',
-      ],
-    ],
-    flow: ['Dataset', 'Models', 'Forecast'],
-    code: 'https://github.com/rhutik123/InsightLab',
+    flow: ['Request', 'Checks', 'History'],
+    code: 'https://github.com/rhutik123/TestPilot',
+    restricted: true,
   },
   {
     title: 'SignaVision AI',
@@ -179,5 +119,125 @@ export const projects = [
     ],
     flow: ['Image', 'CNN', 'Scores'],
     code: 'https://github.com/rhutik123/SignaVision-AI',
+  },
+  {
+    title: 'DataForge',
+    art: 'forge',
+    summary: 'Synthetic data generation',
+    stack: 'Django · Python · Faker · SQLite · Tailwind CSS',
+    problem:
+      'Finding realistic datasets that match specific schemas, relational constraints or edge-case data issues is difficult.',
+    contribution:
+      'I built a synthetic data platform to design schemas, generate multi-table datasets, simulate imperfections and export files.',
+    decision:
+      'Python generators, batch processing and streaming exporters keep memory usage bounded even when generating up to ten million rows.',
+    example:
+      'A user can define related tables with foreign keys, inject missing values or duplicates, save the random seed and export to CSV, JSON or XLSX.',
+    technical: [
+      [
+        'Schema and relations',
+        'Supports domain templates and custom schemas with column types, ranges and distributions. Relational generation models primary keys, foreign keys and one-to-one, one-to-many and many-to-many links.',
+      ],
+      [
+        'Quality simulation',
+        'Can intentionally inject missing values, duplicate records, numerical outliers, invalid emails and broken foreign keys for testing data pipelines and dashboards.',
+      ],
+      [
+        'Streaming and seeds',
+        'Batch processing and disk-backed relationship lookups support large jobs across five export formats. Named random seeds can be saved and reused for reproducible runs.',
+      ],
+    ],
+    flow: ['Schema', 'Forge', 'Export'],
+    code: 'https://github.com/rhutik123/DataForge',
+  },
+  {
+    title: 'RecallBox',
+    art: 'knowledge',
+    summary: 'Personal knowledge workspace',
+    stack: 'Django · Python · SQLite · JavaScript',
+    problem:
+      'Standard note apps keep notes isolated in folders, making it hard to see how concepts, code snippets and links relate.',
+    contribution:
+      'I built a personal knowledge workspace with typed notes, tags, revision history and an interactive Knowledge Graph.',
+    decision:
+      'Explicit note-to-note links power both incoming and outgoing connection panels and a force-directed graph view.',
+    example:
+      'A developer can save a code snippet, tag it, link it to a concept note, explore the graph and restore an earlier revision if needed.',
+    technical: [
+      [
+        'Typed knowledge items',
+        'Supports text notes, code snippets with associated programming languages, and external links. Notes can be tagged, archived, searched by title or content and filtered by type.',
+      ],
+      [
+        'Knowledge Graph',
+        'An interactive force-directed graph visualizes relationships between linked notes so users can trace connected ideas across their library.',
+      ],
+      [
+        'Revision history',
+        'Edits record previous versions of a note, allowing users to review changes over time and restore earlier content.',
+      ],
+    ],
+    flow: ['Capture', 'Link', 'Graph'],
+    code: 'https://github.com/rhutik123/RecallBox',
+  },
+  {
+    title: 'StudyBud',
+    art: 'rooms',
+    summary: 'Collaborative study rooms',
+    stack: 'Django · SQLite · Tailwind CSS · JavaScript',
+    problem:
+      'In a busy study group, shared files and polls can get separated from the discussion that explains them.',
+    contribution:
+      'I built topic-based rooms where learners can post questions, share resources and vote in polls.',
+    decision:
+      'Text, files and polls share a common post model. Each room can show them in one chronological conversation.',
+    example:
+      'A study group can post a voice note, vote on the next session and revisit the original discussion after the poll closes.',
+    technical: [
+      [
+        'Conversation history',
+        'Each timeline entry is a Post linked to a room. Attachments and polls belong to the post. Pagination loads older messages in batches so a long conversation stays manageable.',
+      ],
+      [
+        'Voting rules',
+        'A poll accepts two to six options. Members can change their vote while it’s open. Once the creator or a moderator closes the poll, further votes are blocked.',
+      ],
+      [
+        'Browser interaction',
+        'Django templates render the room. JavaScript handles attachment previews and voice recording. Reactions use small JSON responses so the conversation stays in place.',
+      ],
+    ],
+    flow: ['Room', 'Posts', 'Timeline'],
+    code: 'https://github.com/rhutik123/StudyBud',
+  },
+  {
+    title: 'InsightLab',
+    art: 'forecast',
+    summary: 'Data exploration and forecasting',
+    stack: 'Django · Pandas · scikit-learn',
+    problem:
+      'Comparing forecasts is difficult when each model uses a different slice of historical data.',
+    contribution:
+      'I built a workspace to clean uploaded datasets, chart patterns, investigate anomalies and export PDF reports.',
+    decision:
+      'I split observations by date and evaluate each model on the same later period. This keeps future observations out of training.',
+    example:
+      'For a monthly sales forecast, the workspace can compare a trained model with the simple prediction that next month will match the last one.',
+    technical: [
+      [
+        'Data preparation',
+        'The workspace accepts CSV, Excel and JSON files. Users can inspect columns, clean records and review unusual observations against a rolling historical baseline.',
+      ],
+      [
+        'Forecast features',
+        'Linear regression and random forest models use prior observations and calendar features. For a multi-step forecast, each predicted value feeds into the next step.',
+      ],
+      [
+        'Model evaluation',
+        'A last-value forecast sets the baseline. Mean absolute error shows the typical miss in the original units. Root mean squared error gives larger misses more weight.',
+      ],
+    ],
+    flow: ['Dataset', 'Models', 'Forecast'],
+    code: 'https://github.com/rhutik123/InsightLab',
   },
 ]

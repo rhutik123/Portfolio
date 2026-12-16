@@ -533,6 +533,11 @@ main[data-light='Night'] .hero .try:hover {
   text-transform: none;
   letter-spacing: normal;
 }
+@media (min-width: 801px) {
+  .posters[data-count='2'] {
+    grid-template-columns: 1.55fr 1fr;
+  }
+}
 @media (max-width: 800px) {
   .cinema-heading {
     flex-wrap: wrap;
@@ -540,9 +545,14 @@ main[data-light='Night'] .hero .try:hover {
   }
   .reel {
     font-size: 14px;
+    flex-wrap: wrap;
+    gap: 0.5em;
   }
   .reel button {
     padding: 0.45em 0.8em;
+  }
+  .posters[data-count='2'] .poster {
+    grid-column: 1 / -1;
   }
   .poster small {
     display: none;
