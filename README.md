@@ -2,134 +2,146 @@
 
 # Rhutik Bhoir — Interactive Developer Portfolio
 
-**A portfolio built as a small illustrated city. Explore the journey, meet the work, and see how the pieces fit together.**
+### A developer portfolio designed as an illustrated city you can explore.
 
 [![React](https://img.shields.io/badge/React-19-149ECA?logo=react&logoColor=white)](https://react.dev/)
 [![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)](https://vite.dev/)
-[![JavaScript](https://img.shields.io/badge/JavaScript-ESM-F7DF1E?logo=javascript&logoColor=222)](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
-[![License](https://img.shields.io/badge/License-All%20rights%20reserved-lightgrey)](#license)
+[![JavaScript](https://img.shields.io/badge/JavaScript-ES_Modules-F7DF1E?logo=javascript&logoColor=222)](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
+[![Node](https://img.shields.io/badge/Node.js-Compatible-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
+[![Status](https://img.shields.io/badge/Status-Active-success)](#)
 
-[Portfolio](#) · [GitHub](https://github.com/rhutik123) · [LinkedIn](https://linkedin.com/in/rhutik-bhoir-b91442389) · [Résumé](public/Rhutik-Bhoir.pdf)
+[GitHub](https://github.com/rhutik123) · [LinkedIn](https://linkedin.com/in/rhutik-bhoir-b91442389) · [Résumé](public/Rhutik-Bhoir.pdf)
 
 </div>
 
 ---
 
-## About the project
+## Overview
 
-This is the personal portfolio of **Rhutik Bhoir**, a developer focused on backend engineering, Python, Django, APIs, data persistence, and software testing.
+This repository contains the source code for my personal developer portfolio. Instead of using a conventional page of stacked sections, the portfolio is presented as a small illustrated city. Visitors move through the city to discover my introduction, technical interests, an interactive API demonstration, selected projects, experience, education, and contact details.
 
-Rather than presenting the work as a conventional sequence of static sections, the site is designed as an illustrated city that visitors travel through. Scrolling moves the camera across rooftops, a workshop, an API lab, a cinema, a station, and finally a contact area. Each location introduces a different part of the developer's work and background.
+The experience is built with **React 19, JavaScript, and Vite 8**. A custom scroll-driven camera coordinates the scene, while an animated courier character travels between locations. The visual environment is composed from individual image, SVG, and CSS layers.
 
-The experience combines hand-composed artwork, layered scenery, responsive layouts, custom character animation, and practical interactive details. The project is built with React and Vite; the city, camera movement, and animations run in the browser.
+The portfolio is also a frontend engineering project: it includes responsive layouts, keyboard-accessible interactions, reduced-motion support, project case studies, and automated tests for selected application logic.
 
-## The experience
+## Explore the portfolio
 
-| Stop | What you'll find |
+| Area | Content |
 | --- | --- |
-| **Rooftop** | Introduction, developer focus, and a link into the portfolio. |
-| **About** | A short introduction and areas of interest. |
-| **Workshop / Skills** | Backend development, data and persistence, API testing, automation, and workflow tools. |
-| **API Lab** | A simulated order API with example requests and response checks. |
-| **Cinema / Work** | Six illustrated project case studies, presented in two groups. |
-| **Station / Experience** | Internship experience and contributions at Technosistem Pvt. Ltd. |
-| **Education** | Education details. |
-| **Doorway / Contact** | Email, copy-email interaction, GitHub, LinkedIn, and résumé. |
+| **Rooftop / Introduction** | Name, developer introduction, and primary navigation. |
+| **About** | Background and development interests. |
+| **Workshop / Skills** | Backend development, APIs, data, testing, and automation skills. |
+| **API Lab** | Interactive browser-side order API simulation with example response checks. |
+| **Cinema / Selected Work** | Illustrated project posters and detailed project case studies. |
+| **Experience** | Internship experience and work at Technosistem Pvt. Ltd. |
+| **Education** | Academic background. |
+| **Contact** | Email, GitHub, LinkedIn, and résumé links. |
 
 ### Interaction highlights
 
-- **Scroll-driven city journey:** the page uses vertical scrolling as a timeline while the camera travels through a wider illustrated scene.
-- **Animated courier:** an articulated SVG character moves between locations, with walking, jumping, cable, lift, and train-ride movement planned along the route.
-- **City map:** visitors can open a map-style overview of the portfolio locations.
-- **Project case studies:** project posters open detailed views; closing a case study returns focus to its trigger.
-- **Project pagination:** the work area presents projects in two sets, with a control to move between them.
-- **API demonstration:** a browser-only order example demonstrates response handling and five expected test scenarios.
-- **Atmosphere controls:** visitors can change lighting, enable rain, and toggle generated ambient interaction sounds.
-- **Navigation and accessibility:** section links, keyboard focus, Escape-to-close behavior, and reduced-motion handling support navigation beyond pointer interaction.
-- **Responsive presentation:** the scene and content adapt to different viewport sizes.
+- **Scroll-driven navigation:** vertical scrolling advances the camera through a wider illustrated environment.
+- **Animated courier:** an articulated SVG character follows a route through the city, using walking, jumping, and lift movement.
+- **City map:** a map-style overview helps visitors navigate between portfolio locations.
+- **Project case studies:** project posters open detailed views containing the problem, contribution, engineering decisions, examples, and architecture flow.
+- **Project pagination:** the cinema displays projects in groups of three and allows visitors to move between groups.
+- **API demonstration:** a local simulation shows order lookup behavior and five example checks.
+- **Atmosphere controls:** lighting, rain, and ambient interaction sounds can be adjusted in the experience.
+- **Responsive and accessible interaction:** keyboard focus, Escape-to-close behavior, and reduced-motion handling are supported.
 
-> **Note:** The API demonstration is a front-end simulation. It does not make requests to a deployed backend or persist real orders.
+> **Important:** The API Lab is a frontend simulation. It does not connect to a deployed backend, create real orders, or persist order data.
 
-## Project case studies
+## Featured projects
 
-The portfolio currently contains these six projects. Their descriptions, technology labels, case-study content, and repository links are maintained in `src/projects.js`.
+Project content is maintained in [`src/projects.js`](src/projects.js). The current source snapshot contains these six project case studies:
 
-| Project | Focus | Technology shown |
+| Project | Overview | Technology shown |
 | --- | --- | --- |
-| **TestPilot** | Chained API test collections, scheduled runs, and result inspection. | Django, HTTPX, Celery, Redis, HTMX |
-| **CoreCraftr** | PC component compatibility, guided building, and inventory/order workflows. | Django, PostgreSQL, Tailwind CSS, Pytest |
-| **StudyBud** | Collaborative study rooms, shared posts, attachments, and polls. | Django, SQLite, Tailwind CSS, JavaScript |
+| **TestPilot** | API test automation with chained request collections, scheduled runs, and result inspection. | Django, HTTPX, Celery, Redis, HTMX |
+| **CoreCraftr** | Hardware storefront and PC builder with component compatibility checks. | Django, PostgreSQL, Tailwind CSS, Pytest |
+| **StudyBud** | Collaborative study rooms with posts, shared attachments, and polls. | Django, SQLite, Tailwind CSS, JavaScript |
 | **HomePilot** | Shared household bills, payment tracking, document intake, and reminders. | Django, Django REST Framework, Celery, Redis |
 | **InsightLab** | Dataset preparation, exploration, anomaly review, and forecasting. | Django, Pandas, scikit-learn |
-| **SignaVision AI** | Traffic-sign classification, robustness checks, and Grad-CAM visual explanations. | TensorFlow, Keras, OpenCV, Streamlit |
+| **SignaVision AI** | Traffic-sign classification with robustness checks and Grad-CAM explanations. | TensorFlow, Keras, OpenCV, Streamlit |
 
-Project descriptions in the site explain the problem, contribution, key engineering decisions, example workflows, and selected technical details. Some projects may have restricted source access; the portfolio presentation can indicate that instead of exposing a repository link.
+The project descriptions and technology labels are portfolio content, not a claim that every listed technology is part of this portfolio website's own runtime stack.
 
 ## Technology stack
 
-### Frontend
+### Application
 
-- **React 19** — component-based interface and interactive UI state.
-- **JavaScript (ES modules)** — application logic, camera calculations, animation planning, and browser interactions.
-- **Vite 8** — local development server and production build tooling.
-- **CSS** — scene composition, responsive layouts, typography, transitions, and visual effects.
-- **SVG** — illustrated interface elements and the articulated courier character.
-- **WebP assets** — layered scene artwork and visual props.
+- **React 19** — UI components and application state.
+- **JavaScript (ES modules)** — application logic, camera calculations, movement planning, and browser interactions.
+- **Vite 8** — development server and production bundler.
+- **CSS** — scene composition, typography, responsive layout, transitions, and visual effects.
+- **SVG** — vector illustrations and the articulated courier character.
+- **WebP** — layered scene artwork and visual assets.
 
-### Fonts and assets
+### Fonts
 
 - [Anybody](https://fonts.google.com/specimen/Anybody) variable font.
 - [Space Grotesk](https://fonts.google.com/specimen/Space+Grotesk) variable font.
-- Custom illustrations and scene assets stored in `public/` and `src/`.
 
-### Development and tests
+### Testing
 
-- npm for dependency management.
-- Node.js built-in test runner (`node:test`) for unit tests.
-- `assert/strict` for test assertions.
+- Node.js built-in test runner (`node:test`).
+- Node.js strict assertions (`node:assert/strict`).
 
-## How it works
+## Architecture
 
-At a high level, the application is organized around a few cooperating parts:
+The application is a client-side React experience. There is no separate backend service required to run the portfolio.
 
 ```mermaid
 flowchart TD
-    A[Browser entry: index.html] --> B[src/main.jsx]
+    A[Browser: index.html] --> B[src/main.jsx]
     B --> C[React sections and UI]
-    B --> D[useCamera: src/camera.js]
-    D --> E[City layout and section positions]
+    B --> D[src/camera.js]
+    D --> E[Scene layout and camera position]
     D --> F[Courier route planning]
     F --> G[src/stride.js]
     C --> H[src/projects.js]
     C --> I[src/orderDemo.js]
-    C --> J[Illustrations and CSS]
+    C --> J[Scene components and styles]
     J --> K[public WebP assets]
-    J --> L[src CSS and SVG files]
+    J --> L[CSS and SVG assets]
 ```
 
-### Camera and movement
+### Main modules
 
-`src/camera.js` defines the journey stops and calculates the scene layout from the available viewport dimensions. It coordinates the camera position, scroll progress, and the courier's route between sections.
+| File | Responsibility |
+| --- | --- |
+| `src/main.jsx` | Main React application, page sections, navigation, and interactive UI. |
+| `src/camera.js` | Journey stops, scene dimensions, scroll progress, camera positioning, and courier route coordination. |
+| `src/stride.js` | Character movement planning, foot placement, stride transitions, jumps, and lift movement. |
+| `src/projects.js` | Project summaries, technology labels, case-study content, architecture flow, and repository visibility. |
+| `src/orderDemo.js` | Local simulated order lookup and example response-checking logic. |
+| `src/Scenery.jsx` | City scenery, train, project poster artwork, and visual props. |
+| `src/Courier.jsx` | Courier character and articulated SVG rig. |
+| `src/Districts.jsx` | District scenes, map, education, and house-related components. |
+| `src/Architecture.jsx` | Architecture diagram components used in project case studies. |
+| `src/*.css` | Scene layout, typography, responsive rules, and visual styling. |
+| `tests/` | Automated tests for the order simulation and courier movement logic. |
 
-`src/stride.js` contains reusable movement-planning logic. It calculates character poses along a path and supports movement modes used by the scene, including jumps and lifts. The tests verify foot placement, direction changes, and movement transitions.
+### Camera and courier movement
 
-### Projects and case studies
+`src/camera.js` treats the page's vertical scroll position as progress through a larger city scene. It calculates the position of the camera and coordinates the courier's route between scene locations.
 
-`src/projects.js` is the content source for the project cinema. The UI reads this array to render project posters and case-study details. The `art` value selects the corresponding poster illustration in `src/Scenery.jsx`, while `flow` supplies the case-study architecture flow.
+`src/stride.js` contains reusable movement-planning functions. It calculates character poses along a path and supports movement transitions used by the scene. The tests check foot placement, direction changes, jumps, and lift transitions.
 
-### API demo
+### Project cinema
 
-`src/orderDemo.js` contains the simulated order lookup and response-checking logic. The API lab in the interface calls this local module; it is not a real server endpoint. Its expected behavior is covered by `tests/orderDemo.test.js`.
+`src/projects.js` is the content source for the project cinema. The application reads the exported `projects` array to render posters and case studies. The `art` field selects an illustration supported by `posterSubjects` in `src/Scenery.jsx`; the `flow` field supplies the project's high-level architecture flow. The order of entries in the array controls their display order.
+
+### API Lab
+
+`src/orderDemo.js` implements an in-browser order lookup simulation. It returns sample responses for authentication, authorization, invalid identifiers, and missing orders. The test panel runs five expected checks. This module is intentionally local and is not an HTTP API server.
 
 ## Getting started
 
 ### Prerequisites
 
-Install:
-
-- [Node.js](https://nodejs.org/) (use a current version compatible with Vite 8).
-- npm, which is included with Node.js.
-- Git, if you plan to clone the repository.
+- [Node.js](https://nodejs.org/) with a version compatible with Vite 8.
+- npm (included with Node.js).
+- Git (only required if cloning the repository).
 
 ### 1. Clone the repository
 
@@ -144,165 +156,164 @@ cd Portfolio
 npm ci
 ```
 
-`npm ci` installs the exact dependency versions recorded in `package-lock.json`.
+`npm ci` installs the dependency versions recorded in `package-lock.json`.
 
-### 3. Start the development server
+### 3. Run the development server
 
 ```bash
 npm run dev
 ```
 
-Open the local URL printed by Vite in your browser (typically `http://localhost:5173`). The development server supports hot module replacement while you edit the source.
+Open the local address printed by Vite in your terminal. The default address is usually:
 
-## Available commands
+```text
+http://localhost:5173
+```
+
+Vite's development server provides hot module replacement while you edit the source files.
+
+## Available scripts
 
 | Command | Description |
 | --- | --- |
-| `npm run dev` | Start the Vite development server. |
-| `npm run build` | Build the optimized static site into `dist/`. |
-| `npm run preview` | Serve the production build locally for a final check. |
-| `node --test` | Run the Node.js test files in `tests/`. |
+| `npm run dev` | Start the local Vite development server. |
+| `npm run build` | Generate the optimized production site in `dist/`. |
+| `npm run preview` | Preview the production build locally. |
+| `node --test` | Run the automated Node.js tests in `tests/`. |
 
-Example production check:
+There is no `npm test` script defined in the current `package.json`; use `node --test` to run the tests.
+
+### Create a production build
 
 ```bash
 npm run build
 npm run preview
 ```
 
-There is currently no dedicated `npm test` script in `package.json`; run the tests with `node --test`.
+The generated `dist/` directory contains the static files that can be deployed to a static hosting provider.
+
+## Testing
+
+Run the automated tests with:
+
+```bash
+node --test
+```
+
+The current tests cover:
+
+**Order simulation (`tests/orderDemo.test.js`)**
+- Successful order lookup by the owner.
+- Authentication and authorization failures.
+- Invalid order identifiers.
+- Missing orders.
+- The five expected example checks shown in the API Lab.
+
+**Courier movement (`tests/stride.test.js`)**
+- Foot placement across stride changes in both directions.
+- Alternating foot placement while walking across a surface.
+- Jump crouching, foot tucking, and landing.
+- Lift transitions between walking surfaces.
 
 ## Repository structure
 
 ```text
 .
 ├── public/
-│   ├── Rhutik-Bhoir.pdf       # Résumé served by the portfolio
-│   └── *.webp                # Layered scene artwork and illustrations
+│   ├── Rhutik-Bhoir.pdf       # Résumé linked from the portfolio
+│   └── *.webp                # City, character, and scene artwork
 ├── src/
-│   ├── main.jsx               # React application and page sections
-│   ├── Architecture.jsx       # Architecture illustration components
-│   ├── Courier.jsx            # Courier character and articulated SVG rig
-│   ├── Districts.jsx          # District, education, map, and house scenes
-│   ├── Scenery.jsx             # City scenery, train, posters, and props
-│   ├── camera.js              # Journey stops, camera, and scene layout
-│   ├── stride.js              # Character movement and stride planning
-│   ├── projects.js             # Project data and case-study content
-│   ├── orderDemo.js            # Local simulated order API and checks
-│   ├── *.css                   # Scene, layout, typography, and responsive styles
-│   └── *.svg                   # Additional vector illustrations
+│   ├── main.jsx              # Main React application
+│   ├── Architecture.jsx      # Project architecture visuals
+│   ├── Courier.jsx           # Articulated courier character
+│   ├── Districts.jsx         # District, map, education, and house scenes
+│   ├── Scenery.jsx           # City scenery, train, posters, and props
+│   ├── camera.js             # Scroll-driven camera and route logic
+│   ├── stride.js             # Courier movement planning
+│   ├── projects.js           # Project and case-study data
+│   ├── orderDemo.js          # Local API demonstration logic
+│   ├── *.css                 # Layout, scene, typography, and responsive styles
+│   └── *.svg                 # Vector illustrations
 ├── tests/
-│   ├── orderDemo.test.js       # API demo behavior tests
-│   └── stride.test.js          # Courier movement tests
-├── FRONTEND.md                # Frontend implementation and art notes
-├── index.html                 # HTML entry point and page metadata
-├── package.json               # Dependencies and npm scripts
-└── package-lock.json           # Locked dependency tree
+│   ├── orderDemo.test.js     # API simulation tests
+│   └── stride.test.js        # Courier movement tests
+├── FRONTEND.md               # Additional frontend and art implementation notes
+├── index.html                # HTML entry point and metadata
+├── package.json              # Dependencies and scripts
+└── package-lock.json         # Locked dependency tree
 ```
 
-## Updating the portfolio
+## Customizing the portfolio
 
-The project is designed so that much of the portfolio content can be changed without rewriting the scene layout.
-
-### Add, edit, or reorder projects
+### Add, edit, or reorder a project
 
 1. Open `src/projects.js`.
-2. Add or edit an object in the exported `projects` array.
-3. Set the `title`, `summary`, and `stack` values.
-4. Update `problem`, `contribution`, `decision`, and `example` to describe the project clearly.
-5. Edit the `technical` array to add or revise the case-study sections.
-6. Update `flow` to describe the project's high-level architecture.
-7. Set `code` to the repository URL when it can be shared. Use `restricted: true` when the repository should not be presented as publicly accessible.
-8. Set `art` to a supported poster subject from `posterSubjects` in `src/Scenery.jsx`.
-9. Save the file and check the cinema view at desktop and mobile widths.
+2. Add a project object to the exported `projects` array, or edit an existing entry.
+3. Update `title`, `summary`, and `stack`.
+4. Describe the project using `problem`, `contribution`, `decision`, and `example`.
+5. Add or revise the `technical` sections.
+6. Set `flow` to the short sequence used by the architecture visual.
+7. Set `code` to the repository URL when it can be shared. Use `restricted: true` for a repository that should not be presented as publicly accessible.
+8. Set `art` to a supported poster subject defined in `src/Scenery.jsx`.
+9. Run the site and verify the poster, case study, links, and responsive layout.
 
-The order of objects in `projects` controls their display order. The current interface presents the six projects in two sets of three.
+The project array controls display order. The current cinema component displays up to three projects at a time and uses pagination when more projects are available.
 
-### Update the résumé
+### Update résumé and profile details
 
-Replace `public/Rhutik-Bhoir.pdf` with the latest résumé, keeping the same filename so the existing links continue to work. Check the résumé links in both the navigation and contact section after replacing it.
+- Replace `public/Rhutik-Bhoir.pdf` with the updated résumé, keeping the same filename so existing links continue to work.
+- Review the introduction, skills, experience, education, and contact content in `src/main.jsx` and the related scene components.
+- Verify email, GitHub, LinkedIn, and résumé links before publishing.
 
-### Update skills and experience
+### Update artwork
 
-The skills and work summary are currently defined near the top of `src/main.jsx`. The internship and education content is rendered in the relevant sections of that file and the scene components imported from `src/Districts.jsx`.
+- Add image assets to `public/` and reference them using the existing asset paths.
+- Keep transparent padding consistent when replacing character or scene sprites.
+- Preserve reference dimensions and alignment for layered portrait artwork.
+- Check the scene at desktop and mobile widths after changing any illustration.
 
-### Replace artwork
+The city is composed of independent visual layers, so changing one image can affect alignment with adjacent elements. See [`FRONTEND.md`](FRONTEND.md) for additional camera, art, courier, and layout notes.
 
-- Place image assets in `public/` and reference them using the existing asset naming pattern.
-- Keep transparent padding tight when replacing character or scene sprites.
-- Preserve the reference dimensions and alignment for layered portrait artwork.
-- Check responsive positioning after changing any illustration.
+## Deployment
 
-The scene uses independent visual layers, so replacing one asset may affect alignment with neighboring elements. `FRONTEND.md` contains additional implementation notes about artwork, the courier, portrait layers, and layout review.
+The project builds to a static `dist/` directory and does not require a backend server for the portfolio experience.
 
-## Testing and quality checks
+For a typical Vite deployment:
 
-Run the test suite with:
+| Setting | Value |
+| --- | --- |
+| Framework preset | Vite |
+| Install command | `npm install` or `npm ci` |
+| Build command | `npm run build` |
+| Output directory | `dist` |
 
-```bash
-node --test
-```
+Connect the Git repository to a static hosting platform, configure the build settings, and deploy. Subsequent pushes to the configured production branch can trigger new deployments, depending on the hosting provider's Git integration.
 
-The existing tests cover:
+## Accessibility and responsive review
 
-- **Order demo:** successful owner lookup, authentication and authorization failures, invalid identifiers, missing orders, and the five displayed example checks.
-- **Courier movement:** foot placement across stride changes, movement in both directions, jumps, and lift transitions.
+Before publishing changes, check:
 
-Before publishing, manually review:
-
-- Wide desktop and narrow mobile layouts.
+- Wide desktop, tablet, and narrow mobile layouts.
 - Navigation links, direct section hashes, and browser back/forward behavior.
-- Keyboard tab order and focus visibility.
+- Keyboard tab order and visible focus states.
 - Opening and closing project case studies, including focus restoration.
 - Forward and reverse scrolling through the city.
 - Window resizing and scene alignment.
 - Reduced-motion behavior.
-- Readability and contrast at each stop.
-- Email, GitHub, LinkedIn, and résumé links.
+- Text readability and contrast at each location.
 
-## Build and deployment
+## Additional documentation
 
-Create the production build:
-
-```bash
-npm run build
-```
-
-Vite writes the generated static site to `dist/`. The contents of this directory can be deployed to a static hosting provider that supports single-page application routing or serves the generated `index.html` entry point.
-
-To verify the production output locally:
-
-```bash
-npm run preview
-```
-
-No backend service or environment variables are required by the portfolio frontend as currently implemented. The API lab is simulated in the browser. If a real backend is connected in the future, document its setup, environment variables, and deployment separately.
-
-## Accessibility and motion
-
-The portfolio includes keyboard-oriented navigation behavior, semantic section structure, focus handling for project dialogs, and a reduced-motion presentation. When changing animations or interactions, preserve these behaviors and test with a keyboard as well as a pointer. Avoid making essential information available only through animation.
-
-## Further documentation
-
-For additional implementation notes—especially the camera journey, scene artwork, courier rig, order demo, and visual review checklist—see [`FRONTEND.md`](FRONTEND.md).
-
-## Contact
-
-**Rhutik Bhoir**
-
-- Email: [rhutikbhoir@gmail.com](mailto:rhutikbhoir@gmail.com)
-- GitHub: [github.com/rhutik123](https://github.com/rhutik123)
-- LinkedIn: [linkedin.com/in/rhutik-bhoir-b91442389](https://linkedin.com/in/rhutik-bhoir-b91442389)
-- Résumé: [`public/Rhutik-Bhoir.pdf`](public/Rhutik-Bhoir.pdf)
+[`FRONTEND.md`](FRONTEND.md) contains focused notes about the camera journey, city composition, courier animation, artwork alignment, and review process.
 
 ## License
 
-No open-source license is currently included in this repository. Unless a license is added, the source code and original artwork remain subject to their respective copyright holders; do not assume permission to reuse or redistribute them.
+This repository is a personal portfolio project. Unless a separate license is added, the source code, design, illustrations, and other original assets are reserved by the author. Third-party libraries and fonts remain subject to their respective licenses.
 
 ---
 
 <div align="center">
 
-**Thanks for exploring. Take the scenic route.**
+**Designed and built by Rhutik Bhoir**
 
 </div>
