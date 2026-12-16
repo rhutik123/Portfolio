@@ -1434,33 +1434,110 @@ main[data-stop='experience'] .skyline {
   left: 35%;
 }
 .experience {
-  padding-bottom: calc(13vh + 10vw);
-  display: grid;
-  grid-template-columns: 43% 1fr;
-  align-content: start;
-  gap: 0.6em 5%;
+  padding-bottom: calc(11vh + 10vw);
+  display: block;
 }
 .experience h2 {
-  grid-column: 1;
-  font-size: min(7.3vw, 11vh);
+  font-size: min(5vw, 7.6vh);
+  margin-bottom: 0.25em;
 }
-.experience h3,
-.experience > p {
-  grid-column: 1;
+.experience-cards {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: clamp(14px, 2vw, 26px);
+  align-items: stretch;
 }
-.experience .route {
-  grid-row: 1/5;
-  grid-column: 2;
-  width: auto;
+.exp-card {
+  background: linear-gradient(155deg, #0b3941eb, #072831f5);
+  border: 2px solid #489b8d;
+  border-top: 5px solid #79bda6;
+  border-radius: 14px;
+  padding: clamp(11px, 1.35vw, 20px);
+  color: var(--cream);
+  box-shadow: 0 7px 0 #051c23;
+  display: flex;
+  flex-direction: column;
+}
+.exp-card[data-accent='gold'] {
+  border-top-color: #ffb447;
+  box-shadow:
+    0 7px 0 #051c23,
+    0 0 0 1px #ffb44733;
+}
+.exp-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4em 0.7em;
+  margin-bottom: 0.45em;
+}
+.exp-company {
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: clamp(11px, 0.9vw, 15px);
+  color: #79bda6;
+}
+.exp-card[data-accent='gold'] .exp-company {
+  color: #ffc96b;
+}
+.exp-tag {
+  font-size: clamp(11px, 0.78vw, 13px);
+  font-weight: 700;
+  padding: 0.18em 0.6em;
+  border-radius: 999px;
+  background: #06222a;
+  border: 1px solid #489b8d88;
+  color: #bfe6d5;
+}
+.exp-card[data-accent='gold'] .exp-tag {
+  border-color: #ffb44788;
+  color: #ffe2a8;
+}
+.exp-card h3 {
+  font-size: clamp(17px, 1.48vw, 25px);
+  line-height: 1.15;
+  margin-bottom: 0.25em;
+  color: var(--cream);
+}
+.exp-meta {
+  margin: 0 0 0.55em;
+  font-size: clamp(12px, 0.88vw, 15px);
+  color: #cde8dc;
+}
+.exp-meta b {
+  color: #ffd177;
+}
+.exp-groups {
+  display: grid;
+  gap: 0.38em;
+}
+.exp-cat {
+  margin: 0 0 0.16em;
+  font-size: clamp(10.5px, 0.78vw, 12.5px);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #8fd2bc;
+}
+.exp-card[data-accent='gold'] .exp-cat {
+  color: #ffd07b;
+}
+.exp-list {
   margin: 0;
-  transform: none;
-  background: none;
-  font-size: clamp(15px, 1.22vw, 23px);
+  padding-left: 1.1em;
+  display: grid;
+  gap: 0.24em;
+  font-size: clamp(12px, 0.86vw, 14.5px);
+  line-height: 1.32;
+  color: #f6ead0;
 }
-.experience .route div {
-  transform: none;
-  padding: 0 0 0 1.5em;
-  margin: 0 0 1.2em;
+.exp-list li::marker {
+  color: #79bda6;
+}
+.exp-card[data-accent='gold'] .exp-list li::marker {
+  color: #ffb447;
 }
 .experience .route div:before {
   top: 10px;
@@ -1587,7 +1664,7 @@ main[data-stop='experience'] .skyline {
     background: none;
   }
   .experience {
-    padding-top: max(110px, 15vh);
+    padding-top: max(72px, 9.5vh);
   }
   .lift {
     z-index: 1;

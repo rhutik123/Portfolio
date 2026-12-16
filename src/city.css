@@ -395,14 +395,8 @@
   border-width: 0 0 3px 3px;
 }
 .world .experience {
-  padding-bottom: calc(10vh + 10vw + 69px);
-  padding-top: max(82px, 12vh);
-}
-.world .experience .route {
-  margin-top: 0;
-}
-.world .experience .route div {
-  margin-bottom: 0.95em;
+  padding-bottom: calc(10vh + 9vw + 24px);
+  padding-top: max(74px, 9.5vh);
 }
 @media (min-width: 801px) and (max-aspect-ratio: 1/1) {
   .hero,
@@ -470,11 +464,10 @@
   }
   .world .experience {
     display: block;
-    padding-top: 14vh;
+    padding-top: 12vh;
   }
-  .world .experience .route {
-    margin: 5vh 2vw;
-    font-size: 2.15vw;
+  .experience-cards {
+    grid-template-columns: 1fr;
   }
   .station .train {
     left: 0;
@@ -549,10 +542,11 @@
   }
   .world .experience {
     padding-top: 78px;
-    padding-bottom: calc(10svh + 12vw + 68px);
+    padding-bottom: calc(10svh + 12vw + 92px);
   }
-  .world .experience .route {
-    margin-top: 22px;
+  .experience-cards {
+    grid-template-columns: 1fr;
+    gap: 14px;
   }
   .canopy {
     height: calc(12vw + 57px);
@@ -631,9 +625,7 @@
     padding-top: 54px;
   }
   .world .experience {
-    display: grid;
-    grid-template-columns: 37% 1fr;
-    gap: 4px 5%;
+    display: block;
     padding-bottom: calc(9vh + 10vw + 45px);
   }
   .world .experience h2,
@@ -641,18 +633,15 @@
     font-size: 9vh;
     margin-bottom: 6px;
   }
-  .experience h3 {
-    font-size: 18px;
+  .exp-card {
+    padding: 10px 14px;
   }
-  .experience > p {
-    font-size: 14px;
+  .exp-card h3 {
+    font-size: 16px;
   }
-  .world .experience .route {
-    font-size: 13px;
-    margin: 0;
-  }
-  .world .experience .route div {
-    margin-bottom: 6px;
+  .exp-list,
+  .exp-meta {
+    font-size: 12px;
   }
   .canopy {
     height: calc(10vw + 45px);

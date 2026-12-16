@@ -29,19 +29,65 @@ const skills = [
     'JSON assertions, failure cases and mock responses',
   ],
 ]
-const work = [
-  [
-    'Web development',
-    'I implemented backend features and connected components in web applications.',
-  ],
-  [
-    'Reporting & automation',
-    'I helped automate invoices and recurring reports, and organised dispatch data for daily reporting.',
-  ],
-  [
-    'Testing & support',
-    'I debugged issues for internal users, supported deployments and documented fixes.',
-  ],
+const experiences = [
+  {
+    company: 'OM SAI ENTERPRISES',
+    tag: 'Construction & Development',
+    position: 'Software Developer & Project Maintainer',
+    duration: 'Approximately 2 years',
+    project: 'PropNexus · Business Management / CRM',
+    accent: 'gold',
+    groups: [
+      {
+        label: 'Application Development',
+        items: [
+          'Independently developed and delivered PropNexus, tailored to operational requirements.',
+          'Translated business needs into structured application workflows and features.',
+        ],
+      },
+      {
+        label: 'Application Maintenance',
+        items: [
+          'Managed the application across ~2 years of continued use with regular updates.',
+          'Maintained existing functionality while accommodating evolving requirements.',
+        ],
+      },
+      {
+        label: 'Technical Problem Solving',
+        items: [
+          'Investigated reported issues, resolved problems, and refined features post-delivery.',
+        ],
+      },
+    ],
+  },
+  {
+    company: 'Technosistem Pvt. Ltd.',
+    tag: 'Internship',
+    position: 'Junior Technology Developer Intern',
+    duration: 'November 2025 – April 2026',
+    accent: 'seafoam',
+    groups: [
+      {
+        label: 'Backend Development',
+        items: [
+          'Implemented backend functionality and supporting business logic for web applications.',
+        ],
+      },
+      {
+        label: 'Automation & Data Processing',
+        items: [
+          'Helped automate invoice generation and recurring reporting workflows.',
+          'Organised dispatch data into structured workflows for daily reporting.',
+        ],
+      },
+      {
+        label: 'Testing & Technical Support',
+        items: [
+          'Debugged internal user issues, supported deployments, and documented fixes.',
+        ],
+      },
+    ],
+  },
 ]
 
 function Art({ name, className = name }) {
@@ -408,42 +454,79 @@ function CopyEmail() {
   )
 }
 
+function WeatherControls({ lighting, switchLight, rain, toggleRain }) {
+  return (
+    <div className="env-controls" role="group" aria-label="Environment controls">
+      <button
+        type="button"
+        className="env-btn"
+        onClick={toggleRain}
+        aria-pressed={rain}
+        aria-label={rain ? 'Turn rain off' : 'Turn rain on'}
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M6.5 15.5a4 4 0 0 1-.5-7.95A5.5 5.5 0 0 1 16.7 6.4 3.8 3.8 0 0 1 18 13.8" />
+          <path d="M9 18.5l-1 2.5m4.5-2.5-1 2.5m4.5-2.5-1 2.5" />
+        </svg>
+        <span>Rain {rain ? 'on' : 'off'}</span>
+      </button>
+      <button
+        type="button"
+        className="env-btn"
+        onClick={switchLight}
+        data-mode={lighting}
+        aria-label={`Lighting mode: ${lighting}. Click to switch.`}
+      >
+        {lighting === 'Night' ? (
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M19.5 14.5A7.5 7.5 0 0 1 9.5 4.5a7.5 7.5 0 1 0 10 10Z" />
+          </svg>
+        ) : lighting === 'Day' ? (
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+            <circle cx="12" cy="12" r="4.2" />
+            <path d="M12 2.5v2.2m0 14.6v2.2M4.9 4.9l1.6 1.6m11 11 1.6 1.6M2.5 12h2.2m14.6 0h2.2M4.9 19.1l1.6-1.6m11-11 1.6-1.6" />
+          </svg>
+        ) : (
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M12 3v2m6.4 1.6-1.4 1.4M3 16h18M7 16a5 5 0 0 1 10 0" />
+          </svg>
+        )}
+        <span>Light · {lighting}</span>
+      </button>
+    </div>
+  )
+}
+
 function App() {
-  const { active: current, city } = useCamera()
+  const { active: current, city, goTo } = useCamera()
   const [map, setMap] = useState(false)
   const showMap = () => setMap(true)
-  const [lighting, setLighting] = useState(() =>
-    new URLSearchParams(location.search).get('light') === 'night'
-      ? 'Night'
-      : 'Auto',
-  )
-  const [rain, toggleRain] = useState(false)
-  const [sound, setSound] = useState(false)
-  const audio = useRef(null)
-  function toggleSound() {
-    if (!sound) {
-      audio.current ??= new AudioContext()
-      audio.current.resume()
-    }
-    setSound(!sound)
+  function navigateTo(id) {
+    setMap(false)
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        goTo(id)
+      })
+    })
   }
-  useLayoutEffect(() => {
-    if (!sound) return
-    const ctx = audio.current
-    const gain = ctx.createGain()
-    gain.connect(ctx.destination)
-    gain.gain.setValueAtTime(0.035, ctx.currentTime)
-    gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.72)
-    for (const hz of [330, 495, 660]) {
-      const note = ctx.createOscillator()
-      note.frequency.value = hz * (current % 2 ? 1.125 : 1)
-      note.connect(gain)
-      note.start()
-      note.stop(ctx.currentTime + 0.75)
-    }
-    return () => gain.disconnect()
-  }, [current, sound])
-  useLayoutEffect(() => () => audio.current?.close(), [])
+  const [lighting, setLighting] = useState(() => {
+    const param = new URLSearchParams(location.search).get('light')
+    if (param === 'night') return 'Night'
+    if (param === 'day') return 'Day'
+    try {
+      const saved = localStorage.getItem('portfolio-light')
+      if (saved === 'Auto' || saved === 'Day' || saved === 'Night') return saved
+    } catch {}
+    return 'Auto'
+  })
+  function switchLight() {
+    const next = { Auto: 'Day', Day: 'Night', Night: 'Auto' }[lighting]
+    setLighting(next)
+    try {
+      localStorage.setItem('portfolio-light', next)
+    } catch {}
+  }
+  const [rain, toggleRain] = useState(false)
   return (
     <>
       <svg
@@ -512,18 +595,17 @@ function App() {
         </defs>
       </svg>
       <Header current={current} showMap={showMap} />
+      <WeatherControls
+        lighting={lighting}
+        switchLight={switchLight}
+        rain={rain}
+        toggleRain={() => toggleRain((r) => !r)}
+      />
       {map && (
         <CityMap
-          lighting={lighting}
-          switchLight={() =>
-            setLighting({ Auto: 'Day', Day: 'Night', Night: 'Auto' }[lighting])
-          }
-          rain={rain}
-          toggleRain={() => toggleRain(!rain)}
-          sound={sound}
-          toggleSound={toggleSound}
           current={current}
           onClose={() => setMap(false)}
+          onNavigate={navigateTo}
         />
       )}
       <div className="timeline" aria-hidden="true">
@@ -701,17 +783,40 @@ function App() {
                 <Landing />
               </div>
               <h2>Experience</h2>
-              <h3>Junior Technology Developer Intern</h3>
-              <p>
-                Technosistem Pvt. Ltd. <br />
-                Nov 2025 – Apr 2026
-              </p>
-              <div className="route">
-                {work.map(([name, detail]) => (
-                  <div key={name}>
-                    <h4>{name}</h4>
-                    <p>{detail}</p>
-                  </div>
+              <div className="experience-cards">
+                {experiences.map((exp) => (
+                  <article
+                    key={exp.company}
+                    className="exp-card"
+                    data-accent={exp.accent}
+                  >
+                    <div className="exp-head">
+                      <span className="exp-company">{exp.company}</span>
+                      <span className="exp-tag">{exp.tag}</span>
+                    </div>
+                    <h3>{exp.position}</h3>
+                    <p className="exp-meta">
+                      <span>{exp.duration}</span>
+                      {exp.project && (
+                        <>
+                          {' · '}
+                          <b>{exp.project}</b>
+                        </>
+                      )}
+                    </p>
+                    <div className="exp-groups">
+                      {exp.groups.map((group) => (
+                        <div key={group.label} className="exp-group">
+                          <h4 className="exp-cat">{group.label}</h4>
+                          <ul className="exp-list">
+                            {group.items.map((item) => (
+                              <li key={item}>{item}</li>
+                            ))}
+                          </ul>
+                        </div>
+                      ))}
+                    </div>
+                  </article>
                 ))}
               </div>
             </section>

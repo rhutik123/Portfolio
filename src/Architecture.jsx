@@ -196,8 +196,8 @@ export function Architecture({ city }) {
             strokeWidth="16"
           />
           <path d={`M0 -20H${exit - liftX}`} stroke="#81c2aa" />
-          {[1.16, 2.86].map((offset, index) => {
-            const w = (exit - city.stationX) / 4.25
+          {[1.25, 3.25].map((offset, index) => {
+            const w = (exit - city.stationX) / (city.bridgeSpan || 5.2)
             const h = Math.min(410, w * 0.56)
             return (
               <g

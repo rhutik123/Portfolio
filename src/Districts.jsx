@@ -311,7 +311,7 @@ export function Education() {
   )
 }
 
-export function Panorama({ current, onClose }) {
+export function Panorama({ current, onNavigate }) {
   const points = [
     [38, 92],
     [184, 92],
@@ -377,7 +377,11 @@ export function Panorama({ current, onClose }) {
         <a
           key={i}
           href={'#' + stops[i].id}
-          onClick={onClose}
+          role="link"
+          onClick={(e) => {
+            e.preventDefault()
+            onNavigate(stops[i].id)
+          }}
           aria-label={stops[i].label}
         >
           <title>{stops[i].label}</title>
@@ -411,22 +415,19 @@ export function Panorama({ current, onClose }) {
     </svg>
   )
 }
-export function CityMap({
-  current,
-  onClose,
-  rain,
-  toggleRain,
-  sound,
-  toggleSound,
-  lighting,
-  switchLight,
-}) {
+export function CityMap({ current, onClose, onNavigate }) {
   const dialog = useRef(null)
   useEffect(() => {
     const el = dialog.current
-    el.showModal()
-    return () => el.close()
+    if (!el.open) el.showModal()
+    return () => {
+      if (el.open) el.close()
+    }
   }, [])
+  function selectStop(id) {
+    if (dialog.current?.open) dialog.current.close()
+    onNavigate(id)
+  }
   return (
     <dialog
       ref={dialog}
@@ -438,12 +439,16 @@ export function CityMap({
       }}
     >
       <div>
-        <button className="dismiss" onClick={onClose}>
-          Close ×
-        </button>
-        <small>Delivery route</small>
-        <h2>City map</h2>
-        <Panorama current={current} onClose={onClose} />
+        <div className="city-map-head">
+          <div>
+            <small>Delivery route</small>
+            <h2>City map</h2>
+          </div>
+          <button className="dismiss" onClick={onClose}>
+            Close ×
+          </button>
+        </div>
+        <Panorama current={current} onNavigate={selectStop} />
         <div className="lines">
           {stops.map(({ id, label }, i) => (
             <a
@@ -451,26 +456,20 @@ export function CityMap({
               href={'#' + id}
               className={i <= current ? 'visited' : ''}
               aria-current={i === current ? 'location' : undefined}
-              onClick={onClose}
+              onClick={(e) => {
+                e.preventDefault()
+                selectStop(id)
+              }}
             >
               <span>{String(i + 1).padStart(2, '0')}</span>
               {label}
             </a>
           ))}
         </div>
-        <p>
+        <p className="city-map-status">
           Now at <b>{stops[current].label}</b>　 ·　 Choose any stop to jump
           there.
         </p>
-        <div className="choices">
-          <button onClick={switchLight}>Light · {lighting}</button>
-          <button onClick={toggleRain} aria-pressed={rain}>
-            Rain {rain ? 'on' : 'off'}
-          </button>
-          <button onClick={toggleSound} aria-pressed={sound}>
-            Sound {sound ? 'on' : 'off'}
-          </button>
-        </div>
       </div>
     </dialog>
   )

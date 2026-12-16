@@ -1,6 +1,6 @@
 import { bindCourier } from './Courier'
 import { planStride } from './stride'
-import { useLayoutEffect, useState } from 'react'
+import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 
 // Each stop owns the scroll budget for its outgoing journey.
 export const stops = [
@@ -9,8 +9,8 @@ export const stops = [
   ['skills', 'Skills', 2.35],
   ['lab', 'API Demo', 1.45],
   ['work', 'Work', 1.9],
-  ['experience', 'Experience', 2.45],
-  ['education', 'Education', 3.1],
+  ['experience', 'Experience', 2.85],
+  ['education', 'Education', 3.45],
   ['contact', 'Contact', 1, 0.25],
 ].map(([id, label, travel, foliage = 0]) => ({ id, label, travel, foliage }))
 const clamp = (n) => Math.max(0, Math.min(1, n))
@@ -50,7 +50,8 @@ function planCity(views, w, h) {
   station.x = work.x + w + liftWidth
   const platform = deck + Math.max(h * 0.53, 300)
   station.y = platform - station.feet
-  const exit = station.x + w * 4.25
+  const bridgeSpan = 5.2
+  const exit = station.x + w * bridgeSpan
   const rideLength = exit - station.x - station.trainEnd - 22
   const street = platform + drop
   education.x = station.x + rideLength / 2 + station.center - education.center
@@ -78,6 +79,7 @@ function planCity(views, w, h) {
     deck,
     platform,
     exit,
+    bridgeSpan,
     trainHeight: station.trainHeight,
     rideLength,
     rideEnd:
@@ -170,6 +172,10 @@ function planCity(views, w, h) {
 export function useCamera() {
   const [active, setActive] = useState(0)
   const [city, setCity] = useState(null)
+  const navigateRef = useRef(null)
+  const goTo = useCallback((id) => {
+    navigateRef.current?.(id)
+  }, [])
   useLayoutEffect(() => {
     const workIndex = stops.findIndex((s) => s.id === 'work')
     const main = document.querySelector('main')
@@ -529,6 +535,33 @@ export function useCamera() {
     resize.observe(train)
     scenes.forEach((s) => resize.observe(s))
     measure()
+    function navigateToStop(id, behavior = 'smooth') {
+      const index = stops.findIndex((s) => s.id === id)
+      if (index < 0) return
+      if (motion.matches) {
+        scenes[index].scrollIntoView({ behavior: 'auto' })
+      } else {
+        const targetTop = positions[index]?.start ?? markers[index].offsetTop
+        window.scrollTo({ top: targetTop, behavior })
+        requestPaint()
+      }
+      if (location.hash !== '#' + id) {
+        history.pushState(null, '', '#' + id)
+      }
+    }
+    navigateRef.current = navigateToStop
+    function onHashChange() {
+      const id = location.hash.slice(1)
+      const index = stops.findIndex((s) => s.id === id)
+      if (index < 0) return
+      if (motion.matches) {
+        scenes[index].scrollIntoView({ behavior: 'auto' })
+      } else {
+        const targetTop = positions[index]?.start ?? markers[index].offsetTop
+        window.scrollTo({ top: targetTop, behavior: 'smooth' })
+        requestPaint()
+      }
+    }
     const marker = markers.find((m) => '#' + m.id === location.hash)
     if (marker && !motion.matches) {
       window.scrollTo({ top: marker.offsetTop, behavior: 'instant' })
@@ -536,14 +569,17 @@ export function useCamera() {
       requestPaint()
     }
     window.addEventListener('scroll', requestPaint, { passive: true })
+    window.addEventListener('hashchange', onHashChange)
     motion.addEventListener('change', measure)
     return () => {
+      navigateRef.current = null
       visibility.disconnect()
       resize.disconnect()
       cancelAnimationFrame(frame)
       window.removeEventListener('scroll', requestPaint)
+      window.removeEventListener('hashchange', onHashChange)
       motion.removeEventListener('change', measure)
     }
   }, [])
-  return { active, city }
+  return { active, city, goTo }
 }
