@@ -1,5 +1,35 @@
 export const projects = [
   {
+    title: 'PropNexus',
+    art: 'propnexus',
+    summary: 'Real estate CRM & operations',
+    stack: 'Django · PostgreSQL · HTMX · Tailwind CSS · RapidOCR',
+    problem:
+      'Real estate teams often juggle property inventory, sales follow-ups, bookings, employee attendance, payroll and financial documents in disconnected spreadsheets.',
+    contribution:
+      'I built a centralized, role-based CRM and operations platform connecting hierarchical property inventory, sales pipelines, bookings, workforce attendance, payroll and OCR-assisted billing.',
+    decision:
+      'Inventory follows a Project → Site → Tower → Floor → Unit hierarchy with scoped role permissions, reservation expiry and concurrency-protected booking transitions.',
+    example:
+      'A sales executive logs a customer enquiry and submits a reservation, an authorized manager approves it, and accounts tracks the associated bill with OCR-extracted fields.',
+    technical: [
+      [
+        'Inventory and bookings',
+        'Organizes properties across projects, sites, towers, floors and units with CSV import and availability tracking. Reservations enforce expiry rules, concurrency protection and delegated manager approvals.',
+      ],
+      [
+        'Workforce and documents',
+        'Captures employee attendance with selfie and location records, computes policy-based payroll and salaries, and stores bills with RapidOCR and PyMuPDF document field extraction.',
+      ],
+      [
+        'Security and auditability',
+        'Enforces role-based permissions alongside django-axes and django-otp protections. Provides PDF and CSV reporting, audit history and backup and restore workflows.',
+      ],
+    ],
+    flow: ['Enquiry', 'Booking', 'Operations'],
+    code: 'https://github.com/rhutik123/PropNexus',
+  },
+  {
     title: 'HomePilot',
     art: 'bills',
     summary: 'Shared household bills',
@@ -60,6 +90,36 @@ export const projects = [
     code: 'https://github.com/rhutik123/CoreCraftr',
   },
   {
+    title: 'InsightLab',
+    art: 'forecast',
+    summary: 'Data exploration and forecasting',
+    stack: 'Django · Pandas · scikit-learn',
+    problem:
+      'Comparing forecasts is difficult when each model uses a different slice of historical data.',
+    contribution:
+      'I built a workspace to clean uploaded datasets, chart patterns, investigate anomalies and export PDF reports.',
+    decision:
+      'I split observations by date and evaluate each model on the same later period. This keeps future observations out of training.',
+    example:
+      'For a monthly sales forecast, the workspace can compare a trained model with the simple prediction that next month will match the last one.',
+    technical: [
+      [
+        'Data preparation',
+        'The workspace accepts CSV, Excel and JSON files. Users can inspect columns, clean records and review unusual observations against a rolling historical baseline.',
+      ],
+      [
+        'Forecast features',
+        'Linear regression and random forest models use prior observations and calendar features. For a multi-step forecast, each predicted value feeds into the next step.',
+      ],
+      [
+        'Model evaluation',
+        'A last-value forecast sets the baseline. Mean absolute error shows the typical miss in the original units. Root mean squared error gives larger misses more weight.',
+      ],
+    ],
+    flow: ['Dataset', 'Models', 'Forecast'],
+    code: 'https://github.com/rhutik123/InsightLab',
+  },
+  {
     title: 'TestPilot',
     art: 'tests',
     summary: 'API test automation',
@@ -91,36 +151,6 @@ export const projects = [
     restricted: true,
   },
   {
-    title: 'SignaVision AI',
-    art: 'vision',
-    summary: 'Traffic sign recognition',
-    stack: 'TensorFlow · Keras · OpenCV · Streamlit',
-    problem:
-      'A traffic sign classifier can give a confident answer even when a photo is blurry or poorly lit.',
-    contribution:
-      'I trained a convolutional neural network to classify 43 types of German traffic signs and built a Streamlit app to inspect predictions.',
-    decision:
-      'Grad-CAM heatmaps highlight the regions that influenced the prediction. Comparing them with the top three scores helps explain ambiguous results.',
-    example:
-      'For a blurred sign, the viewer can compare the three most likely classes and see which pixels influenced the top prediction.',
-    technical: [
-      [
-        'Training pipeline',
-        'The network takes 64 × 64 RGB images from the German Traffic Sign Recognition Benchmark. I trained it for 40 epochs on 27,419 images and saved the Keras model with its class names and preprocessing settings.',
-      ],
-      [
-        'Robustness checks',
-        'The app applies controlled changes to lighting, blur, noise and occlusion. Comparing the predictions and Grad-CAM heatmaps shows how a change in the input affects the classifier.',
-      ],
-      [
-        'Benchmark results',
-        'On 12,630 official test images, the first prediction was correct 96.45% of the time. The correct class appeared in the top three for 99.01% of images. These scores describe the benchmark dataset.',
-      ],
-    ],
-    flow: ['Image', 'CNN', 'Scores'],
-    code: 'https://github.com/rhutik123/SignaVision-AI',
-  },
-  {
     title: 'DataForge',
     art: 'forge',
     summary: 'Synthetic data generation',
@@ -149,6 +179,36 @@ export const projects = [
     ],
     flow: ['Schema', 'Forge', 'Export'],
     code: 'https://github.com/rhutik123/DataForge',
+  },
+  {
+    title: 'SignaVision AI',
+    art: 'vision',
+    summary: 'Traffic sign recognition',
+    stack: 'TensorFlow · Keras · OpenCV · Streamlit',
+    problem:
+      'A traffic sign classifier can give a confident answer even when a photo is blurry or poorly lit.',
+    contribution:
+      'I trained a convolutional neural network to classify 43 types of German traffic signs and built a Streamlit app to inspect predictions.',
+    decision:
+      'Grad-CAM heatmaps highlight the regions that influenced the prediction. Comparing them with the top three scores helps explain ambiguous results.',
+    example:
+      'For a blurred sign, the viewer can compare the three most likely classes and see which pixels influenced the top prediction.',
+    technical: [
+      [
+        'Training pipeline',
+        'The network takes 64 × 64 RGB images from the German Traffic Sign Recognition Benchmark. I trained it for 40 epochs on 27,419 images and saved the Keras model with its class names and preprocessing settings.',
+      ],
+      [
+        'Robustness checks',
+        'The app applies controlled changes to lighting, blur, noise and occlusion. Comparing the predictions and Grad-CAM heatmaps shows how a change in the input affects the classifier.',
+      ],
+      [
+        'Benchmark results',
+        'On 12,630 official test images, the first prediction was correct 96.45% of the time. The correct class appeared in the top three for 99.01% of images. These scores describe the benchmark dataset.',
+      ],
+    ],
+    flow: ['Image', 'CNN', 'Scores'],
+    code: 'https://github.com/rhutik123/SignaVision-AI',
   },
   {
     title: 'RecallBox',
@@ -209,35 +269,5 @@ export const projects = [
     ],
     flow: ['Room', 'Posts', 'Timeline'],
     code: 'https://github.com/rhutik123/StudyBud',
-  },
-  {
-    title: 'InsightLab',
-    art: 'forecast',
-    summary: 'Data exploration and forecasting',
-    stack: 'Django · Pandas · scikit-learn',
-    problem:
-      'Comparing forecasts is difficult when each model uses a different slice of historical data.',
-    contribution:
-      'I built a workspace to clean uploaded datasets, chart patterns, investigate anomalies and export PDF reports.',
-    decision:
-      'I split observations by date and evaluate each model on the same later period. This keeps future observations out of training.',
-    example:
-      'For a monthly sales forecast, the workspace can compare a trained model with the simple prediction that next month will match the last one.',
-    technical: [
-      [
-        'Data preparation',
-        'The workspace accepts CSV, Excel and JSON files. Users can inspect columns, clean records and review unusual observations against a rolling historical baseline.',
-      ],
-      [
-        'Forecast features',
-        'Linear regression and random forest models use prior observations and calendar features. For a multi-step forecast, each predicted value feeds into the next step.',
-      ],
-      [
-        'Model evaluation',
-        'A last-value forecast sets the baseline. Mean absolute error shows the typical miss in the original units. Root mean squared error gives larger misses more weight.',
-      ],
-    ],
-    flow: ['Dataset', 'Models', 'Forecast'],
-    code: 'https://github.com/rhutik123/InsightLab',
   },
 ]

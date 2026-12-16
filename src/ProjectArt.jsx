@@ -844,7 +844,132 @@ function InsightLabArt() {
   )
 }
 
+/**
+ * PropNexus — Enterprise Property Management & Business Operations CRM
+ * Central multi-storey tower & command dashboard surrounded by interconnected
+ * inventory hierarchy, sales/booking pipeline, selfie/GPS attendance + payroll,
+ * and OCR document/audit workflows.
+ */
+function PropNexusArt() {
+  return (
+    <g className="art-propnexus">
+      {/* Interconnecting enterprise bus lines */}
+      <path
+        d="M72 42 H102 M72 100 H102 M158 42 H188 M158 100 H188"
+        stroke={cyan}
+        strokeWidth="2.2"
+        strokeDasharray="4 3"
+      />
+      <circle cx="102" cy="42" r="3" fill={cyan} stroke={ink} strokeWidth="1.4" />
+      <circle cx="158" cy="42" r="3" fill={cyan} stroke={ink} strokeWidth="1.4" />
+      <circle cx="102" cy="100" r="3" fill={cyan} stroke={ink} strokeWidth="1.4" />
+      <circle cx="158" cy="100" r="3" fill={cyan} stroke={ink} strokeWidth="1.4" />
+
+      {/* Central Architectural Multi-Storey Tower & Command Frame */}
+      <rect x="96" y="16" width="68" height="112" rx="8" fill={ink} stroke={ink} strokeWidth="2.6" />
+      {/* Tower Roofline / Crown */}
+      <path d="M108 16 L130 7 L152 16 Z" fill={coral} stroke={ink} strokeWidth="2.2" />
+      {/* Tower Body */}
+      <rect x="103" y="22" width="54" height="92" rx="4" fill={cream} stroke={ink} strokeWidth="2" />
+      {/* Floor tiers & unit status windows (Available = seafoam, Reserved = gold, Booked = coral) */}
+      {[
+        { y: 28, cols: [seafoam, gold, seafoam] },
+        { y: 44, cols: [coral, coral, gold] },
+        { y: 60, cols: [seafoam, seafoam, coral] },
+        { y: 76, cols: [gold, seafoam, coral] },
+      ].map((floor) => (
+        <g key={floor.y}>
+          <path d={`M105 ${floor.y + 12}h50`} stroke="#d8d1b6" strokeWidth="1.4" />
+          {floor.cols.map((c, idx) => (
+            <rect
+              key={idx}
+              x={108 + idx * 15}
+              y={floor.y}
+              width="12"
+              height="9"
+              rx="2"
+              fill={c}
+              stroke={ink}
+              strokeWidth="1.4"
+            />
+          ))}
+        </g>
+      ))}
+      {/* Tower Lobby / Ground Entrance */}
+      <rect x="121" y="96" width="18" height="18" rx="2" fill={jade} stroke={ink} strokeWidth="1.8" />
+      <path d="M130 96v18" stroke={cream} strokeWidth="1.5" />
+      {/* Bottom Status Strip */}
+      <rect x="103" y="117" width="54" height="7" rx="3" fill={jade} stroke="none" />
+      <path d="M108 120.5h28" stroke={cyan} strokeWidth="2" />
+
+      {/* Top-Left Module: Hierarchical Inventory Tree (Project -> Tower -> Floor -> Flat) */}
+      <g transform="translate(12 18)">
+        <rect x="0" y="0" width="66" height="48" rx="7" fill={cream} stroke={ink} strokeWidth="2.4" />
+        <rect x="0" y="0" width="66" height="13" rx="6" fill={jade} stroke={ink} strokeWidth="2.2" />
+        <path d="M8 6.5h30" stroke={cream} strokeWidth="2.2" />
+        {/* Hierarchy tree nodes */}
+        <path d="M12 19v19M12 24h10M12 31h14M12 38h18" stroke={ink} strokeWidth="1.8" />
+        <rect x="24" y="21" width="32" height="5.5" rx="2.5" fill={seafoam} stroke="none" />
+        <rect x="28" y="28" width="28" height="5.5" rx="2.5" fill={gold} stroke="none" />
+        <rect x="32" y="35" width="24" height="5.5" rx="2.5" fill={coral} stroke="none" />
+      </g>
+
+      {/* Bottom-Left Module: Sales CRM, Booking & Approval Lock */}
+      <g transform="translate(12 76)">
+        <rect x="0" y="0" width="66" height="48" rx="7" fill={mint} stroke={ink} strokeWidth="2.4" />
+        {/* Lead avatar + pipeline steps */}
+        <circle cx="14" cy="14" r="6" fill={coral} stroke={ink} strokeWidth="1.8" />
+        <path d="M24 12h32M24 18h22" stroke={ink} strokeWidth="2.1" />
+        {/* Booking lock / reservation status */}
+        <rect x="8" y="26" width="50" height="15" rx="4" fill="#ffffff" stroke={ink} strokeWidth="1.8" />
+        <circle cx="18" cy="33.5" r="4.5" fill={seafoam} stroke={ink} strokeWidth="1.4" />
+        <path d="M16 33.5l1.5 1.5 3-3" stroke={ink} strokeWidth="1.6" />
+        <path d="M27 33.5h24" stroke={jade} strokeWidth="2.4" />
+      </g>
+
+      {/* Top-Right Module: Workforce Selfie/GPS Attendance & Payroll */}
+      <g transform="translate(182 18)">
+        <rect x="0" y="0" width="66" height="48" rx="7" fill={cream} stroke={ink} strokeWidth="2.4" />
+        {/* Selfie frame */}
+        <rect x="7" y="8" width="20" height="20" rx="4" fill={ink} stroke={ink} strokeWidth="1.6" />
+        <circle cx="17" cy="15" r="4" fill={gold} stroke="none" />
+        <path d="M11 25c1.5-3.5 10.5-3.5 12 0" fill={seafoam} stroke="none" />
+        {/* GPS Location Pin */}
+        <path
+          d="M44 9a6 6 0 016 6c0 4.5-6 10-6 10s-6-5.5-6-10a6 6 0 016-6z"
+          fill={coral}
+          stroke={ink}
+          strokeWidth="1.6"
+        />
+        <circle cx="44" cy="15" r="2" fill={cream} stroke="none" />
+        {/* Payroll bar */}
+        <rect x="7" y="33" width="52" height="9" rx="4" fill={amber} stroke={ink} strokeWidth="1.6" />
+        <path d="M13 37.5h26" stroke={ink} strokeWidth="2.2" />
+      </g>
+
+      {/* Bottom-Right Module: OCR Bill Scan & Audit Shield */}
+      <g transform="translate(182 76)">
+        <rect x="0" y="0" width="66" height="48" rx="7" fill={ink} stroke={ink} strokeWidth="2.4" />
+        {/* Document */}
+        <rect x="8" y="8" width="26" height="32" rx="3" fill={cream} stroke={cream} strokeWidth="1.4" />
+        <path d="M12 15h18M12 21h14M12 27h16M12 33h10" stroke={jade} strokeWidth="1.8" />
+        {/* OCR Laser Scan Beam */}
+        <path d="M5 23h32" stroke={cyan} strokeWidth="2.4" />
+        {/* Audit / RBAC Shield */}
+        <path
+          d="M49 11l10 4v9c0 6.5-4.2 11.5-10 14-5.8-2.5-10-7.5-10-14v-9z"
+          fill={seafoam}
+          stroke={cream}
+          strokeWidth="1.8"
+        />
+        <path d="M45 24l3 3 6-6" stroke={ink} strokeWidth="2.2" />
+      </g>
+    </g>
+  )
+}
+
 const projectIllustrations = {
+  propnexus: PropNexusArt,
   bills: HomePilotArt,
   hardware: CoreCraftrArt,
   tests: TestPilotArt,
