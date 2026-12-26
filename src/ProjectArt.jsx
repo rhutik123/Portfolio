@@ -968,7 +968,40 @@ function PropNexusArt() {
   )
 }
 
+function EstatePilotArt() {
+  return (
+    <g>
+      <path d="M12 119h236" strokeWidth="4" />
+      <path d="M23 119V43l45-22 29 13v85" fill={jade} />
+      <path d="M23 43l45-22v98H23z" fill={seafoam} />
+      {[47, 66, 85].map(y => (
+        <g key={y} transform={`translate(32 ${y})`}>
+          <path d="M0 0h9v9H0zM17 0h9v9h-9z" fill={cream} />
+          <path d="M44 0h10v9H44z" fill={gold} />
+        </g>
+      ))}
+      <path d="M39 119v-15h14v15" fill={ink} />
+      <g transform="rotate(-8 132 73)">
+        <rect x="91" y="23" width="80" height="102" rx="6" fill={ink} />
+        <rect x="86" y="18" width="80" height="102" rx="6" fill={cream} />
+        <path d="M98 32h39M98 41h22" strokeWidth="4" />
+        <path d="M98 53h55v34H98z" fill={mint} />
+        <path d="M118 53v14h-8m8 10v10m0-16h35m-14 0V53" />
+        <path d="M99 100h43" stroke={gold} strokeWidth="10" />
+        <path d="M99 100h43M99 110h26" />
+      </g>
+      <path d="M164 15h69q10 0 10 10v28q0 10-10 10h-41l-17 13V63h-11q-10 0-10-10V25q0-10 10-10Z" fill={ink} />
+      <path d="M179 25q1 12 13 14-12 1-13 13-2-11-13-13 11-2 13-14Z" fill={gold} stroke={gold} />
+      <path d="M201 34h29m-29 10h20" stroke={cyan} strokeWidth="4" />
+      <path d="M146 100h36" strokeDasharray="4 5" />
+      <circle cx="207" cy="99" r="21" fill={coral} />
+      <path d="m197 99 7 7 14-15" stroke={cream} strokeWidth="5" />
+    </g>
+  )
+}
+
 const projectIllustrations = {
+  estate: EstatePilotArt,
   propnexus: PropNexusArt,
   bills: HomePilotArt,
   hardware: CoreCraftrArt,

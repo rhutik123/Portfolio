@@ -118,7 +118,7 @@ main {
   isolation: isolate;
   background: linear-gradient(155deg, #1638ef, #12545a 80%);
 }
-main:before {
+.atmosphere:before {
   content: '';
   position: absolute;
   inset: 0;
@@ -349,7 +349,19 @@ section[inert] {
   will-change: transform;
   filter: drop-shadow(0 5px 2px #07273040);
 }
+.world [data-dust] {
+  position: absolute;
+  z-index: 10;
+  pointer-events: none;
+  width: 1.55em;
+  height: 1em;
+  border-radius: 50%;
+  background: #ffe6af;
+  box-shadow: -0.7em 0.12em 0 -0.12em #ffe6af, 0.6em -0.32em 0 -0.17em #fff0cb;
+  opacity: 0;
+}
 .traveler {
+  width: 100px;
   aspect-ratio: 100/145;
 }
 .traveler svg {

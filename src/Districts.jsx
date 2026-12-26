@@ -291,20 +291,20 @@ export function HouseDetails() {
 export function Education() {
   return (
     <div className="billboard">
-      <small>City line　 /　 Education</small>
+      <small>Education　 /　 English · Hindi · Marathi</small>
       <h2>
         Along the <em>way.</em>
       </h2>
       <div>
         <article>
+          <b>First year　·　CGPA 8.30</b>
+          <h3>MSc Information Technology</h3>
+          <p>Laxman Devram Sonawane College · Year 2 in progress</p>
+        </article>
+        <article>
           <b>2024　·　CGPA 8.15</b>
           <h3>BSc Computer Science</h3>
           <p>SICES College of Arts, Science & Commerce</p>
-        </article>
-        <article>
-          <b>First year　·　CGPA 8.30</b>
-          <h3>MSc Information Technology</h3>
-          <p>Laxman Devram Sonawane College</p>
         </article>
       </div>
     </div>

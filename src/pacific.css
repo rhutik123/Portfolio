@@ -9,7 +9,7 @@
 main {
   background: linear-gradient(165deg, #ffdb83 8%, #ffbe67 51%, #fa8051 90%);
 }
-main::before {
+.atmosphere::before {
   background:
     radial-gradient(ellipse 60% 32% at 68% 102%, #ff9755 2%, transparent 98%),
     linear-gradient(
@@ -230,10 +230,22 @@ main[data-light='Night'] .skyline {
   main[data-light='Day'] .contact {
     background: transparent;
   }
-  main[data-light='Night']::before {
+  main[data-light='Night'] .atmosphere::before {
     opacity: 1;
   }
 }
+/* Isolate per-frame sky changes from the much larger city subtree. */
+@media (prefers-reduced-motion: no-preference) {
+  main[data-light='Auto'] .atmosphere {
+    --night: var(--level, 0);
+    --dusk: var(--sunset, 0);
+    --afterglow: clamp(0, (var(--night) - 0.57) * 2.65, 1);
+  }
+  main[data-light='Auto'] .contact {
+    --afterglow: var(--moon, 0);
+  }
+}
+
 /* Stars and harbor lights come up after sunset or immediately in Night mode. */
 main {
   --afterglow: clamp(0, (var(--night, 0) - 0.57) * 2.65, 1);
@@ -535,7 +547,7 @@ main[data-light='Night'] .hero .try:hover {
 }
 @media (min-width: 801px) {
   .posters[data-count='2'] {
-    grid-template-columns: 1.55fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 @media (max-width: 800px) {

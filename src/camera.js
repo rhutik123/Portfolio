@@ -1,5 +1,5 @@
-import { bindCourier } from './Courier'
-import { planStride } from './stride'
+import { bindCourier, bindIdleGestures } from './Courier'
+import { advanceCamera, blendRun, filterScroll, jumpTarget, planStride } from './stride'
 import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 
 // Each stop owns the scroll budget for its outgoing journey.
@@ -128,16 +128,21 @@ function planCity(views, w, h) {
   // Land on the near edge, below the palm, before walking past the seat.
   const touchdown = hero.center + hero.size * 1.24
   route(hero, intro, [[touchdown, roof]], { 0: 'jump' })
+  city.touchdown = touchdown
+  city.roof = roof
   const jumpLength = Math.hypot(touchdown - hero.center, roof - hero.feet)
   const landing = jumpLength / (jumpLength + intro.anchor[0] - touchdown)
   // Inverse of smoothstep gives the scroll position at the landing.
-  walkingPace(hero, 0.5 - Math.sin(Math.asin(1 - 2 * landing) / 3))
+  const landingProgress = 0.5 - Math.sin(Math.asin(1 - 2 * landing) / 3)
+  hero.jumpStart = hero.extra + hero.travel * 0.1
+  hero.jumpEnd = hero.jumpStart + hero.travel * 0.9 * landingProgress
+  walkingPace(hero, landingProgress)
   walkingPace(intro)
-  walkingPace(skills, 0, 2.2)
+  walkingPace(skills, 0, 2.65)
   walkingPace(work, 0, 1.65)
   walkingPace(lab)
   walkingPace(station, 0, 1)
-  walkingPace(education, 0.71)
+  walkingPace(education, 0.71, 2.15)
   route(
     intro,
     skills,
@@ -165,8 +170,24 @@ function planCity(views, w, h) {
     [[station.anchor[0] + rideLength, platform], ...exitSteps],
     { 0: 'ride' },
   )
-  contact.path = () => education.path(1)
+  contact.path = (_, settle, direction) => education.path(1, settle, direction)
   return city
+}
+
+// Keep dust in world coordinates so a puff stays where the boot landed.
+function dustPuff(world, x, y, size, side, landing) {
+  const puff = document.createElement('i')
+  puff.dataset.dust = landing ? 'landing' : 'run'
+  puff.setAttribute('aria-hidden', 'true')
+  const radius = Math.min(6, Math.max(2.5, size * 0.043))
+  puff.style.cssText = `left:${x}px;top:${y}px;font-size:${radius}px`
+  world.appendChild(puff)
+  const animation = puff.animate([
+    { opacity: 0, transform: 'translate(-50%, -80%) scale(0.4)' },
+    { opacity: landing ? 0.4 : 0.28, offset: 0.18 },
+    { opacity: 0, transform: `translate(calc(-50% + ${side * 3}em), -2.8em) scale(1.35)` },
+  ], { duration: landing ? 340 : 255, easing: 'ease-out' })
+  animation.onfinish = animation.oncancel = () => puff.remove()
 }
 
 export function useCamera() {
@@ -185,6 +206,19 @@ export function useCamera() {
     const markers = stops.map((s) => document.getElementById(s.id))
     const traveler = main.querySelector('.traveler')
     const poseCourier = bindCourier(traveler)
+    const idle = bindIdleGestures(traveler)
+    let settle = 1, onRoof = false
+    let direction = 1, run = 0
+    const cadence = {}
+    let lastContact, lastPuff = -Infinity, airborne = false
+    let lastMovement = -Infinity
+    let restingSpot
+    function tapLanding() {
+      if (!restingSpot || motion.matches) return
+      const { x, y, size } = restingSpot
+      for (const side of [-1, 1]) dustPuff(world, x, y, size, side, true)
+    }
+    traveler.addEventListener('courier-land', tapLanding)
     const train = main.querySelector('.station .train')
     const reader = main.querySelector('.rack-reader')
     const cat = main.querySelector('.terrace-cat')
@@ -192,6 +226,11 @@ export function useCamera() {
     const leaves = main.querySelector('.leaves')
     let pulley, sling, lastCable
 
+    const sky = main.querySelector('.atmosphere')
+    const progressBar = main.querySelector('.progress-track')
+    const palm = main.querySelector('.palm')
+    const contact = main.querySelector('.contact')
+    let liftCar
     const skyline = main.querySelector('.skyline')
     const motion = matchMedia('(prefers-reduced-motion: reduce)')
     let trainHeight,
@@ -202,6 +241,7 @@ export function useCamera() {
       frame,
       previous = -1
     let scroll = window.scrollY,
+      filtered = scroll,
       lastTime = 0
 
     // Distance in courier widths keeps the gestures tied to the props in
@@ -209,15 +249,15 @@ export function useCamera() {
     function reactToCity(x, size, pose) {
       const proximity = (center, radius) =>
         ease(clamp(1 - Math.abs(x - center) / (size * radius)))
-      const tap = layout.readerX - size * 0.51
+      const tap = layout.readerX - pose.facing * size * 0.51
       pose.reach = proximity(tap, 0.95)
       pose.look =
-        11 * proximity(layout.catX - size * 0.85, 1.25) -
-        9 * proximity(layout.projectorX - size * 1.8, 1.55) +
+        11 * proximity(layout.catX - pose.facing * size * 0.85, 1.25) -
+        9 * proximity(layout.projectorX - pose.facing * size * 1.8, 1.55) +
         5 * pose.reach
       const signal =
-        ease(clamp((x - tap + 0.08 * size) / (0.16 * size))) *
-        ease(clamp((tap + size * 2.4 - x) / size))
+        ease(clamp(((x - tap) * pose.facing + 0.08 * size) / (0.16 * size))) *
+        ease(clamp(((tap - x) * pose.facing + size * 2.4) / size))
       if (signal !== layout.signal) {
         reader.style.setProperty('--signal', signal)
         layout.signal = signal
@@ -227,6 +267,7 @@ export function useCamera() {
     function paint(now) {
       frame = 0
       if (motion.matches) {
+        idle.update(false)
         setActive(
           Math.max(
             0,
@@ -237,12 +278,28 @@ export function useCamera() {
         )
         return
       }
-      const target = Math.max(0, window.scrollY)
-      const elapsed = Math.min(50, now - lastTime)
+      const { jumpStart, jumpEnd } = positions[0]
+      const jump = jumpTarget(Math.max(0, window.scrollY), jumpStart, jumpEnd, onRoof)
+      onRoof = jump.onRoof
+      const target = jump.target
+      // A new scroll after a pause should start with one frame of motion.
+      const delta = now - lastTime
+      const elapsed = Math.max(0, Math.min(settle === 1 && delta > 100 ? 16 : delta, 50))
       lastTime = now
-      scroll = mix(scroll, target, 1 - Math.exp(-elapsed / 49))
-      if (Math.abs(target - scroll) < 0.25) scroll = target
-      else requestPaint()
+      const moving = scroll !== target
+      const lastScroll = scroll
+      filtered = filterScroll(filtered, scroll, target, elapsed, jumpStart, jumpEnd)
+      scroll = advanceCamera(scroll, filtered, elapsed, jumpStart, jumpEnd)
+      // Turn when the camera actually reverses, not on stray wheel ticks.
+      if (Math.abs(target - lastScroll) > 2 && scroll !== lastScroll)
+        direction = Math.sign(scroll - lastScroll)
+      if (moving) lastMovement = now
+      // Don't repeatedly plant and lift a boot between small wheel events.
+      if (moving) settle = clamp(settle - elapsed / 85)
+      else if (now - lastMovement > 65) settle = clamp(settle + elapsed / 200)
+      run = blendRun(run, scroll - lastScroll, elapsed, height)
+      if (settle === 1) run = 0
+      if (scroll !== target || filtered !== target || settle < 1) requestPaint()
 
       const index = Math.max(
         0,
@@ -286,11 +343,11 @@ export function useCamera() {
       }
 
       const wave = Math.sin(Math.PI * t)
-      main.style.setProperty('--journey', (index + t) / (stops.length - 1))
+      progressBar.style.setProperty('--journey', (index + t) / (stops.length - 1))
       const zoom =
         1 -
         wave * wave * (leaving || arriving ? 0.035 : width < 700 ? 0.1 : 0.15)
-      const { x: cx, y: cy, size: worldSize, pose } = a.path(t)
+      const { x: cx, y: cy, size: worldSize, pose } = a.path(t, ease(settle), direction, run, cadence, elapsed)
       // The pulley and the passenger use the same quadratic sag as the cable.
       const span = layout.cableEnd - layout.cableStart
       const cable = clamp((cx - layout.cableStart) / span)
@@ -321,23 +378,41 @@ export function useCamera() {
       if (grip) {
         pose.grip = grip
         pose.feet.forEach((foot, i) => {
-          foot.x -= grip * (13 + 7 * Math.cos(cable * Math.PI * 2))
+          foot.x -= pose.facing * grip * (13 + 7 * Math.cos(cable * Math.PI * 2))
           foot.y = -grip * (i ? 9 : 3)
           foot.angle = grip * (i ? 28 : 14)
         })
       }
       if (boarding > 0 && boarding < 1) {
-        const step = Math.sin(Math.PI * boarding)
+        const step = Math.sin(Math.PI * boarding) * (1 - ease(settle))
         pose.feet[1].y = -step * 16
-        pose.feet[1].x += step * 14
+        pose.feet[1].x += pose.facing * step * 14
         pose.bounce = step
       }
       reactToCity(cx, worldSize, pose)
-      poseCourier(pose)
+      idle.update(settle === 1 && !moving && !grip && !boarding && !pose.air && !pose.bend && !pose.reach)
+      poseCourier(pose, elapsed)
+      restingSpot = settle === 1 && !moving && !grip && !boarding && !pose.air && !pose.bend
+        ? { x: cx, y: cy + (pose.supportY ?? 0) * worldSize / 100, size: worldSize }
+        : null
+      const landed = airborne && !pose.air && direction > 0 && index === 0
+      if (landed) {
+        for (const side of [-1, 1]) {
+          dustPuff(world, layout.touchdown, layout.roof, worldSize, side, true)
+        }
+        lastPuff = now
+      } else if (pose.contact && pose.contact !== lastContact && run > 0.55 &&
+                 moving && !grip && !boarding && now - lastPuff > 145) {
+        const heel = pose.contact.x - pose.facing * worldSize * 0.13
+        dustPuff(world, heel, pose.contact.y, worldSize, -pose.facing, false)
+        lastPuff = now
+      }
+      airborne = pose.air > 0
+      if (pose.contact) lastContact = pose.contact
       // Smooth out the switchbacks for the camera only. Keep the feet on
       // the actual path, and frame both landmarks during each crossing.
-      const { x: beforeX, y: beforeY } = a.path(t - 0.11)
-      const { x: afterX, y: afterY } = a.path(t + 0.07)
+      const { x: beforeX, y: beforeY } = a.path(t - 0.11, 0, 1, 0, null)
+      const { x: afterX, y: afterY } = a.path(t + 0.07, 0, 1, 0, null)
       const followX = (beforeX + 2 * cx + afterX) / 4
       const followY = (beforeY + 2 * cy + afterY) / 4
       const desiredX = mix(a.center, b.center, t)
@@ -380,7 +455,8 @@ export function useCamera() {
           : index > workIndex
             ? layout.platform - layout.deck
             : cy - layout.deck
-      world.style.setProperty('--lift-y', liftY + 'px')
+      if (!liftCar?.isConnected) liftCar = world.querySelector('.lift-car')
+      liftCar?.style.setProperty('--lift-y', liftY + 'px')
       const departure = positions[workIndex + 1].anchor[0]
       const ride = clamp((cx - departure) / layout.rideLength)
       const arrival =
@@ -402,16 +478,18 @@ export function useCamera() {
       traveler.style.opacity = 1 - ease(clamp((boarding - 0.65) / 0.35))
       traveler.inert = boarding > 0.5 || grip > 0
       traveler.style.pointerEvents = traveler.inert ? 'none' : 'auto'
-      main.style.setProperty('--ride', cruise)
+      sky.style.setProperty('--ride', cruise)
+      train.style.setProperty('--ride', cruise)
       traveler.style.setProperty('--boarding', boarding)
       const level = clamp((index + t - 1.35) / 5.65)
-      main.style.setProperty('--dusk', Math.sin(level * Math.PI))
-      main.style.setProperty('--pan', -x * 0.055 + 'px')
+      sky.style.setProperty('--sunset', Math.sin(level * Math.PI))
+      sky.style.setProperty('--pan', -x * 0.055 + 'px')
       skyline.style.transform =
         translate(-x * 0.16, -y * 0.032) + ' scale(' + (1 + wave * 0.035) + ')'
-      main.style.setProperty('--night', level)
-      main.style.setProperty('--drift', -x * 0.105 + 'px')
-      main.style.setProperty('--horizon', -y * 0.105 + 'px')
+      sky.style.setProperty('--level', level)
+      contact.style.setProperty('--moon', clamp((level - 0.57) * 2.65))
+      sky.style.setProperty('--drift', -x * 0.105 + 'px')
+      sky.style.setProperty('--horizon', -y * 0.105 + 'px')
       leaves.style.transform = translate(
         Math.sin((x / width) * 3.1) * width * 0.115,
         level * 35,
@@ -422,14 +500,14 @@ export function useCamera() {
         a.id === 'intro' ? ease(clamp((t - 0.82) / 0.16)) : 1,
       )
       const footY = ground + offsetY - boarding * (trainHeight * 0.3 + 7) * zoom
-      traveler.style.width = size + 'px'
-      main.style.setProperty('--tilt', Math.min(1, (index + t) * 6) * 3 + 'deg')
+      // Scale a fixed SVG viewport instead of resizing its layout every frame.
+      palm.style.setProperty('--tilt', Math.min(1, (index + t) * 6) * 3 + 'deg')
       main.classList.toggle('holding', index === 0 && t === 0)
       traveler.style.transform =
         translate(
           cx * zoom + offsetX + boarding * trainHeight * 0.2 * zoom,
           footY,
-        ) + ' translate(-50%,-100%)'
+        ) + ' scale(' + size / 100 + ') translate(-50%,-100%)'
       main.classList.toggle(
         'arrived',
         stops[current].id === 'contact' &&
@@ -519,7 +597,7 @@ export function useCamera() {
           behavior: 'instant',
         })
       }
-      scroll = window.scrollY
+      filtered = scroll = window.scrollY
       paint(performance.now())
     }
     const visibility = new IntersectionObserver(
@@ -565,13 +643,16 @@ export function useCamera() {
     const marker = markers.find((m) => '#' + m.id === location.hash)
     if (marker && !motion.matches) {
       window.scrollTo({ top: marker.offsetTop, behavior: 'instant' })
-      scroll = window.scrollY
+      filtered = scroll = window.scrollY
       requestPaint()
     }
     window.addEventListener('scroll', requestPaint, { passive: true })
     window.addEventListener('hashchange', onHashChange)
     motion.addEventListener('change', measure)
     return () => {
+      idle.dispose()
+      traveler.removeEventListener('courier-land', tapLanding)
+      world.querySelectorAll('[data-dust]').forEach(puff => puff.remove())
       navigateRef.current = null
       visibility.disconnect()
       resize.disconnect()

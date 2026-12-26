@@ -9,53 +9,52 @@ import './type.css'
 import './pacific.css'
 import { Lab, Education, CityMap, HouseDetails, Roof } from './Districts'
 import { Metro, Rooftop, Street, Machine, PosterArt, Seats } from './Scenery'
-import { projects } from './projects'
+import { projects, coreCraftrDemo } from './projects'
 import { useCamera, stops } from './camera'
 
 const skills = [
   [
-    'REST APIs & application logic',
+    'REST APIs & services',
     'Python · Django · Django REST Framework',
-    'Authentication, permissions and validation',
+    'Django Forms, authentication and role-based access',
   ],
   [
-    'Data & persistence',
+    'Data & background jobs',
     'PostgreSQL · SQLite · Django ORM',
-    'Relational models, queries and migrations',
+    'Row locking, transactions and jobs with Celery and Redis',
   ],
   [
-    'API testing & automation',
-    'Django TestCase · HTTPX · MockTransport',
-    'JSON assertions, failure cases and mock responses',
+    'Testing & automation',
+    'pytest · Django TestCase · HTTPX',
+    'API assertions, mock responses and concurrency tests',
   ],
 ]
 const experiences = [
   {
-    company: 'OM SAI ENTERPRISES',
-    tag: 'Construction & Development',
-    position: 'Software Developer & Project Maintainer',
-    duration: 'Approximately 2 years',
-    project: 'PropNexus · Business Management / CRM',
+    company: 'Bhavani Enterprises',
+    tag: 'Full-time',
+    position: 'CRM & AI Automation Specialist',
+    duration: '3 years',
     accent: 'gold',
     groups: [
       {
-        label: 'Application Development',
+        label: 'CRM development',
         items: [
-          'Independently developed and delivered PropNexus, tailored to operational requirements.',
-          'Translated business needs into structured application workflows and features.',
+          'Improved a custom CRM across Django, Node.js and Vue components.',
         ],
       },
       {
-        label: 'Application Maintenance',
+        label: 'Business automation',
         items: [
-          'Managed the application across ~2 years of continued use with regular updates.',
-          'Maintained existing functionality while accommodating evolving requirements.',
+          'Automated sales follow-ups, billing, attendance and inventory workflows.',
+          'Integrated the Meta WhatsApp Cloud API for CRM messaging.',
         ],
       },
       {
-        label: 'Technical Problem Solving',
+        label: 'AI integration & maintenance',
         items: [
-          'Investigated reported issues, resolved problems, and refined features post-delivery.',
+          'Connected AI-assisted document management and attendance features to the CRM.',
+          'Debugged integrations and improved existing features.',
         ],
       },
     ],
@@ -68,22 +67,22 @@ const experiences = [
     accent: 'seafoam',
     groups: [
       {
-        label: 'Backend Development',
+        label: 'Backend development',
         items: [
-          'Implemented backend functionality and supporting business logic for web applications.',
+          'Helped implement backend features and connect web application components.',
         ],
       },
       {
-        label: 'Automation & Data Processing',
+        label: 'Operations & reporting',
         items: [
-          'Helped automate invoice generation and recurring reporting workflows.',
-          'Organised dispatch data into structured workflows for daily reporting.',
+          'Worked on invoice generation, recurring reports and delivery assignments.',
+          'Prepared operational data for reporting.',
         ],
       },
       {
-        label: 'Testing & Technical Support',
+        label: 'Testing & support',
         items: [
-          'Debugged internal user issues, supported deployments, and documented fixes.',
+          'Checked application behaviour, investigated bugs and documented deployment steps.',
         ],
       },
     ],
@@ -230,19 +229,18 @@ function Skills() {
           <div>
             <Machine type={3} />
             <h3>Frontend</h3>
-            <strong>React · Next.js · JavaScript</strong>
-            <p>HTML, CSS and API integration</p>
+            <strong>React · TypeScript · JavaScript</strong>
+            <p>HTMX, Tailwind CSS and Django templates</p>
           </div>
           <div>
             <h3>AI integrations</h3>
-            <strong>Gemini API · Structured outputs</strong>
-            <p>Document extraction and summaries</p>
+            <strong>Ollama · LangGraph · pgvector</strong>
+            <p>OCR, embeddings, RAG and tool calling</p>
           </div>
           <Art name="tools" />
         </div>
         <div className="bench">
-          <b>Workflow</b> Git · GitHub · Docker · Debugging · Technical
-          documentation
+          <b>Workflow</b> Git · GitHub · Docker · GitHub Actions
         </div>
       </div>
     </>
@@ -315,11 +313,9 @@ function CaseStudy({ project, onClose }) {
               ))}
             </div>
             <p>{project.example}</p>
-            {project.demo && <a href={project.demo}>View demo ↗</a>}{' '}
+            {project.demo && <a href={project.demo} target="_blank" rel="noreferrer">Live demo ↗</a>}{' '}
             <a href={project.code} target="_blank" rel="noreferrer">
-              {project.restricted
-                ? 'Private repo · Access required ↗'
-                : 'View on GitHub ↗'}
+              View on GitHub ↗
             </a>
           </aside>
         </div>
@@ -359,8 +355,11 @@ function Cinema() {
   const [selection, select] = useState(null)
   const [page, setPage] = useState(0)
   const totalPages = Math.ceil(projects.length / 3)
-  const start = page * 3
-  const showing = projects.slice(start, start + 3)
+  // Spread the posters evenly so the last page never has a lone card.
+  const pageSize = Math.floor(projects.length / totalPages)
+  const extra = projects.length % totalPages
+  const start = page * pageSize + Math.min(page, extra)
+  const showing = projects.slice(start, start + pageSize + Number(page < extra))
   function openProject(e, project) {
     const rect = e.currentTarget.getBoundingClientRect()
     document.documentElement.style.setProperty(
@@ -417,7 +416,7 @@ function Cinema() {
             </span>
             <b>{project.title}</b>
             <small>{project.summary}</small>
-            <span>View project ↗</span>
+            <span>{project.demo ? 'Project & live demo' : 'View project'} ↗</span>
           </button>
         ))}
       </div>
@@ -614,15 +613,17 @@ function App() {
         ))}
       </div>
       <main data-light={lighting} data-stop={stops[current].id}>
-        <div className="distance" aria-hidden="true" />
-        <div className="night-sky" aria-hidden="true" />
-        <div className="skyline" />
-        <div className="harbor" aria-hidden="true" />
-        {rain && <div className="rain" aria-hidden="true" />}
-        <div className="clouds">
-          <i />
-          <i />
-          <i />
+        <div className="atmosphere" aria-hidden="true">
+          <div className="distance" aria-hidden="true" />
+          <div className="night-sky" aria-hidden="true" />
+          <div className="skyline" />
+          <div className="harbor" aria-hidden="true" />
+          {rain && <div className="rain" aria-hidden="true" />}
+          <div className="clouds">
+            <i />
+            <i />
+            <i />
+          </div>
         </div>
         <div className="stage">
           <div className="world">
@@ -642,18 +643,17 @@ function App() {
                   </span>
                 </h1>
                 <p>
-                  Full-stack developer <em>· Backend focused</em>
+                  Django Developer <em>· Python Full-Stack</em>
                 </p>
                 <span>
-                  I build APIs and automation tools with Python, Django and
-                  React.
+                  I’ve spent 3 years building CRM features and automating business workflows.
                 </span>
                 <div className="hero-actions">
                   <a className="cta" href="#work">
-                    View my work <span>↗</span>
+                    View projects <span>↗</span>
                   </a>
-                  <a className="try" href="#lab">
-                    Try API demo ↗
+                  <a className="try" href={coreCraftrDemo} target="_blank" rel="noreferrer">
+                    Try CoreCraftr ↗
                   </a>
                 </div>
                 <a className="explore" href="#intro">
@@ -755,14 +755,13 @@ function App() {
                   Hi, I’m <em>Rhutik.</em>
                 </h2>
                 <p>
-                  I like figuring out what happens behind a click. How does the
-                  data get there? Who can change it? What happens if the request
-                  fails?
+                  I’m a Python and Django developer with three years of experience
+                  building CRM tools and automating business workflows.
                 </p>
                 <p>
-                  At Technosistem, I worked on the backend of web applications
-                  and helped automate invoices, reports and delivery
-                  assignments.
+                  I build REST APIs, design PostgreSQL databases and create React
+                  interfaces. I also use local AI models to build assistants that
+                  answer questions from PDFs and cite the pages they used.
                 </p>
               </div>
               <Landing />
@@ -797,12 +796,6 @@ function App() {
                     <h3>{exp.position}</h3>
                     <p className="exp-meta">
                       <span>{exp.duration}</span>
-                      {exp.project && (
-                        <>
-                          {' · '}
-                          <b>{exp.project}</b>
-                        </>
-                      )}
                     </p>
                     <div className="exp-groups">
                       {exp.groups.map((group) => (
@@ -837,9 +830,9 @@ function App() {
               </div>
               <div className="copy">
                 <h2>
-                  Let’s get
+                  Let’s build
                   <br />
-                  in <em>touch.</em>
+                  <em>together.</em>
                 </h2>
                 <div className="contact-actions">
                   <a className="cta" href="mailto:rhutikbhoir@gmail.com">
@@ -852,7 +845,7 @@ function App() {
                   <a href="https://linkedin.com/in/rhutik-bhoir-b91442389">
                     LinkedIn
                   </a>
-                  <a href="/Rhutik-Bhoir.pdf">Résumé</a>
+                  <a href="/Rhutik-Bhoir.pdf" download="Rhutik_Bhoir_Django_Developer_Resume.pdf">Résumé ↓</a>
                 </div>
               </div>
               <a className="back" href="#hero">

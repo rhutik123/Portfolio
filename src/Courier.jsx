@@ -30,7 +30,7 @@ function Arm({ side }) {
 }
 
 // Animate inside the walking joints so the camera can keep posing the courier.
-function reactToTap(button, index) {
+function gesture(button, index) {
   const play = (selector, frames, duration = 900, easing = 'ease-in-out') =>
     button.querySelector(selector).animate(frames, {
       duration,
@@ -42,12 +42,13 @@ function reactToTap(button, index) {
       angles.map((a) => ({ transform: `rotate(${a}deg)` })),
       duration,
     )
-  const tilt = (angles) =>
+  const tilt = (angles, duration) =>
     play(
       '[data-tilt]',
       angles.map((a) => ({
         transform: `translateY(-80px) rotate(${a}deg) translateY(80px)`,
       })),
+      duration,
     )
   const pop = (symbol) =>
     play(
@@ -80,12 +81,72 @@ function reactToTap(button, index) {
       ]
     case 2:
       return [tilt([0, -16, -16, 6, 0]), pop('[data-question]')]
-    default:
+    case 3:
       return [
         tilt([0, 15, 0, 10, 0]),
         turn('near', [0, -53, -53, 0]),
         pop('[data-heart]'),
       ]
+    case 4: // Stretch both arms up, then relax.
+      return [
+        turn('near', [0, 55, 148, 148, 65, 0], 1650),
+        turn('far', [0, -55, -148, -148, -65, 0], 1650),
+        tilt([0, -4, -10, -10, 2, 0], 1650),
+      ]
+    case 5: // Look down and tap the envelope on the chest.
+      return [
+        tilt([0, 12, 16, 12, 16, 0], 1400),
+        turn('near', [0, -53, -78, -56, -78, -55, 0], 1400),
+      ]
+    case 6: // A sleepy nod and a quick wake-up.
+      return [
+        play('[data-tilt]', [
+          { transform: 'translateY(0)' },
+          { transform: 'translateY(5px) rotate(3deg)', offset: 0.42 },
+          { transform: 'translateY(6px) rotate(3deg)', offset: 0.7 },
+          { transform: 'translateY(-3px)', offset: 0.84 },
+          { transform: 'translateY(0)' },
+        ], 1900),
+        pop('[data-sleep]'),
+      ]
+  }
+}
+
+// Use only upper-body gestures while waiting. The hop stays tap-only.
+export function bindIdleGestures(button) {
+  const sequence = [0, 5, 2, 4, 3, 6]
+  let timer, next = 0, waiting = false, animations = []
+  function play() {
+    if (!document.hidden && !button.inert && !document.querySelector('dialog[open]')) {
+      animations = gesture(button, sequence[next])
+      next = (next + 1) % sequence.length
+    }
+    timer = setTimeout(play, 7000)
+  }
+  function stop() {
+    clearTimeout(timer)
+    animations.forEach((animation) => animation.cancel())
+    animations = []
+    waiting = false
+  }
+  function update(ready) {
+    if (ready === waiting) return
+    if (!ready) return stop()
+    waiting = true
+    timer = setTimeout(play, 3800)
+  }
+  function onTap() {
+    const resume = waiting
+    stop()
+    update(resume)
+  }
+  button.addEventListener('click', onTap)
+  return {
+    update,
+    dispose() {
+      stop()
+      button.removeEventListener('click', onTap)
+    },
   }
 }
 
@@ -95,7 +156,11 @@ export function Courier() {
   function respond(event) {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
     playing.current.forEach((animation) => animation.cancel())
-    playing.current = reactToTap(event.currentTarget, next.current)
+    const button = event.currentTarget
+    playing.current = gesture(button, next.current)
+    if (next.current === 1) {
+      playing.current[0].onfinish = () => button.dispatchEvent(new Event('courier-land'))
+    }
     next.current = (next.current + 1) % 4
   }
   return (
@@ -183,6 +248,12 @@ export function Courier() {
             fill="#ff604c"
             d="M35 -140C31 -144 17 -152 23 -160Q28 -166 35 -159Q42 -166 47 -160C53 -152 39 -144 35 -140Z"
           />
+          <g data-sleep="" opacity="0" fill="none">
+            <path d="M22 -149h10l-10 10h10 M36 -166h14l-14 14h14"
+              strokeWidth="7" />
+            <path d="M22 -149h10l-10 10h10 M36 -166h14l-14 14h14"
+              stroke="#fff1ce" strokeWidth="3" />
+          </g>
           <g data-question="" opacity="0" fill="none" strokeWidth="9">
             <path
               id="courier-question"
@@ -198,6 +269,8 @@ export function Courier() {
 
 export function bindCourier(element) {
   const part = (name) => element.querySelector('[data-' + name + ']')
+  let lastFacing, turn, lastSwing
+  const sprite = element.querySelector('svg')
   const rig = part('rig'),
     body = part('body'),
     head = part('head')
@@ -214,35 +287,55 @@ export function bindCourier(element) {
   return ({
     feet,
     facing,
+    armSwing,
+    supportY,
+    lean = 0,
     air,
     bend,
     bounce,
     grip = 0,
     reach = 0,
     look = 0,
-  }) => {
+  }, elapsed = 16) => {
     const dip =
       bend * 10 -
       bounce * 3 +
-      Math.min(0, (feet[0].y + feet[1].y) / 2) * (1 - air)
+      (supportY ?? Math.min(0, (feet[0].y + feet[1].y) / 2) * (1 - air))
+    if (lastFacing && lastFacing !== facing) {
+      turn?.cancel()
+      turn = sprite.animate(
+        [{ scale: '0.76 1.02' }, { scale: '1 1' }],
+        { duration: 145, easing: 'ease-out' },
+      )
+    }
+    lastFacing = facing
     rig.setAttribute('transform', `scale(${facing} 1)`)
     body.setAttribute(
       'transform',
-      `translate(0 ${dip}) rotate(${bend * 8 - air * 5} 0 -40)`,
+      `translate(0 ${dip}) rotate(${lean + bend * 8 - air * 5} 0 -40)`,
     )
     head.setAttribute(
       'transform',
-      `rotate(${air * 8 - bounce * 2 + look} 0 -80)`,
+      `rotate(${air * 8 - lean * 0.72 - bounce + look} 0 -80)`,
     )
-    const swing = (feet[0].x - feet[1].x) * facing
+    const target = armSwing ?? (feet[0].x - feet[1].x) * facing
+    // Avoid a one-frame arm reversal when a fast swipe skips stair treads.
+    const swing = armSwing == null || lastSwing == null ? target
+      : lastSwing + (target - lastSwing) * (1 - Math.exp(-elapsed / 38))
+    lastSwing = swing
     limbs.forEach(({ boot, leg, shin, arm }, i) => {
       const foot = feet[i],
         side = i === 0 ? 1 : -1
       const x = foot.x * facing,
         y = foot.y
       const hip = side * 12
-      const knee = (hip + x) / 2 + 5 + Math.max(0, dip - y) * 0.42
-      const line = `M${hip} ${dip - 39} L${knee} ${(dip + y) / 2 - 29} L${x - 4} ${y - 19}`
+      // Follow the ankle as the boot rolls, flexing the knee on lift.
+      const roll = foot.angle * Math.PI / 180
+      const ankleX = x - 4 * Math.cos(roll) + 19 * Math.sin(roll)
+      const ankleY = y - 4 * Math.sin(roll) - 19 * Math.cos(roll)
+      const flex = Math.max(0, Math.min(1, (dip - y) / 22))
+      const knee = (hip + ankleX) / 2 + 7 + 9 * flex
+      const line = `M${hip} ${dip - 39} L${knee} ${(dip - 39 + ankleY) / 2 - flex * 4} L${ankleX} ${ankleY}`
       leg.setAttribute('d', line)
       shin.setAttribute('d', line)
       boot.setAttribute(
